@@ -27,6 +27,13 @@ export default function Home() {
     scheduleStore.slbData = null;
     scheduleStore.globalEntityName = 'Company Limited';
     scheduleStore.globalReportingDate = '';
+
+    sessionStorage.removeItem('lessee-inputs');
+    sessionStorage.removeItem('lessee-result');
+    sessionStorage.removeItem('lessor-inputs');
+    sessionStorage.removeItem('lessor-result');
+    sessionStorage.removeItem('slb-inputs');
+    sessionStorage.removeItem('slb-result');
   };
 
   return (

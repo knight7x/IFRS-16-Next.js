@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SLBInputs, SLBResult } from '@/lib/types';
 import { calculateSaleAndLeaseback } from '@/lib/ifrs16Math';
 import { formatAccounting, getCurrencySymbol, formatDisplayDate, CURRENCY_LIST } from '@/lib/formatters';
@@ -42,6 +42,31 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
 
   const [displayValues, setDisplayValues] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    const savedInputs = sessionStorage.getItem('slb-inputs');
+    const savedResult = sessionStorage.getItem('slb-result');
+
+    if (savedInputs) {
+      try {
+        setInputs(JSON.parse(savedInputs));
+      } catch (e) {
+        console.error('Failed to restore inputs', e);
+      }
+    }
+
+    if (savedResult) {
+      try {
+        setResult(JSON.parse(savedResult));
+      } catch (e) {
+        console.error('Failed to restore result', e);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    sessionStorage.setItem('slb-inputs', JSON.stringify(inputs));
+  }, [inputs]);
+
   const handleNumericChange = (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
     const val = e.target.value;
     setDisplayValues(prev => ({...prev, [field]: val}));
@@ -69,6 +94,7 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
     scheduleStore.globalReportingDate = reportingDate;
 
     setResult(output);
+    sessionStorage.setItem('slb-result', JSON.stringify(output));
     setActiveTab('liability');
   };
   
@@ -86,6 +112,8 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
         implicitRate: 0
       });
       setResult(null);
+      sessionStorage.removeItem('slb-inputs');
+      sessionStorage.removeItem('slb-result');
   };
 
   const exportToExcel = () => {
