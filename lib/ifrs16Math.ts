@@ -1,0 +1,1332 @@
+import * as XLSX from 'xlsx';
+import { LesseeInputs, LesseeResult, LessorInputs, LessorResult, SLBInputs, SLBResult, ModificationInputs, JournalEntry, AmortizationRow, ROURow, ModificationResult } from './types';
+import { formatDisplayDate, formatNumber, formatAccounting, getCurrencySymbol } from './formatters';
+
+// --- Date Helpers ---
+function getClampedDate(baseDateStr: string, monthsToAdd: number): string {
+  const parts = baseDateStr.split('-');
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10) - 1; // 0-indexed
+  const day = parseInt(parts[2], 10);
+
+  const targetTotalMonths = year * 12 + month + monthsToAdd;
+  const targetYear = Math.floor(targetTotalMonths / 12);
+  const targetMonth = targetTotalMonths % 12;
+
+  const daysInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+  const targetDay = Math.min(day, daysInTargetMonth);
+
+  const yyyy = targetYear.toString();
+  const mm = (targetMonth + 1).toString().padStart(2, '0');
+  const dd = targetDay.toString().padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function addDays(dateStr: string, days: number): string {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+// --- Lessee Engine ---
+export function calculateLessee(inputs: LesseeInputs): LesseeResult {
+  const leaseTermYears = inputs.leaseTerm;
+  const PMT = inputs.leasePayment;
+  const f = inputs.frequency === 'Monthly' ? 12 : (inputs.frequency === 'Quarterly' ? 4 : 1);
+  const IBR = inputs.ibr;
+  const curr = inputs.currency || 'USD';
+  const isAdvance = inputs.timing === 'advance';
+
+  const grv = inputs.grv;
+  const purchaseOption = inputs.purchaseOption;
+  const lesseeIdc = inputs.lesseeIdc;
+  const lesseeIncentives = inputs.lesseeIncentives;
+  const lesseeDismantling = inputs.lesseeDismantling;
+  const usefulLife = inputs.usefulLife;
+  const ownershipTransfer = inputs.ownershipTransfer;
+
+  const r = (IBR / 100) / f;
+  const n = leaseTermYears * f;
+
+  const commDateStr = inputs.commencementDate;
+  const stepMonths = f === 12 ? 1 : (f === 4 ? 3 : 12);
+  const isExempt = inputs.exemptionType !== 'none';
+
+  const journalEntries: JournalEntry[] = [];
+  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
+    journalEntries.push({ date: date || '', account, debit, credit, isCredit });
+  };
+  const pushSpacerRow = () => { journalEntries.push({ date: '', account: '', debit: null, credit: null, isHeader: true, headerText: '---' }); };
+
+  if (isExempt) {
+    const totalExpense = PMT * n;
+    const expensePerPeriod = totalExpense / n;
+    const exemptRows: AmortizationRow[] = [];
+    let cumulative = 0;
+    
+    for (let i = 1; i <= n; i++) {
+        cumulative += expensePerPeriod;
+        const jDate = getClampedDate(commDateStr, i * stepMonths);
+        exemptRows.push({
+            period: i,
+            date: getClampedDate(commDateStr, (i - 1) * stepMonths),
+            openingBalance: 0,
+            interest: 0,
+            payment: PMT,
+            closingBalance: 0,
+            // @ts-ignore
+            rentExp: expensePerPeriod,
+            // @ts-ignore
+            cum: cumulative,
+            // @ts-ignore
+            journalDate: jDate
+        });
+    }
+
+    exemptRows.forEach((x: any) => {
+        pushJRow(x.journalDate, 'Rent Expense', x.rentExp, 0);
+        pushJRow(null, 'Cash / Bank', 0, x.payment, true);
+        pushSpacerRow();
+    });
+
+    return {
+        commencementDate: commDateStr,
+        periodDates: exemptRows.map((r: any) => r.journalDate),
+        PV: 0,
+        PMT: PMT,
+        n: n,
+        isAdvance: isAdvance,
+        liabilityRows: exemptRows,
+        rouRows: [],
+        currency: curr,
+        ibr: IBR,
+        frequency: f,
+        timing: inputs.timing,
+        term: leaseTermYears,
+        lesseeIdc: 0,
+        lesseeIncentives: 0,
+        lesseeDismantling: 0,
+        ROUAsset: 0,
+        isExempt: true,
+        journalEntries,
+        kpis: {
+            initialLiability: totalExpense,
+            initialROU: 0,
+            totalPayments: totalExpense,
+            totalInterest: 0,
+            exemptExpense: totalExpense
+        }
+    };
+  }
+
+  const terminalCashFlow = grv + purchaseOption;
+  const pvAnnuityFactor = (1 - Math.pow(1 + r, -n)) / r;
+  let PV;
+  if (isAdvance) {
+      PV = (PMT * pvAnnuityFactor * (1 + r)) + (terminalCashFlow / Math.pow(1 + r, n));
+  } else {
+      PV = (PMT * pvAnnuityFactor) + (terminalCashFlow / Math.pow(1 + r, n));
+  }
+
+  const ROUAsset = PV + lesseeIdc - lesseeIncentives + lesseeDismantling;
+
+  let depPeriods = n;
+  if ((purchaseOption > 0 || ownershipTransfer) && usefulLife > 0) {
+      depPeriods = Math.round(usefulLife * f);
+  }
+  const depPerPeriod = ROUAsset / depPeriods;
+
+  const liabilityRows: AmortizationRow[] = [];
+  let openingBalance = PV;
+  let totalInterest = 0;
+
+  for (let i = 1; i <= n; i++) {
+      let interest, principal, closing;
+      let currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
+
+      if (i < n) {
+          if (isAdvance) {
+              interest = (openingBalance - PMT) * r;
+          } else {
+              interest = openingBalance * r;
+          }
+          principal = currentPMT - interest;
+          closing = openingBalance - principal;
+      } else {
+          if (isAdvance) {
+              interest = (openingBalance - PMT) * r;
+          } else {
+              interest = openingBalance * r;
+          }
+          closing = 0;
+          principal = openingBalance;
+      }
+
+      totalInterest += interest;
+
+      liabilityRows.push({
+          date: '',
+          period: i,
+          openingBalance: openingBalance,
+          interest: interest,
+          payment: currentPMT,
+          closingBalance: closing
+      });
+
+      openingBalance = closing;
+  }
+
+  const rouRows: ROURow[] = [];
+  let openingROU = ROUAsset;
+
+  for (let i = 1; i <= depPeriods; i++) {
+      let dep, closingROU;
+
+      if (i < depPeriods) {
+          dep = depPerPeriod;
+          closingROU = openingROU - dep;
+      } else {
+          dep = openingROU;
+          closingROU = 0;
+      }
+
+      rouRows.push({
+          date: '',
+          period: i,
+          opening: openingROU,
+          depreciation: dep,
+          closing: closingROU
+      });
+
+      openingROU = closingROU;
+  }
+
+  const periodDates = [];
+  const maxPeriods = Math.max(n, depPeriods);
+  for (let p = 0; p < maxPeriods; p++) {
+      const dateStr = getClampedDate(commDateStr, p * stepMonths);
+      const jDateStr = getClampedDate(commDateStr, (p + 1) * stepMonths);
+      periodDates.push({ date: dateStr, journalDate: jDateStr });
+      if (p < n) {
+          liabilityRows[p].date = dateStr;
+          (liabilityRows[p] as any).journalDate = jDateStr;
+      }
+      if (p < depPeriods) {
+          rouRows[p].date = dateStr;
+      }
+  }
+
+  let modData: ModificationResult | null = null;
+  let additionalLeaseData = null;
+
+  if (inputs.modification && inputs.modification.modDate) {
+      const mod = inputs.modification;
+      const modType = mod.modType;
+      const modDateStr = mod.modDate;
+
+      if (modType === 'scope_increase_separate') {
+          const newPMT = mod.newPayment;
+          const revTerm = mod.newTerm;
+          const newIBR = mod.newIBR;
+          
+          const new_f = f;
+          const new_r = (newIBR / 100) / new_f;
+          const new_n = Math.round(revTerm * new_f);
+
+          let NewPV;
+          if (isAdvance) {
+              NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+          } else {
+              NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+          }
+
+          const newROUAsset = NewPV;
+          const new_depPerPeriod = newROUAsset / new_n;
+
+          const addLiabilityRows: AmortizationRow[] = [];
+          let openBal = NewPV;
+          let addInterestTotal = 0;
+
+          for (let i = 1; i <= new_n; i++) {
+              let interest, principal, closing;
+              if (i < new_n) {
+                  if (isAdvance) {
+                      interest = (openBal - newPMT) * new_r;
+                  } else {
+                      interest = openBal * new_r;
+                  }
+                  principal = newPMT - interest;
+                  closing = openBal - principal;
+              } else {
+                  closing = 0.00;
+                  if (isAdvance) {
+                      interest = (openBal < newPMT) ? 0 : Math.abs(openBal - newPMT) * new_r;
+                  } else {
+                      interest = openBal * new_r;
+                  }
+                  interest = Math.round(interest * 100) / 100;
+                  principal = openBal;
+              }
+              if (Math.abs(closing) < 0.0001) closing = 0.00;
+              if (Math.abs(interest) < 0.0001) interest = 0.00;
+              if (Math.abs(openBal) < 0.0001) openBal = 0.00;
+
+              addInterestTotal += interest;
+              addLiabilityRows.push({
+                  period: i,
+                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
+                  openingBalance: openBal,
+                  opening: openBal,
+                  interest: interest,
+                  payment: newPMT,
+                  closingBalance: closing,
+                  closing: closing,
+                  // @ts-ignore
+                  journalDate: getClampedDate(modDateStr, i * stepMonths)
+              });
+              openBal = closing;
+          }
+
+          const addRouRows: ROURow[] = [];
+          let openROU = newROUAsset;
+
+          for (let i = 1; i <= new_n; i++) {
+              let dep, closingROU;
+              if (i < new_n) {
+                  dep = new_depPerPeriod;
+                  closingROU = openROU - dep;
+              } else {
+                  dep = openROU;
+                  closingROU = 0;
+              }
+              addRouRows.push({
+                  period: i,
+                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
+                  opening: openROU,
+                  depreciation: dep,
+                  closing: closingROU,
+                  // @ts-ignore
+                  journalDate: getClampedDate(modDateStr, i * stepMonths)
+              });
+              openROU = closingROU;
+          }
+
+          additionalLeaseData = {
+              modDate: modDateStr,
+              PV: NewPV,
+              ROUAsset: newROUAsset,
+              adjustedROU: newROUAsset,
+              PMT: newPMT,
+              newPMT: newPMT,
+              newIBR: newIBR || r * f * 100,
+              newR: new_r,
+              newTerm: revTerm,
+              n: new_n,
+              new_n: new_n,
+              liabilityRows: addLiabilityRows,
+              postModRows: addLiabilityRows,
+              rouRows: addRouRows,
+              postModROURows: addRouRows
+          };
+      } else {
+          let lastIdx = 0;
+          for (let i = 0; i < liabilityRows.length; i++) {
+              const start_date = liabilityRows[i].date;
+              const next_start_date = (liabilityRows[i] as any).journalDate;
+              if (modDateStr >= start_date && modDateStr < next_start_date) {
+                  lastIdx = i;
+                  break;
+              }
+              if (modDateStr >= next_start_date) {
+                  lastIdx = i + 1;
+              }
+          }
+          if (lastIdx >= liabilityRows.length) lastIdx = liabilityRows.length - 1;
+
+          const oldRow = liabilityRows[lastIdx];
+          const OpeningBalance = oldRow.openingBalance!;
+          const period_start_date = oldRow.date;
+          const next_period_start_date = (oldRow as any).journalDate;
+
+          const pStartDate = new Date(period_start_date + 'T00:00:00Z');
+          const pNextDate  = new Date(next_period_start_date + 'T00:00:00Z');
+          const mDate      = new Date(modDateStr + 'T00:00:00Z');
+
+          const days_elapsed = Math.max(0, Math.round((mDate.getTime() - pStartDate.getTime()) / (1000 * 60 * 60 * 24)));
+          const days_in_period = Math.max(1, Math.round((pNextDate.getTime() - pStartDate.getTime()) / (1000 * 60 * 60 * 24)));
+          const elapsed_fraction = days_elapsed / days_in_period;
+
+          const BalanceAtMod = OpeningBalance * Math.pow(1 + r, elapsed_fraction);
+
+          let priorDepreciation = 0;
+          let rouLastIdx = 0;
+          for (let i = 0; i < rouRows.length; i++) {
+              if (modDateStr >= rouRows[i].date) {
+                  rouLastIdx = i;
+              }
+          }
+          for (let i = 0; i < rouLastIdx; i++) priorDepreciation += rouRows[i].depreciation;
+          
+          const currentPeriodDepreciation = rouRows[rouLastIdx].depreciation;
+          const depreciation_to_date = priorDepreciation + (elapsed_fraction * currentPeriodDepreciation);
+          const CarryingValue = ROUAsset - depreciation_to_date;
+
+          let NewPV = 0;
+          let LiabilityAdjustment = 0;
+          let AdjustedROU = 0;
+          let Liab_reduction = 0;
+          let ROU_reduction = 0;
+          let GainLoss = 0;
+          let RemeasurementAdj = 0;
+          let scope = 1;
+          let penalty = 0;
+
+          let new_f = f;
+          let new_r = r;
+          let new_n = n - lastIdx;
+          let newPMT = PMT;
+
+          if (modType === 'reassessment_cpi') {
+              newPMT = mod.newPayment;
+              new_r = r; 
+              new_n = n - lastIdx;
+              if (isAdvance) {
+                  NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+              } else {
+                  NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+              }
+              LiabilityAdjustment = NewPV - BalanceAtMod;
+              AdjustedROU = CarryingValue + LiabilityAdjustment;
+          } else if (modType === 'reassessment_floating') {
+              newPMT = mod.newPayment;
+              new_r = (mod.newIBR / 100) / f;
+              new_n = n - lastIdx;
+              if (isAdvance) {
+                  NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+              } else {
+                  NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+              }
+              LiabilityAdjustment = NewPV - BalanceAtMod;
+              AdjustedROU = CarryingValue + LiabilityAdjustment;
+          } else if (modType === 'reassessment_term' || modType === 'standard' || modType === 'scope_increase_modify') {
+              newPMT = mod.newPayment;
+              new_r = (mod.newIBR / 100) / f;
+              new_n = Math.round(mod.newTerm * f);
+              if (isAdvance) {
+                  NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+              } else {
+                  NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+              }
+              LiabilityAdjustment = NewPV - BalanceAtMod;
+              AdjustedROU = CarryingValue + LiabilityAdjustment;
+          } else if (modType === 'mixed_modification') {
+              scope = mod.scopePct / 100;
+              const remainingN = n - lastIdx;
+              
+              let pv_orig_reduced = 0;
+              if (isAdvance) {
+                  pv_orig_reduced = (1 - scope) * PMT * ((1 - Math.pow(1 + r, -remainingN)) / r) * (1 + r);
+              } else {
+                  pv_orig_reduced = (1 - scope) * PMT * ((1 - Math.pow(1 + r, -remainingN)) / r);
+              }
+              
+              Liab_reduction = BalanceAtMod - pv_orig_reduced;
+              ROU_reduction = CarryingValue * scope;
+              GainLoss = Liab_reduction - ROU_reduction;
+              
+              let liab_post_step1 = pv_orig_reduced;
+              let rou_post_step1 = CarryingValue - ROU_reduction;
+              
+              new_r = (mod.newIBR / 100) / f;
+              new_n = Math.round(mod.newTerm * f);
+              newPMT = mod.newPayment ? mod.newPayment : (1 - scope) * PMT;
+              
+              if (isAdvance) {
+                  NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+              } else {
+                  NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+              }
+              
+              RemeasurementAdj = NewPV - liab_post_step1;
+              AdjustedROU = rou_post_step1 + RemeasurementAdj;
+              LiabilityAdjustment = -Liab_reduction + RemeasurementAdj; 
+          } else if (modType === 'termination') {
+              scope = mod.scopePct / 100;
+              penalty = mod.penalty || 0;
+              
+              Liab_reduction = BalanceAtMod * scope;
+              ROU_reduction = CarryingValue * scope;
+              GainLoss = Liab_reduction - ROU_reduction - penalty;
+
+              if (scope < 1) {
+                  newPMT = mod.newPayment;
+                  const revTerm = mod.newTerm;
+                  const newIBR = mod.newIBR;
+                  
+                  new_r = (newIBR / 100) / new_f;
+                  new_n = Math.round(revTerm * new_f);
+
+                  if (isAdvance) {
+                      NewPV = (newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r) * (1 + new_r);
+                  } else {
+                      NewPV = newPMT * (1 - Math.pow(1 + new_r, -new_n)) / new_r;
+                  }
+                  RemeasurementAdj = NewPV - (BalanceAtMod - Liab_reduction);
+                  AdjustedROU = (CarryingValue - ROU_reduction) + RemeasurementAdj;
+                  LiabilityAdjustment = -Liab_reduction + RemeasurementAdj;
+              } else {
+                  NewPV = 0;
+                  AdjustedROU = 0;
+                  LiabilityAdjustment = -BalanceAtMod;
+                  new_n = 0;
+              }
+          }
+
+          const new_depPerPeriod = new_n > 0 ? AdjustedROU / new_n : 0;
+
+          const postLiabilityRows: AmortizationRow[] = [];
+          let openBal = NewPV;
+          let postInterestTotal = 0;
+
+          for (let i = 1; i <= new_n; i++) {
+              let interest, principal, closing;
+              if (i < new_n) {
+                  if (isAdvance) {
+                      interest = (openBal - newPMT) * new_r;
+                  } else {
+                      interest = openBal * new_r;
+                  }
+                  principal = newPMT - interest;
+                  closing = openBal - principal;
+              } else {
+                  closing = 0.00;
+                  if (isAdvance) {
+                      interest = (openBal < newPMT) ? 0 : Math.abs(openBal - newPMT) * new_r;
+                  } else {
+                      interest = openBal * new_r;
+                  }
+                  interest = Math.round(interest * 100) / 100;
+                  principal = openBal;
+              }
+              if (Math.abs(closing) < 0.0001) closing = 0.00;
+              if (Math.abs(interest) < 0.0001) interest = 0.00;
+              if (Math.abs(openBal) < 0.0001) openBal = 0.00;
+
+              postInterestTotal += interest;
+              const rDate = getClampedDate(modDateStr, (i - 1) * stepMonths);
+              const jDate = getClampedDate(modDateStr, i * stepMonths);
+
+              postLiabilityRows.push({
+                  period: i,
+                  date: rDate,
+                  openingBalance: openBal,
+                  opening: openBal,
+                  interest: interest,
+                  payment: newPMT,
+                  closingBalance: closing,
+                  closing: closing,
+                  // @ts-ignore
+                  journalDate: jDate
+              });
+
+              openBal = closing;
+          }
+
+          const postRouRows: ROURow[] = [];
+          let openROU = AdjustedROU;
+
+          for (let i = 1; i <= new_n; i++) {
+              let dep, closingROU;
+              if (i < new_n) {
+                  dep = new_depPerPeriod;
+                  closingROU = openROU - dep;
+              } else {
+                  dep = openROU;
+                  closingROU = 0;
+              }
+
+              const rDate = getClampedDate(modDateStr, (i - 1) * stepMonths);
+              const jDate = getClampedDate(modDateStr, i * stepMonths);
+
+              postRouRows.push({
+                  period: i,
+                  date: rDate,
+                  opening: openROU,
+                  depreciation: dep,
+                  closing: closingROU,
+                  // @ts-ignore
+                  journalDate: jDate
+              });
+
+              openROU = closingROU;
+          }
+
+          modData = {
+              modType: modType,
+              modDate: modDateStr,
+              lastIdx: lastIdx,
+              rouLastIdx: rouLastIdx,
+              BalanceAtMod: BalanceAtMod,
+              NewPV: NewPV,
+              LiabilityAdjustment: LiabilityAdjustment,
+              CarryingValue: CarryingValue,
+              AdjustedROU: AdjustedROU,
+              adjustedROU: AdjustedROU,
+              newPMT: newPMT,
+              newIBR: mod.newIBR || r * f * 100,
+              newR: new_r,
+              newTerm: mod.newTerm || (new_n / f),
+              new_n: new_n,
+              postLiabilityRows: postLiabilityRows,
+              postModRows: postLiabilityRows,
+              postRouRows: postRouRows,
+              postModROURows: postRouRows,
+              postInterestTotal: postInterestTotal,
+              scope: scope,
+              penalty: penalty,
+              Liab_reduction: Liab_reduction,
+              rouDecrease: ROU_reduction,
+              ROU_reduction: ROU_reduction,
+              GainLoss: GainLoss,
+              RemeasurementAdj: RemeasurementAdj,
+              step2Adjustment: RemeasurementAdj
+          };
+      }
+  }
+
+  // --- Journal Entries ---
+  pushJRow(commDateStr, 'Right-of-Use (ROU) Asset', ROUAsset, null, false);
+  pushJRow(null, 'Lease Liability', null, PV, true);
+  
+  if (lesseeIdc > 0) {
+      pushJRow(commDateStr, 'Right-of-Use (ROU) Asset', lesseeIdc, null, false);
+      pushJRow(null, 'Cash / Bank', null, lesseeIdc, true);
+  }
+  if (lesseeIncentives > 0) {
+      pushJRow(commDateStr, 'Cash / Bank', lesseeIncentives, null, false);
+      pushJRow(null, 'Right-of-Use (ROU) Asset', null, lesseeIncentives, true);
+  }
+  if (lesseeDismantling > 0) {
+      pushJRow(commDateStr, 'Right-of-Use (ROU) Asset', lesseeDismantling, null, false);
+      pushJRow(null, 'Provision for Dismantling', null, lesseeDismantling, true);
+  }
+  if (isAdvance) {
+      pushJRow(commDateStr, 'Lease Liability', PMT, null, false);
+      pushJRow(null, 'Cash / Bank', null, PMT, true);
+  }
+  pushSpacerRow();
+
+  if (!modData) {
+      for (let p = 0; p < n; p++) {
+          const lRow = liabilityRows[p];
+          const rRow = rouRows[p];
+          const periodNum = p + 1;
+          const rowDateStr = (lRow as any).journalDate;
+
+          pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
+          pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+
+          if (!(isAdvance && periodNum === 1)) {
+              pushJRow(null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+          }
+
+          if (rRow) {
+              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+          }
+
+          if (p < n - 1) {
+              pushSpacerRow();
+          }
+      }
+      for (let p = n; p < depPeriods; p++) {
+          const rRow = rouRows[p];
+          pushJRow(rRow.date, 'Depreciation Expense', rRow.depreciation, null, false);
+          pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+          if (p < depPeriods - 1) pushSpacerRow();
+      }
+  } else {
+      for (let p = 0; p < liabilityRows.length; p++) {
+          const lRow = liabilityRows[p];
+          const rRow = rouRows[p];
+          if (!lRow || lRow.date >= modData.modDate) break;
+          const periodNum = p + 1;
+          const rowDateStr = (lRow as any).journalDate;
+
+          pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
+          pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+
+          const isModReplacedPayment = modData && isAdvance && (lRow as any).journalDate >= modData.modDate;
+          if (!(isAdvance && periodNum === 1) && !isModReplacedPayment) {
+              pushJRow(null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+          }
+
+          if (rRow) {
+              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+          }
+
+          pushSpacerRow();
+      }
+
+      pushJRow(null, `--- Lease Modified: ${formatDisplayDate(modData.modDate)} ---`, null, null, false);
+
+      if (modData.modType === 'mixed_modification') {
+          pushJRow(modData.modDate, 'Lease Liability', modData.Liab_reduction, null, false);
+          pushJRow(null, 'Right-of-Use (ROU) Asset', null, modData.ROU_reduction, true);
+          if (modData.GainLoss > 0.005) {
+              pushJRow(null, 'Gain on Modification', null, modData.GainLoss, true);
+          } else if (modData.GainLoss < -0.005) {
+              pushJRow(null, 'Loss on Modification', Math.abs(modData.GainLoss), null, false);
+          }
+          pushSpacerRow();
+          
+          if (Math.abs(modData.RemeasurementAdj) > 0.005) {
+              if (modData.RemeasurementAdj > 0) {
+                  pushJRow(modData.modDate, 'Right-of-Use (ROU) Asset', modData.RemeasurementAdj, null, false);
+                  pushJRow(null, 'Lease Liability', null, modData.RemeasurementAdj, true);
+              } else {
+                  pushJRow(modData.modDate, 'Lease Liability', Math.abs(modData.RemeasurementAdj), null, false);
+                  pushJRow(null, 'Right-of-Use (ROU) Asset', null, Math.abs(modData.RemeasurementAdj), true);
+              }
+              pushSpacerRow();
+          }
+      } else if (modData.modType === 'termination') {
+          pushJRow(modData.modDate, 'Lease Liability', modData.Liab_reduction, null, false);
+          pushJRow(null, 'Right-of-Use (ROU) Asset', null, modData.ROU_reduction, true);
+          if (modData.penalty > 0) {
+              pushJRow(null, 'Cash / Bank', null, modData.penalty, true);
+          }
+          if (modData.GainLoss > 0.005) {
+              pushJRow(null, 'Gain on Lease Termination', null, modData.GainLoss, true);
+          } else if (modData.GainLoss < -0.005) {
+              pushJRow(null, 'Loss on Lease Termination', Math.abs(modData.GainLoss), null, false);
+          }
+          
+          if (modData.scope < 1 && Math.abs(modData.RemeasurementAdj) > 0.005) {
+              if (modData.RemeasurementAdj > 0) {
+                  pushJRow(null, 'Right-of-Use (ROU) Asset', modData.RemeasurementAdj, null, false);
+                  pushJRow(null, 'Lease Liability', null, modData.RemeasurementAdj, true);
+              } else {
+                  pushJRow(null, 'Lease Liability', Math.abs(modData.RemeasurementAdj), null, false);
+                  pushJRow(null, 'Right-of-Use (ROU) Asset', null, Math.abs(modData.RemeasurementAdj), true);
+              }
+          }
+          pushSpacerRow();
+      } else {
+          const adj = modData.LiabilityAdjustment;
+          if (Math.abs(adj) > 0.005) {
+              if (adj > 0) {
+                  pushJRow(modData.modDate, 'Right-of-Use (ROU) Asset', adj, null, false);
+                  pushJRow(null, 'Lease Liability', null, adj, true);
+              } else {
+                  pushJRow(modData.modDate, 'Lease Liability', Math.abs(adj), null, false);
+                  pushJRow(null, 'Right-of-Use (ROU) Asset', null, Math.abs(adj), true);
+              }
+              pushSpacerRow();
+          }
+      }
+
+      for (let p = 0; p < modData.postLiabilityRows.length; p++) {
+          const lRow = modData.postLiabilityRows[p];
+          const rRow = modData.postRouRows[p];
+          const isLastPeriod = (p === modData.postLiabilityRows.length - 1);
+          const entryDateStr = isAdvance ? lRow.date : (lRow as any).journalDate;
+
+          pushJRow(entryDateStr, 'Interest Expense', lRow.interest!, null, false);
+          pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+
+          if (rRow) {
+              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+          }
+
+          if (!isLastPeriod) {
+              const nextPmtDate = isAdvance ? modData.postLiabilityRows[p+1].date : entryDateStr;
+              pushJRow(isAdvance ? nextPmtDate : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+          } else {
+              const finalPmtDate = isAdvance ? lRow.date : entryDateStr;
+              pushJRow(isAdvance ? finalPmtDate : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+          }
+
+          if (p < modData.postLiabilityRows.length - 1) {
+              pushSpacerRow();
+          }
+      }
+  }
+
+  // --- KPIs ---
+  let totalPayKPI = PMT * n;
+  let totalIntKPI = totalInterest;
+  if (modData) {
+      let prePay = (modData.lastIdx + 1) * PMT;
+      let preInt = 0;
+      for (let i = 0; i <= modData.lastIdx; i++) {
+          preInt += liabilityRows[i].interest!;
+      }
+      totalPayKPI = prePay + (modData.new_n * modData.newPMT);
+      totalIntKPI = preInt + modData.postInterestTotal;
+  }
+
+  return {
+    commencementDate: commDateStr,
+    periodDates: periodDates,
+    PV: PV,
+    PMT: PMT,
+    n: n,
+    isAdvance: isAdvance,
+    liabilityRows: liabilityRows,
+    rouRows: rouRows,
+    modData: modData,
+    additionalLeaseData: additionalLeaseData,
+    currency: curr,
+    ibr: IBR,
+    frequency: f,
+    timing: inputs.timing,
+    term: leaseTermYears,
+    lesseeIdc: lesseeIdc,
+    lesseeIncentives: lesseeIncentives,
+    lesseeDismantling: lesseeDismantling,
+    ROUAsset: ROUAsset,
+    journalEntries,
+    kpis: {
+      initialLiability: PV,
+      initialROU: ROUAsset,
+      totalPayments: totalPayKPI,
+      totalInterest: totalIntKPI
+    }
+  };
+}
+
+// --- Lessor Engine ---
+export function calculateLessor(inputs: LessorInputs): LessorResult {
+  const classification = inputs.classification;
+  const term = inputs.term;
+  const PMT = inputs.paymentAmount;
+  const f = inputs.frequency === 'Monthly' ? 12 : (inputs.frequency === 'Quarterly' ? 4 : 1);
+  const curr = inputs.currency || 'USD';
+  const isAdvance = inputs.timing === 'advance';
+  const commDateStr = inputs.commencementDate;
+  const n = Math.round(term * f);
+  const stepMonths = f === 12 ? 1 : (f === 4 ? 3 : 12);
+
+  const journalEntries: JournalEntry[] = [];
+  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
+    journalEntries.push({ date: date || '', account, debit, credit, isCredit });
+  };
+  const pushSpacerRow = () => { journalEntries.push({ date: '', account: '', debit: null, credit: null, isHeader: true, headerText: '---' }); };
+
+  if (classification === 'operating') {
+      const assetCost = inputs.assetCost;
+      const usefulLife = inputs.usefulLife;
+      const residualValue = inputs.residualValue;
+      const idc = inputs.operatingIdc;
+
+      const totalRentalIncome = PMT * n;
+      const periodicIncome = totalRentalIncome / n;
+      const initialAssetCarrying = assetCost + idc;
+      const depreciableAmount = Math.max(0, initialAssetCarrying - residualValue);
+      const totalDeprecPeriods = Math.round(usefulLife * f);
+      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
+
+      const lessorRows: AmortizationRow[] = [];
+      let opBal = 0;
+      for (let i = 1; i <= n; i++) {
+          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          const jDateStr = getClampedDate(commDateStr, i * stepMonths);
+          const cashRec = PMT;
+          const incRec = periodicIncome;
+          const netChange = incRec - cashRec;
+          const clBal = opBal + netChange;
+
+          lessorRows.push({
+              period: i,
+              date: dateStr,
+              openingBalance: opBal,
+              opening: opBal,
+              income: incRec,
+              cash: cashRec,
+              netChange: netChange,
+              closingBalance: clBal,
+              closing: clBal,
+              // @ts-ignore
+              journalDate: jDateStr
+          });
+          opBal = clBal;
+      }
+
+      const depRows: ROURow[] = [];
+      let assetBal = initialAssetCarrying;
+      const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
+      for (let i = 1; i <= depSchedulePeriods; i++) {
+          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
+          const clAsset = assetBal - depCharge;
+          depRows.push({ 
+              period: i, 
+              date: dateStr, 
+              opening: assetBal, 
+              depreciation: depCharge, 
+              closing: clAsset 
+          });
+          assetBal = clAsset;
+      }
+
+      if (idc > 0) {
+          pushJRow(commDateStr, 'Asset Carrying Amount (IDC Capitalized)', idc, null, false);
+          pushJRow(null, 'Cash / Bank', null, idc, true);
+          pushSpacerRow();
+      }
+
+      for (let p = 0; p < n; p++) {
+          const r = lessorRows[p];
+          const dRow = depRows[p];
+          const rowDateStr = (r as any).journalDate;
+
+          pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
+          pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
+          if (Math.abs(r.netChange!) > 0.005) {
+              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
+              else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
+          }
+
+          if (dRow) {
+              pushJRow(null, 'Depreciation Expense', dRow.depreciation, null, false);
+              pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
+          }
+          if (p < n - 1) pushSpacerRow();
+      }
+
+      return {
+          classification: 'operating',
+          commencementDate: commDateStr,
+          PMT: PMT,
+          n: n,
+          totalRentalIncome: totalRentalIncome,
+          periodicIncome: periodicIncome,
+          initialAssetCarrying: initialAssetCarrying,
+          periodicDepreciation: periodicDepreciation,
+          lessorRows: lessorRows,
+          depRows: depRows,
+          currency: curr,
+          isAdvance: isAdvance,
+          journalEntries,
+          kpis: {
+            label1: 'Total Rental Income',
+            val1: totalRentalIncome,
+            label2: 'Periodic Rental Income',
+            val2: periodicIncome,
+            label3: 'Capitalized Asset Value',
+            val3: initialAssetCarrying,
+            label4: 'Periodic Depreciation',
+            val4: periodicDepreciation
+          }
+      };
+  } else {
+      const implicitRate = inputs.implicitRate;
+      const fairValue = inputs.fairValue;
+      const GRV = inputs.grv;
+      const URV = inputs.urv;
+      const lessorType = inputs.lessorType;
+      const costOfAsset = inputs.dealerCost;
+      const idc = inputs.idc;
+      const marketRate = inputs.marketRate;
+
+      const r = (implicitRate / 100) / f;
+      const pvAnnuityFactor = (1 - Math.pow(1 + r, -n)) / r;
+      let PV_payments;
+      if (isAdvance) {
+          PV_payments = PMT * pvAnnuityFactor * (1 + r) + GRV * Math.pow(1 + r, -n);
+      } else {
+          PV_payments = PMT * pvAnnuityFactor + GRV * Math.pow(1 + r, -n);
+      }
+
+      const PV_urv = URV * Math.pow(1 + r, -n);
+      const NetInvestment = PV_payments + PV_urv;
+      const GrossInvestment = (PMT * n) + GRV + URV;
+      const UnearnedFinanceIncome = GrossInvestment - NetInvestment;
+
+      const fvLand = inputs.fvLand;
+      const fvBuilding = inputs.fvBuilding;
+      let landSplit = null;
+      if (fvLand > 0 && fvBuilding > 0) {
+          const totalFv = fvLand + fvBuilding;
+          const landProp = fvLand / totalFv;
+          const bldgProp = fvBuilding / totalFv;
+          landSplit = {
+              landProp: landProp,
+              bldgProp: bldgProp,
+              landNetInv: NetInvestment * landProp,
+              bldgNetInv: NetInvestment * bldgProp,
+              landPmt: PMT * landProp,
+              bldgPmt: PMT * bldgProp
+          };
+      }
+
+      let Revenue = 0;
+      let CostOfSales = 0;
+      let SellingProfit = 0;
+
+      if (lessorType === 'dealer') {
+          let r_mkt = r;
+          if (marketRate && !isNaN(marketRate) && marketRate > 0) {
+              r_mkt = (marketRate / 100) / f;
+          }
+          const mktAnnuityFactor = (1 - Math.pow(1 + r_mkt, -n)) / r_mkt;
+          let PV_pmts_mkt = isAdvance ? (PMT * mktAnnuityFactor * (1 + r_mkt) + GRV * Math.pow(1 + r_mkt, -n)) : (PMT * mktAnnuityFactor + GRV * Math.pow(1 + r_mkt, -n));
+          Revenue = Math.min(fairValue, PV_pmts_mkt);
+          const PV_urv_mkt = URV * Math.pow(1 + r_mkt, -n);
+          CostOfSales = costOfAsset - PV_urv_mkt;
+          SellingProfit = Revenue - CostOfSales;
+      }
+
+      const lessorRows: AmortizationRow[] = [];
+      let opening = NetInvestment;
+      const totalResidual = GRV + URV;
+
+      for (let i = 1; i <= n; i++) {
+          let interest, principal, closing;
+          if (i < n) {
+              interest = (isAdvance && i === 1) ? 0 : (isAdvance ? (opening - PMT) * r : opening * r);
+              principal = (isAdvance && i === 1) ? PMT : (PMT - interest);
+              closing = opening - principal;
+          } else {
+              interest = isAdvance ? (opening - PMT) * r : opening * r;
+              closing = totalResidual;
+              principal = opening + interest - totalResidual;
+          }
+
+          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          const jDateStr = getClampedDate(commDateStr, i * stepMonths);
+
+          lessorRows.push({
+              period: i,
+              date: dateStr,
+              openingBalance: opening,
+              opening: opening,
+              interest: interest,
+              payment: (isAdvance && i === 1) ? PMT : PMT,
+              principal: principal,
+              closingBalance: closing,
+              closing: closing,
+              // @ts-ignore
+              journalDate: jDateStr
+          });
+          opening = closing;
+      }
+
+      if (lessorType === 'dealer') {
+          pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
+          pushJRow(null, 'Cost of Sales', CostOfSales, null, false);
+          pushJRow(null, 'Revenue', null, Revenue, true);
+          pushJRow(null, 'Inventory (Asset)', null, costOfAsset, true);
+          if (idc > 0) {
+              pushJRow(null, 'Initial Direct Costs (Expense)', idc, null, false);
+              pushJRow(null, 'Cash / Bank', null, idc, true);
+          }
+      } else {
+          pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
+          if (NetInvestment < fairValue) pushJRow(null, 'Loss on Lease Commencement', fairValue - NetInvestment, null, false);
+          pushJRow(null, 'Asset Held for Lease (Derecognized)', null, fairValue, true);
+          if (NetInvestment > fairValue) pushJRow(null, 'Gain on Lease Commencement', null, NetInvestment - fairValue, true);
+          if (idc > 0) {
+              pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
+              pushJRow(null, 'Cash / Bank', null, idc, true);
+          }
+      }
+
+      if (isAdvance) {
+          pushJRow(null, 'Cash / Bank', PMT, null, false);
+          pushJRow(null, 'Lease Receivable', null, PMT, true);
+      }
+      pushSpacerRow();
+
+      for (let p = 0; p < n; p++) {
+          const row = lessorRows[p];
+          const periodNum = p + 1;
+          const rowDateStr = (row as any).journalDate;
+
+          if (row.interest! > 0) {
+              pushJRow(rowDateStr, 'Lease Receivable (Finance Income Accrual)', row.interest!, null, false);
+              pushJRow(null, 'Finance Income', null, row.interest!, true);
+          }
+          if (!(isAdvance && periodNum === 1)) {
+              pushJRow(rowDateStr, 'Cash / Bank', row.payment!, null, false);
+              pushJRow(null, 'Lease Receivable', null, row.payment!, true);
+          }
+          if (p < n - 1) pushSpacerRow();
+      }
+
+      if (totalResidual > 0) {
+          pushSpacerRow();
+          const finalRowDate = (lessorRows[n - 1] as any).journalDate;
+          pushJRow(finalRowDate, 'Property, Plant & Equipment (Asset Returned)', totalResidual, null, false);
+          pushJRow(null, 'Lease Receivable', null, totalResidual, true);
+      }
+
+      let lessorModData = null;
+      if (inputs.modification && inputs.modification.modDate) {
+          const modDateStr = inputs.modification.modDate;
+          const modType = inputs.modification.modType;
+          const newPmt = inputs.modification.newPayment;
+          const newTerm = inputs.modification.newTerm;
+
+          let balanceAtMod = NetInvestment;
+          const modDate = new Date(modDateStr);
+          for (let i = 0; i < lessorRows.length; i++) {
+              const rowDate = new Date(lessorRows[i].date);
+              if (rowDate <= modDate) {
+                  balanceAtMod = lessorRows[i].closing!;
+              } else {
+                  break;
+              }
+          }
+
+          const newN = Math.round(newTerm * f);
+          const pvAnnuityFactorMod = (1 - Math.pow(1 + r, -newN)) / r;
+          const newNetInv = newPmt * pvAnnuityFactorMod;
+          const gainLoss = newNetInv - balanceAtMod;
+
+          lessorModData = {
+              modDate: modDateStr,
+              modType: modType,
+              newPmt: newPmt,
+              newTerm: newTerm,
+              balanceAtMod: balanceAtMod,
+              newNetInv: newNetInv,
+              gainLoss: gainLoss
+          };
+
+          pushSpacerRow();
+          pushJRow(lessorModData.modDate, '=== LEASE MODIFICATION ENTRY ===', null, null, false);
+          if (lessorModData.modType === 'ifrs9') {
+              if (lessorModData.gainLoss > 0) {
+                  pushJRow(lessorModData.modDate, 'Lease Receivable (Remeasurement)', lessorModData.gainLoss, null, false);
+                  pushJRow(null, 'Gain on Lease Modification (P&L)', null, lessorModData.gainLoss, true);
+              } else {
+                  pushJRow(lessorModData.modDate, 'Loss on Lease Modification (P&L)', Math.abs(lessorModData.gainLoss), null, false);
+                  pushJRow(null, 'Lease Receivable (Remeasurement)', null, Math.abs(lessorModData.gainLoss), true);
+              }
+          } else if (lessorModData.modType === 'to_operating') {
+              pushJRow(lessorModData.modDate, 'Property, Plant & Equipment (Reclassified Asset)', lessorModData.balanceAtMod, null, false);
+              pushJRow(null, 'Lease Receivable Derecognized', null, lessorModData.balanceAtMod, true);
+          }
+      }
+
+      return {
+          classification: 'finance',
+          commencementDate: commDateStr,
+          NetInvestment: NetInvestment,
+          fairValue: fairValue,
+          GRV: GRV,
+          URV: URV,
+          PMT: PMT,
+          n: n,
+          isAdvance: isAdvance,
+          currency: curr,
+          lessorRows: lessorRows,
+          term: term,
+          implicitRate: implicitRate,
+          frequency: f,
+          landSplit: landSplit,
+          lessorModData: lessorModData,
+          journalEntries,
+          kpis: {
+            label1: landSplit ? 'Net Investment (Land / Bldg Split)' : 'Net Investment in Lease',
+            val1: landSplit ? `${formatAccounting(landSplit.landNetInv, curr)} / ${formatAccounting(landSplit.bldgNetInv, curr)}` : formatAccounting(NetInvestment, curr),
+            label2: 'Unearned Finance Income',
+            val2: formatAccounting(UnearnedFinanceIncome, curr),
+            label3: 'Gross Investment',
+            val3: formatAccounting(GrossInvestment, curr),
+            label4: 'PV of Residual Value (GRV + UGRV)',
+            val4: formatAccounting(PV_urv + (GRV * Math.pow(1 + r, -n)), curr)
+          }
+      };
+  }
+}
+
+// --- Sale & Leaseback Engine ---
+export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
+  const nbv = inputs.nbv;
+  const salePrice = inputs.salePrice;
+  const fairValue = inputs.fairValue;
+  const marketIbr = inputs.marketIbr;
+  const transDate = inputs.transDate;
+  const term = inputs.term;
+  const pmt = inputs.payment;
+  const freq = inputs.frequency === 'Monthly' ? 12 : (inputs.frequency === 'Quarterly' ? 4 : 1);
+  const implicitRate = inputs.implicitRate;
+  const curr = inputs.currency || 'USD';
+  const isAdvance = inputs.timing === 'advance';
+
+  const r_implicit = (implicitRate / 100) / freq;
+  const r_market = (marketIbr / 100) / freq;
+  const n = term * freq;
+
+  function pvCalc(rate: number, periods: number, payment: number, advance: boolean) {
+      let pv_arr = payment * (1 - Math.pow(1 + rate, -periods)) / rate;
+      return advance ? pv_arr * (1 + rate) : pv_arr;
+  }
+  const PV_implicit = pvCalc(r_implicit, n, pmt, isAdvance);
+  const PV_market = pvCalc(r_market, n, pmt, isAdvance);
+
+  const adj_A = salePrice > fairValue ? salePrice - fairValue : 0; 
+  const adj_B = salePrice < fairValue ? fairValue - salePrice : 0; 
+  const adj_C = PV_implicit > PV_market ? PV_implicit - PV_market : 0; 
+  const adj_D = PV_market > PV_implicit ? PV_market - PV_implicit : 0; 
+
+  let classification = (adj_A > 0 || adj_C > 0) ? 'ABOVE' : (adj_B > 0 || adj_D > 0 ? 'BELOW' : 'FAIR');
+
+  let lease_liability = 0;
+  let financial_liability = 0;
+  let rou_asset = 0;
+
+  if (classification === 'FAIR') {
+      lease_liability = PV_implicit;
+      rou_asset = PV_implicit * (nbv / fairValue);
+  } else if (classification === 'ABOVE') {
+      financial_liability = Math.max(adj_A, adj_C);
+      lease_liability = PV_implicit - financial_liability;
+      rou_asset = lease_liability * (nbv / fairValue);
+  } else if (classification === 'BELOW') {
+      lease_liability = PV_implicit;
+      rou_asset = (PV_implicit + Math.max(adj_B, adj_D)) * (nbv / fairValue);
+  }
+
+  const profit_loss = (salePrice + rou_asset) - (nbv + lease_liability + financial_liability);
+
+  const slbLiabilityRows: AmortizationRow[] = [];
+  let openingBalance = lease_liability;
+
+  for (let i = 1; i <= n; i++) {
+      let interest, principal, closing;
+      if (i < n) {
+          if (isAdvance) {
+              interest = (openingBalance - pmt) * r_implicit;
+          } else {
+              interest = openingBalance * r_implicit;
+          }
+          principal = pmt - interest;
+          closing = openingBalance - principal;
+      } else {
+          if (isAdvance) {
+              interest = (openingBalance - pmt) * r_implicit;
+          } else {
+              interest = openingBalance * r_implicit;
+          }
+          closing = 0;
+          principal = openingBalance;
+      }
+      slbLiabilityRows.push({
+          period: i,
+          openingBalance: openingBalance,
+          opening: openingBalance,
+          interest: interest,
+          payment: pmt,
+          closingBalance: closing,
+          closing: closing,
+          date: ''
+      });
+      openingBalance = closing;
+  }
+
+  const slbRouRows: ROURow[] = [];
+  let openingROU = rou_asset;
+  const depPerPeriod = rou_asset / n;
+
+  for (let i = 1; i <= n; i++) {
+      let dep, closingROU;
+      if (i < n) {
+          dep = depPerPeriod;
+          closingROU = openingROU - dep;
+      } else {
+          dep = openingROU;
+          closingROU = 0;
+      }
+      slbRouRows.push({
+          period: i,
+          opening: openingROU,
+          depreciation: dep,
+          closing: closingROU,
+          date: ''
+      });
+      openingROU = closingROU;
+  }
+
+  const stepMonths = freq === 12 ? 1 : (freq === 4 ? 3 : 12);
+  for (let p = 0; p < n; p++) {
+      const dateStr = getClampedDate(transDate, p * stepMonths);
+      const jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
+      slbLiabilityRows[p].date = dateStr;
+      (slbLiabilityRows[p] as any).journalDate = jDateStr;
+      slbRouRows[p].date = dateStr;
+  }
+
+  const journalEntries: JournalEntry[] = [];
+  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
+    journalEntries.push({ date: date || '', account, debit, credit, isCredit });
+  };
+  const pushSpacerRow = () => { journalEntries.push({ date: '', account: '', debit: null, credit: null, isHeader: true, headerText: '---' }); };
+
+  pushJRow(transDate, 'Cash / Bank', salePrice, null, false);
+  pushJRow(null, 'Right-of-Use Asset', rou_asset, null, false);
+  if (profit_loss < -0.005) pushJRow(null, 'Loss on Disposal (P&L)', Math.abs(profit_loss), null, false);
+  
+  pushJRow(null, 'Property, Plant & Equipment (Derecognized)', null, nbv, true);
+  pushJRow(null, 'Lease Liability', null, lease_liability, true);
+  if (classification === 'ABOVE' && financial_liability > 0.005) pushJRow(null, 'Financial Liability', null, financial_liability, true);
+  if (profit_loss > 0.005) pushJRow(null, 'Profit on Disposal (P&L)', null, profit_loss, true);
+
+  if (isAdvance) {
+      pushSpacerRow();
+      pushJRow(transDate, 'Lease Liability', pmt, null, false);
+      pushJRow(null, 'Cash / Bank', null, pmt, true);
+  }
+  pushSpacerRow();
+
+  for (let p = 0; p < n; p++) {
+      const lRow = slbLiabilityRows[p];
+      const rRow = slbRouRows[p];
+      const periodNum = p + 1;
+      const rowDateStr = (lRow as any).journalDate;
+
+      pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
+      pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+
+      if (!(isAdvance && periodNum === 1)) {
+          pushJRow(rowDateStr, 'Lease Liability', lRow.payment!, null, false);
+          pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+      }
+
+      pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
+      pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+
+      if (p < n - 1) pushSpacerRow();
+  }
+
+  return {
+      commencementDate: transDate,
+      liabilityRows: slbLiabilityRows,
+      rouRows: slbRouRows,
+      PV: lease_liability,
+      ROUAsset: rou_asset,
+      PMT: pmt,
+      n: n,
+      isAdvance: isAdvance,
+      currency: curr,
+      ibr: implicitRate,
+      frequency: freq,
+      timing: inputs.timing,
+      term: term,
+      classification: classification,
+      financialLiability: financial_liability,
+      profitLoss: profit_loss,
+      salePrice: salePrice,
+      nbv: nbv,
+      journalEntries
+  };
+}

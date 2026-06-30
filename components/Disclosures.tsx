@@ -1,0 +1,512 @@
+'use client';
+import { useState } from 'react';
+import { scheduleStore } from '@/lib/store';
+import { formatNumber, formatDisplayDate } from '@/lib/formatters';
+
+interface Props {
+  entityName: string;
+  reportingDate: string;
+  setEntityName: (v: string) => void;
+  setReportingDate: (v: string) => void;
+}
+
+export default function Disclosures({ entityName, reportingDate, setEntityName, setReportingDate }: Props) {
+  const [htmlContent, setHtmlContent] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
+  const [isGenerated, setIsGenerated] = useState(false);
+
+  const addDays = (dateStr: string, days: number): string => {
+      const d = new Date(dateStr + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().split('T')[0];
+  };
+
+  const generate = () => {
+    if (!reportingDate) {
+        setError("Please enter a Reporting Date in the top bar.");
+        return;
+    }
+    setError(null);
+    scheduleStore.globalReportingDate = reportingDate;
+    
+    let html = '';
+    let data: any = null;
+    let isLessor = false;
+    
+    if (scheduleStore.lastCalcMode === 'lessee' && scheduleStore.lesseeData) data = scheduleStore.lesseeData;
+    else if (scheduleStore.lastCalcMode === 'saleandleaseback' && scheduleStore.slbData) data = scheduleStore.slbData;
+    else if (scheduleStore.lastCalcMode === 'lessor' && scheduleStore.lessorData) {
+        data = scheduleStore.lessorData;
+        isLessor = true;
+    }
+
+    if (!data) {
+        setError("No schedule found. Please calculate a Lessee, Lessor, or Sale & Leaseback schedule first, then return to Disclosures.");
+        return;
+    }
+
+    const curr = data.currency;
+    const currSym = curr.substring(0, 3);
+    const repDateStr = formatDisplayDate(reportingDate);
+    const repDateMinus365 = addDays(reportingDate, -365);
+
+    if (!isLessor) {
+        // LESSEE / SLB DISCLOSURES
+        const lesseeModData = data.modData || data.additionalLeaseData;
+        const hasModification = (lesseeModData !== null && lesseeModData !== undefined);
+        const modDate = hasModification ? new Date(lesseeModData.modDate) : null;
+        const reportingDateObj = new Date(reportingDate);
+        const modIsActive = hasModification && modDate! <= reportingDateObj;
+
+        const selLiabRows = modIsActive ? (lesseeModData.postModRows || lesseeModData.postLiabilityRows || data.liabilityRows) : data.liabilityRows;
+        const selRouRows = modIsActive ? (lesseeModData.postModROURows || lesseeModData.postRouRows || data.rouRows) : data.rouRows;
+        const selPMT = modIsActive ? (lesseeModData.newPMT !== undefined ? lesseeModData.newPMT : data.PMT) : data.PMT;
+        const selIBR = modIsActive ? (lesseeModData.newIBR !== undefined ? lesseeModData.newIBR : data.ibr) : data.ibr;
+        const selTerm = modIsActive ? (lesseeModData.newTerm !== undefined ? lesseeModData.newTerm : data.term) : data.term;
+
+        let liabAtRep = modIsActive ? (lesseeModData.NewPV !== undefined ? lesseeModData.NewPV : (lesseeModData.PV !== undefined ? lesseeModData.PV : data.PV)) : data.PV;
+        let lastRow = null;
+        for (let r of selLiabRows) {
+            if (r.date <= reportingDate) lastRow = r;
+        }
+        if (lastRow) liabAtRep = lastRow.closingBalance ?? lastRow.closing;
+
+        let currentLiab = 0;
+        const repPlus365Str = addDays(reportingDate, 365);
+        for (let r of selLiabRows) {
+            if (r.date > reportingDate && r.date <= repPlus365Str) {
+                currentLiab += (r.payment - r.interest);
+            }
+        }
+
+        let nonCurrentLiab = liabAtRep - currentLiab;
+        if (nonCurrentLiab < 0) nonCurrentLiab = 0;
+
+        let initialROU = modIsActive ? (lesseeModData.adjustedROU !== undefined ? lesseeModData.adjustedROU : (lesseeModData.ROUAsset !== undefined ? lesseeModData.ROUAsset : data.ROUAsset)) : (data.rouRows.length > 0 ? data.rouRows[0].opening : data.ROUAsset);
+        
+        let accDep = 0;
+        let accDepPrior = 0;
+        let depForYear = 0;
+        for (let r of selRouRows) {
+            if (r.date <= reportingDate) accDep += r.depreciation;
+            if (r.date <= repDateMinus365) accDepPrior += r.depreciation;
+            if (r.date > repDateMinus365 && r.date <= reportingDate) depForYear += r.depreciation;
+        }
+        let rouCarrying = initialROU - accDep;
+
+        let totalInterest = 0;
+        let totalCashOutflow = 0;
+        let exemptExpense = 0;
+        for (let r of selLiabRows) {
+            if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                totalInterest += (r.interest || 0);
+                exemptExpense += (r.rentExp || 0);
+            }
+            const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
+            if (pDate > repDateMinus365 && pDate <= reportingDate) {
+                totalCashOutflow += r.payment;
+            }
+        }
+
+        let band1 = 0, band2 = 0, band3 = 0;
+        const repPlus1825Str = addDays(reportingDate, 1825);
+        for (let r of selLiabRows) {
+            const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
+            if (pDate > reportingDate) {
+                if (pDate <= repPlus365Str) band1 += r.payment;
+                else if (pDate <= repPlus1825Str) band2 += r.payment;
+                else band3 += r.payment;
+            }
+        }
+        let totalUndiscounted = band1 + band2 + band3;
+        let futureFinance = totalUndiscounted - liabAtRep;
+
+        html += `
+        <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+            <div class="text-center mb-6">
+                <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Financial Position (Extract)</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">As at ${repDateStr}</p>
+            </div>
+            <table class="w-full text-sm font-tabular-nums">
+                <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                <tbody>
+                    <tr><td class="pt-4 font-semibold text-navy" colspan="2">NON-CURRENT ASSETS</td></tr>
+                    <tr><td class="pl-4 py-1">Right-of-Use Asset [Note 1]</td><td></td></tr>
+                    <tr><td class="pl-8 py-1 text-slate-500 dark:text-slate-400">Cost</td><td class="text-right">${formatNumber(initialROU)}</td></tr>
+                    <tr><td class="pl-8 py-1 text-slate-500 dark:text-slate-400">Accumulated Depreciation</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
+                    <tr><td class="pl-8 py-1 font-medium">Net Book Value</td><td class="text-right font-medium">${formatNumber(rouCarrying)}</td></tr>
+                    
+                    <tr><td class="pt-6 font-semibold text-navy" colspan="2">NON-CURRENT LIABILITIES</td></tr>
+                    <tr><td class="pl-4 py-1">Lease Liability [Note 2]</td><td class="text-right">${formatNumber(nonCurrentLiab)}</td></tr>
+                    
+                    <tr><td class="pt-6 font-semibold text-navy" colspan="2">CURRENT LIABILITIES</td></tr>
+                    <tr><td class="pl-4 py-1">Lease Liability [Note 2]</td><td class="text-right">${formatNumber(currentLiab)}</td></tr>
+                </tbody>
+            </table>
+        </div>`;
+
+        html += `
+        <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+            <div class="text-center mb-6">
+                <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Profit or Loss (Extract)</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">For the year ended ${repDateStr}</p>
+            </div>
+            <table class="w-full text-sm font-tabular-nums">
+                <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                <tbody>
+                    ${data.isExempt ? `<tr><td class="pt-4 font-semibold text-navy" colspan="2">Operating Expenses (IFRS 16 Exemption):</td></tr>
+                    <tr><td class="pl-4 py-1">Short-term / Low-value Lease Expense</td><td class="text-right">${formatNumber(exemptExpense)}</td></tr>` : `<tr><td class="pt-4 font-semibold text-navy" colspan="2">Finance Costs:</td></tr>
+                    <tr><td class="pl-4 py-1">Interest Expense — Lease Liability</td><td class="text-right">${formatNumber(totalInterest)}</td></tr>
+                    
+                    <tr><td class="pt-6 font-semibold text-navy" colspan="2">Below Operating Profit:</td></tr>
+                    <tr><td class="pl-4 py-1">Depreciation — Right-of-Use Asset</td><td class="text-right">${formatNumber(depForYear)}</td></tr>`}
+                    
+                    <tr><td class="pt-6 font-semibold text-navy" colspan="2">Cash Flow Note:</td></tr>
+                    <tr><td class="pl-4 py-1">Total Cash Outflow for Leases</td><td class="text-right">${formatNumber(totalCashOutflow)}</td></tr>
+                </tbody>
+            </table>
+        </div>`;
+
+        let rouNoteHtml = '';
+        if (modIsActive) {
+            const originalCost = data.ROUAsset;
+            const rouCarryingAtMod = lesseeModData.CarryingValue || lesseeModData.rouCarrying || originalCost;
+            const accDepAtMod = originalCost - rouCarryingAtMod;
+            
+            let scopePct = 0;
+            if (lesseeModData.scopePct !== undefined) {
+                scopePct = lesseeModData.scopePct / 100;
+            } else if (lesseeModData.scope !== undefined) {
+                scopePct = lesseeModData.scope;
+            }
+            
+            const grossCostReduction = originalCost * scopePct;
+            const accDepReduction = accDepAtMod * scopePct;
+            const step2Adj = lesseeModData.step2Adjustment || lesseeModData.RemeasurementAdj || 0;
+            
+            let newGrossCost = originalCost - grossCostReduction + step2Adj;
+            let closingAccDep = accDepAtMod - accDepReduction + depForYear;
+            
+            if (Math.abs(newGrossCost - closingAccDep - rouCarrying) > 0.001) {
+                newGrossCost = rouCarrying + closingAccDep;
+            }
+            
+            rouNoteHtml = `
+        <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+            <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note 1 — Right-of-Use Asset</h3>
+            <table class="w-full text-sm font-tabular-nums">
+                <thead><tr><th class="text-left pb-2"></th><th class="text-right pb-2 w-32">${currSym}</th></tr></thead>
+                <tbody>
+                    <tr><td class="font-semibold text-navy pt-2" colspan="2">COST</td></tr>
+                    <tr><td class="pl-4 py-1">Balance at beginning of year</td><td class="text-right">${formatNumber(originalCost)}</td></tr>
+                    <tr><td class="pl-4 py-1">Scope reduction (Step 1)</td><td class="text-right">(${formatNumber(grossCostReduction)})</td></tr>
+                    <tr><td class="pl-4 py-1">Remeasurement (Step 2)</td><td class="text-right">${formatNumber(step2Adj)}</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium border-t border-slate-200 dark:border-[#343536]">Balance at end of year</td><td class="text-right font-medium border-t border-slate-200 dark:border-[#343536]">${formatNumber(newGrossCost)}</td></tr>
+                    
+                    <tr><td class="font-semibold text-navy pt-6" colspan="2">ACCUMULATED DEPRECIATION</td></tr>
+                    <tr><td class="pl-4 py-1">Balance at beginning of year</td><td class="text-right">${formatNumber(accDepAtMod)}</td></tr>
+                    <tr><td class="pl-4 py-1">Scope reduction (Step 1)</td><td class="text-right">(${formatNumber(accDepReduction)})</td></tr>
+                    <tr><td class="pl-4 py-1">Charge for the year</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(depForYear)}</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium">Balance at end of year</td><td class="text-right font-medium">${formatNumber(closingAccDep)}</td></tr>
+                    
+                    <tr><td class="font-semibold text-navy pt-6" colspan="2">NET BOOK VALUE</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium">As at ${repDateStr}</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(rouCarrying)}</td></tr>
+                    <tr><td class="pl-4 py-1 text-slate-500 dark:text-slate-400">As at ${formatDisplayDate(repDateMinus365)}</td><td class="text-right text-slate-500 dark:text-slate-400">${formatNumber(rouCarrying + depForYear)}</td></tr>
+                </tbody>
+            </table>
+        </div>`;
+        } else {
+            let costOpening = initialROU;
+            let accDepAtYearStart = accDep - depForYear;
+            rouNoteHtml = `
+        <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+            <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note 1 — Right-of-Use Asset</h3>
+            <table class="w-full text-sm font-tabular-nums">
+                <thead><tr><th class="text-left pb-2"></th><th class="text-right pb-2 w-32">${currSym}</th></tr></thead>
+                <tbody>
+                    <tr><td class="font-semibold text-navy pt-2" colspan="2">COST</td></tr>
+                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(costOpening)}</td></tr>
+                    <tr><td class="pl-4 py-1">Additions</td><td class="text-right">0.00</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium border-t border-slate-200 dark:border-[#343536]">Closing Balance</td><td class="text-right font-medium border-t border-slate-200 dark:border-[#343536]">${formatNumber(costOpening)}</td></tr>
+                    
+                    <tr><td class="font-semibold text-navy pt-6" colspan="2">ACCUMULATED DEPRECIATION</td></tr>
+                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(accDepAtYearStart)}</td></tr>
+                    <tr><td class="pl-4 py-1">Charge for the year</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(depForYear)}</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium">Closing Balance</td><td class="text-right font-medium">${formatNumber(accDep)}</td></tr>
+                    
+                    <tr><td class="font-semibold text-navy pt-6" colspan="2">NET BOOK VALUE</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium">As at ${repDateStr}</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(rouCarrying)}</td></tr>
+                    <tr><td class="pl-4 py-1 text-slate-500 dark:text-slate-400">As at ${formatDisplayDate(repDateMinus365)}</td><td class="text-right text-slate-500 dark:text-slate-400">${formatNumber(rouCarrying + depForYear)}</td></tr>
+                </tbody>
+            </table>
+        </div>`;
+        }
+        html += rouNoteHtml;
+
+        const freqMap: Record<number, string> = {12:'monthly', 4:'quarterly', 1:'annual'};
+        const freqText = freqMap[data.frequency as number] || 'periodic';
+        const timingText = data.timing === 'advance' ? 'In Advance' : 'In Arrears';
+        let narrativeText = '';
+        if (modIsActive) {
+            const modDateFormatted = formatDisplayDate(lesseeModData.modDate);
+            narrativeText = `The lease was modified on ${modDateFormatted}. Post-modification terms: ${currSym} ${formatNumber(selPMT)} per period, IBR ${selIBR}%, remaining term ${selTerm} years. Payment timing: ${timingText}.`;
+        } else {
+            narrativeText = `The Company has entered into a lease with ${freqText} payments of ${currSym} ${formatNumber(data.PMT)} per period. Incremental Borrowing Rate: ${data.ibr}% per annum. Payment timing: ${timingText}. Lease commencement: ${formatDisplayDate(data.commencementDate)}. Lease term: ${data.term} years.`;
+        }
+        
+        html += `
+        <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+            <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note 2 — Lease Liability</h3>
+            <p class="text-sm text-slate-700 dark:text-slate-300 mb-6 leading-relaxed">
+                ${narrativeText}
+            </p>
+            <h4 class="font-semibold text-sm text-navy mb-2">MATURITY ANALYSIS OF UNDISCOUNTED LEASE PAYMENTS</h4>
+            <table class="w-full text-sm font-tabular-nums">
+                <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                <tbody>
+                    <tr><td class="py-1">Not later than one year</td><td class="text-right">${formatNumber(band1)}</td></tr>
+                    <tr><td class="py-1">Later than 1 year, not later than 5 years</td><td class="text-right">${formatNumber(band2)}</td></tr>
+                    <tr><td class="py-1">Later than five years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(band3)}</td></tr>
+                    <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium">${formatNumber(totalUndiscounted)}</td></tr>
+                    <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(futureFinance)})</td></tr>
+                    <tr><td class="py-1 font-medium">Present value of lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(liabAtRep)}</td></tr>
+                </tbody>
+            </table>
+        </div>`;
+
+    } else {
+        // LESSOR DISCLOSURES
+        if (data.classification === 'operating') {
+            let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
+            const r1 = addDays(reportingDate, 365);
+            const r2 = addDays(reportingDate, 730);
+            const r3 = addDays(reportingDate, 1095);
+            const r4 = addDays(reportingDate, 1460);
+            const r5 = addDays(reportingDate, 1825);
+
+            for (let r of data.lessorRows) {
+                const pDate = r.date;
+                if (pDate > reportingDate) {
+                    if (pDate <= r1) y1 += r.cash;
+                    else if (pDate <= r2) y2 += r.cash;
+                    else if (pDate <= r3) y3 += r.cash;
+                    else if (pDate <= r4) y4 += r.cash;
+                    else if (pDate <= r5) y5 += r.cash;
+                    else y6 += r.cash;
+                }
+            }
+            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
+
+            let totalIncome = 0;
+            for (let r of data.lessorRows) {
+                if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                    totalIncome += r.income;
+                }
+            }
+
+            let totalDep = 0;
+            let accDep = 0;
+            let assetAtRep = data.initialAssetCarrying;
+            for (let d of data.depRows) {
+                if (d.date <= reportingDate) {
+                    accDep += d.depreciation;
+                    assetAtRep = d.closing;
+                }
+                if (d.date > repDateMinus365 && d.date <= reportingDate) {
+                    totalDep += d.depreciation;
+                }
+            }
+
+            html += `
+            <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+                <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Operating Lease Assets & Income</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 mb-6 leading-relaxed">
+                    Lessor accounting under operating lease classification. As at ${repDateStr}.
+                </p>
+                <h4 class="font-semibold text-sm text-navy mb-2">MATURITY ANALYSIS OF LEASE PAYMENTS RECEIVABLE</h4>
+                <table class="w-full text-sm mb-6 font-tabular-nums">
+                    <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                    <tbody>
+                        <tr><td class="py-1">Year 1</td><td class="text-right">${formatNumber(y1)}</td></tr>
+                        <tr><td class="py-1">Year 2</td><td class="text-right">${formatNumber(y2)}</td></tr>
+                        <tr><td class="py-1">Year 3</td><td class="text-right">${formatNumber(y3)}</td></tr>
+                        <tr><td class="py-1">Year 4</td><td class="text-right">${formatNumber(y4)}</td></tr>
+                        <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(y5)}</td></tr>
+                        <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(y6)}</td></tr>
+                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+                <div class="text-center mb-6">
+                    <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Financial Statements Extract (Operating Lease)</p>
+                </div>
+                <table class="w-full text-sm font-tabular-nums">
+                    <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pt-4 font-semibold text-navy" colspan="2">Statement of Profit or Loss:</td></tr>
+                        <tr><td class="pl-4 py-1">Lease Income Recognized</td><td class="text-right">${formatNumber(totalIncome)}</td></tr>
+                        <tr><td class="pl-4 py-1">Depreciation Expense</td><td class="text-right">${formatNumber(totalDep)}</td></tr>
+                        <tr><td class="pt-6 font-semibold text-navy" colspan="2">Statement of Financial Position:</td></tr>
+                        <tr><td class="pl-4 py-1">Underlying Asset Cost</td><td class="text-right">${formatNumber(data.initialAssetCarrying)}</td></tr>
+                        <tr><td class="pl-4 py-1">Accumulated Depreciation</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
+                        <tr><td class="pl-4 py-1 font-medium">Net Book Value</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(assetAtRep)}</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        } else {
+            let nilAtRep = data.NetInvestment;
+            let lastRow = null;
+            for (let r of data.lessorRows) {
+                if (r.date <= reportingDate) lastRow = r;
+            }
+            if (lastRow) nilAtRep = lastRow.closing;
+
+            let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
+            const r1 = addDays(reportingDate, 365);
+            const r2 = addDays(reportingDate, 730);
+            const r3 = addDays(reportingDate, 1095);
+            const r4 = addDays(reportingDate, 1460);
+            const r5 = addDays(reportingDate, 1825);
+
+            for (let r of data.lessorRows) {
+                const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
+                if (pDate > reportingDate) {
+                    if (pDate <= r1) y1 += r.payment;
+                    else if (pDate <= r2) y2 += r.payment;
+                    else if (pDate <= r3) y3 += r.payment;
+                    else if (pDate <= r4) y4 += r.payment;
+                    else if (pDate <= r5) y5 += r.payment;
+                    else y6 += r.payment;
+                }
+            }
+            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
+            let gil = totalUndiscounted + data.URV;
+            let ufi = gil - nilAtRep;
+
+            let totalInterest = 0;
+            for (let r of data.lessorRows) {
+                if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                    totalInterest += r.interest;
+                }
+            }
+
+            const freqMap: Record<number, string> = {12:'monthly', 4:'quarterly', 1:'annual'};
+            const freqText = freqMap[data.frequency as number] || 'periodic';
+
+            html += `
+            <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+                <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Net Investment in Lease</h3>
+                <p class="text-sm text-slate-700 dark:text-slate-300 mb-6 leading-relaxed">
+                    Lease term ${data.term} years. Implicit rate ${data.implicitRate}%. Rental receivable ${freqText}.
+                    As at ${repDateStr}.
+                </p>
+                <h4 class="font-semibold text-sm text-navy mb-2">MATURITY ANALYSIS</h4>
+                <table class="w-full text-sm mb-6 font-tabular-nums">
+                    <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                    <tbody>
+                        <tr><td class="py-1">Year 1</td><td class="text-right">${formatNumber(y1)}</td></tr>
+                        <tr><td class="py-1">Year 2</td><td class="text-right">${formatNumber(y2)}</td></tr>
+                        <tr><td class="py-1">Year 3</td><td class="text-right">${formatNumber(y3)}</td></tr>
+                        <tr><td class="py-1">Year 4</td><td class="text-right">${formatNumber(y4)}</td></tr>
+                        <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(y5)}</td></tr>
+                        <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(y6)}</td></tr>
+                    </tbody>
+                </table>
+                
+                <h4 class="font-semibold text-sm text-navy mb-2">RECONCILIATION</h4>
+                <table class="w-full text-sm font-tabular-nums">
+                    <tbody>
+                        <tr><td class="py-1">Total undiscounted lease payments</td><td class="text-right w-32">${formatNumber(totalUndiscounted)}</td></tr>
+                        <tr><td class="py-1">Add: Unguaranteed Residual Value</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(data.URV)}</td></tr>
+                        <tr><td class="py-1 font-medium">Gross Investment in Lease (GIL)</td><td class="text-right font-medium">${formatNumber(gil)}</td></tr>
+                        <tr><td class="py-1">Less: Unearned Finance Income (UFI)</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(ufi)})</td></tr>
+                        <tr><td class="py-1 font-medium">Net Investment in Lease (NIL)</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(nilAtRep)}</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            html += `
+            <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+                <div class="text-center mb-6">
+                    <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Profit or Loss (Extract)</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">For the year ended ${repDateStr}</p>
+                </div>
+                <table class="w-full text-sm font-tabular-nums">
+                    <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pt-4 font-semibold text-navy" colspan="2">Finance Income:</td></tr>
+                        <tr><td class="pl-4 py-1">Interest Income on Lease Receivable</td><td class="text-right">${formatNumber(totalInterest)}</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+    }
+
+    setHtmlContent(html);
+    setIsGenerated(true);
+  };
+
+  return (
+    <div className="space-y-6">
+        {!isGenerated ? (
+        <div className="text-center py-16 bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl px-6">
+            <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC] mb-2">IFRS 16 Financial Statement Extracts</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">For entity: {entityName || 'Unspecified'} | Reporting Date: {reportingDate || 'Unspecified'}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">Automatically formats quantitative disclosures, ROU asset reconciliations, maturity analyses, and P&L impacts based on current active schedule.</p>
+            
+            {(!entityName || !reportingDate) && (
+              <div className="bg-amber-50 dark:bg-[#1A1A1B] border border-amber-200 dark:border-[#343536] rounded-xl p-4 mb-6 max-w-xl mx-auto text-left">
+                <p className="text-xs text-amber-700 dark:text-[#D7DADC] font-medium mb-3 uppercase tracking-wider">
+                  Complete these fields to generate your disclosure document
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Entity / Organization Name
+                    </label>
+                    <input type="text" value={entityName} onChange={e => setEntityName(e.target.value)} placeholder="e.g. Alpha Limited" className="border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#134074] bg-white dark:placeholder-slate-400 dark:bg-[#272729] dark:border-[#343536] dark:text-white"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      Reporting Date
+                    </label>
+                    <input type="date" value={reportingDate} onChange={e => setReportingDate(e.target.value)} className="border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#134074] bg-white dark:placeholder-slate-400 dark:bg-[#272729] dark:border-[#343536] dark:text-white dark:[color-scheme:dark]"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="max-w-xs mx-auto mb-6 text-left">
+                {error && <p className="text-red-500 text-xs mt-2">{error}</p>}
+            </div>
+
+            <button onClick={generate} className="bg-[#0B2545] text-white px-8 py-3.5 rounded-lg text-sm font-semibold hover:bg-[#134074] transition shadow-md">
+                ▸ Click to Generate Statement Extracts
+            </button>
+        </div>
+        ) : (
+        <div className="space-y-6">
+            <div className="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div>
+                    <h2 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Financial Statement Extracts</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Audit-ready disclosures prepared per IFRS 16 requirements</p>
+                </div>
+                <div className="flex gap-3">
+                    <button onClick={() => window.print()} className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm">🖨️ Print Workpaper</button>
+                    <button onClick={() => setIsGenerated(false)} className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm">Recalculate</button>
+                </div>
+            </div>
+            
+            <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+        </div>
+        )}
+    </div>
+  );
+}
