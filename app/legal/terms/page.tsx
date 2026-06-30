@@ -7,13 +7,13 @@ export const metadata = {
 
 export default function TermsOfUsePage() {
   return (
-    <div className="bg-[#0d1117] min-h-screen text-[#ffffff] font-sans pb-24">
-      <div className="px-6 md:px-12 py-4 border-b border-[#21262d] text-sm text-[#8b949e]">
+    <div className="text-slate-900 dark:text-white font-sans pb-24">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[#00C2D4] hover:underline">Home</Link>
         <span className="mx-2">›</span>
         <span>Legal</span>
         <span className="mx-2">›</span>
-        <span className="text-[#ffffff]">Terms of Use</span>
+        <span className="text-slate-900 dark:text-slate-900 dark:text-white">Terms of Use</span>
       </div>
 
       <main className="max-w-3xl mx-auto px-6 md:px-12 mt-16 md:mt-24">

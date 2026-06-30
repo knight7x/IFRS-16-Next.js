@@ -50,14 +50,14 @@ export default function IFRS16StandardOverviewPage() {
   ];
 
   return (
-    <div className="bg-[#0d1117] min-h-screen text-[#ffffff] font-sans">
+    <div className="text-slate-900 dark:text-white font-sans">
       {/* Breadcrumb */}
-      <div className="px-6 md:px-12 py-4 border-b border-[#21262d] text-sm text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[#00C2D4] hover:underline">Home</Link>
         <span className="mx-2">›</span>
         <span>Standards</span>
         <span className="mx-2">›</span>
-        <span className="text-[#ffffff]">IFRS 16 Leases</span>
+        <span className="text-slate-900 dark:text-slate-900 dark:text-white">IFRS 16 Leases</span>
       </div>
 
       <main className="max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-24">
@@ -68,7 +68,7 @@ export default function IFRS16StandardOverviewPage() {
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6">
             IFRS 16 Leases — Standard Overview
           </h1>
-          <p className="text-lg md:text-xl text-[#8b949e] leading-relaxed">
+          <p className="text-lg md:text-xl text-slate-600 dark:text-[#8b949e] leading-relaxed">
             The complete accounting standard for lease recognition, measurement, presentation, and disclosure. Effective for periods beginning on or after 1 January 2019.
           </p>
         </div>
@@ -78,12 +78,12 @@ export default function IFRS16StandardOverviewPage() {
             <Link 
               key={idx} 
               href={topic.href}
-              className="block group bg-[#161b22] border border-[#21262d] rounded-xl p-6 hover:border-[#00C2D4]/50 transition-all duration-200 hover:-translate-y-1"
+              className="block group bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-6 hover:border-[#00C2D4]/50 transition-all duration-200 hover:-translate-y-1"
             >
-              <h3 className="text-lg font-bold text-white mb-3 group-hover:text-[#00C2D4] transition-colors">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-3 group-hover:text-[#00C2D4] transition-colors">
                 {topic.title}
               </h3>
-              <p className="text-sm text-[#8b949e] leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-[#8b949e] leading-relaxed">
                 {topic.desc}
               </p>
               <div className="mt-4 flex items-center text-[#00C2D4] text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
@@ -93,9 +93,9 @@ export default function IFRS16StandardOverviewPage() {
           ))}
         </div>
 
-        <div className="mt-16 text-center p-8 bg-[#161b22] rounded-xl border border-[#21262d]">
-          <h2 className="text-2xl font-bold text-white mb-4">Need the full details?</h2>
-          <p className="text-[#8b949e] mb-6 text-lg">Read the complete technical reference for IFRS 16.</p>
+        <div className="mt-16 text-center p-8 bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none rounded-xl border border-slate-200 dark:border-[#21262d]">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Need the full details?</h2>
+          <p className="text-slate-600 dark:text-[#8b949e] mb-6 text-lg">Read the complete technical reference for IFRS 16.</p>
           <Link href="/resources/standards-guide" className="inline-block bg-[#00C2D4] text-[#000000] font-bold px-8 py-4 rounded-lg hover:bg-[#00a8b8] transition-colors">
             Go to the Full Standards Guide →
           </Link>
