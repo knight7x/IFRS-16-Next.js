@@ -58,10 +58,7 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
 
     if (savedInputs) {
       try {
-        const parsed = JSON.parse(savedInputs);
-        setTimeout(() => {
-          setInputs(parsed);
-        }, 0);
+        setInputs(JSON.parse(savedInputs));
       } catch (e) {
         console.error('Failed to restore inputs', e);
       }
@@ -69,10 +66,7 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
 
     if (savedResult) {
       try {
-        const parsed = JSON.parse(savedResult);
-        setTimeout(() => {
-          setResult(parsed);
-        }, 0);
+        setResult(JSON.parse(savedResult));
       } catch (e) {
         console.error('Failed to restore result', e);
       }

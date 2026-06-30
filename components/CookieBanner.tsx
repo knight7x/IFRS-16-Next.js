@@ -10,9 +10,7 @@ export default function CookieBanner() {
       'cookie-consent'
     );
     if (!consent) {
-      setTimeout(() => {
-        setVisible(true);
-      }, 0);
+      setVisible(true);
     }
   }, []);
 

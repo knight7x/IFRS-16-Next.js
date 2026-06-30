@@ -46,9 +46,7 @@ export default function Header() {
   useEffect(() => {
     const isDarkMode = localStorage.getItem('theme') === 'dark';
     
-    setTimeout(() => {
-      setIsDark(isDarkMode);
-    }, 0);
+    setIsDark(isDarkMode);
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
