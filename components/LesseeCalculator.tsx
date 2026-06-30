@@ -55,6 +55,44 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
     penalty: 0
   });
 
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  const handleSaveToDb = async () => {
+    if (!result) return;
+    const defaultName = `Lessee - ${entityName || 'Company Limited'} - ${reportingDate ? formatDisplayDate(reportingDate) : new Date().toLocaleDateString()}`;
+    const name = prompt('Enter a name for this saved workpaper:', defaultName);
+    if (name === null) return; // user cancelled
+    const finalName = name.trim() || defaultName;
+
+    setSaveStatus('saving');
+    try {
+      const res = await fetch('/api/schedules', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: finalName,
+          calcType: 'lessee',
+          inputs: { ...inputs, entityName, reportingDate, currency },
+          result,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to save to database');
+      }
+
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus('idle'), 3000);
+    } catch (err) {
+      console.error(err);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus('idle'), 3000);
+    }
+  };
+
+
   const [displayValues, setDisplayValues] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -63,7 +101,10 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
 
     if (savedInputs) {
       try {
-        setInputs(JSON.parse(savedInputs));
+        const parsed = JSON.parse(savedInputs);
+        setTimeout(() => {
+          setInputs(parsed);
+        }, 0);
       } catch (e) {
         console.error('Failed to restore inputs', e);
       }
@@ -71,7 +112,10 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
 
     if (savedResult) {
       try {
-        setResult(JSON.parse(savedResult));
+        const parsed = JSON.parse(savedResult);
+        setTimeout(() => {
+          setResult(parsed);
+        }, 0);
       } catch (e) {
         console.error('Failed to restore result', e);
       }
@@ -452,17 +496,24 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
                 <h3 className="font-bold text-white">Export Audit Workpaper</h3>
                 <p className="text-sm text-slate-200 mt-1">Download full multi-tab Excel schedule with formulas and ledgers</p>
              </div>
-             {isLoaded && isSignedIn ? (
-               <button onClick={exportToExcel} className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md">
-                  📥 Download Audit-Ready Excel
-               </button>
-             ) : (
-               <SignInButton mode="modal">
-                 <button className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md flex items-center gap-2">
-                   🔒 Sign in to Export
-                 </button>
-               </SignInButton>
-             )}
+             <div className="flex flex-wrap gap-3">
+               {isLoaded && isSignedIn ? (
+                 <>
+                   <button onClick={handleSaveToDb} disabled={saveStatus === 'saving'} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-lg transition shadow-md">
+                      {saveStatus === 'saving' ? '⏳ Saving...' : saveStatus === 'saved' ? '✅ Saved!' : saveStatus === 'error' ? '❌ Error' : '💾 Save Schedule'}
+                   </button>
+                   <button onClick={exportToExcel} className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md">
+                      📥 Download Audit-Ready Excel
+                   </button>
+                 </>
+               ) : (
+                 <SignInButton mode="modal">
+                   <button className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md flex items-center gap-2">
+                     🔒 Sign in to Save / Export
+                   </button>
+                 </SignInButton>
+               )}
+             </div>
           </div>
         </div>
       )}
