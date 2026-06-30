@@ -42,7 +42,7 @@ export default function FeedbackPage() {
           Submit Feedback
         </h1>
         <p style={{ color: "var(--text-secondary, #8b949e)", fontSize: '16px', maxWidth: '480px', margin: '0 auto', lineHeight: '1.6' }}>
-          Let us know about any findings, request a feature, or report a bug. You can also reach me at <a href="mailto:mlkabrar3@gmail.com" style={{ color: '#00C2D4', textDecoration: 'underline' }}>mlkabrar3@gmail.com</a>.
+          Let us know about any findings, request a feature, or report a bug. You can also reach me at <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mlkabrar3@gmail.com" target="_blank" rel="noopener noreferrer" style={{ color: '#00C2D4', textDecoration: 'underline' }}>mlkabrar3@gmail.com</a>.
         </p>
       </div>
       <div style={{ maxWidth: '640px', margin: '0 auto', padding: '0 24px 80px' }}>

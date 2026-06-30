@@ -67,80 +67,80 @@ export default function LessorPage() {
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 24px 64px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
           
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <Landmark className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Finance Lease Classification & Recognition</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">Finance Lease Classification & Recognition</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               A lessor classifies a lease as a finance lease when it transfers substantially all the risks and rewards incidental to ownership. IFRS 16 does not prescribe percentage thresholds — classification is based on the substance of the transaction. At commencement, a finance lessor derecognizes the underlying asset and recognizes a Net Investment in Lease equal to the present value of all lease payments plus any unguaranteed residual value, discounted at the rate implicit in the lease.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>NIL calculated as PV of (lease payments + UGRV) at implicit rate</li>
-              <li style={{ marginBottom: '8px' }}>For financier lessors: NIL equals fair value plus initial direct costs</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>NIL calculated as PV of (lease payments + UGRV) at implicit rate</li>
+              <li>For financier lessors: NIL equals fair value plus initial direct costs</li>
               <li>Commencement entry: Dr Net Investment in Lease / Cr Cash or Asset</li>
             </ul>
           </div>
 
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <Factory className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Manufacturer & Dealer Lessor</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">Manufacturer & Dealer Lessor</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               A dealer or manufacturer who provides their inventory items on lease recognizes a selling profit on Day 1, just as they would in a cash sale. Revenue is the lower of the fair value of the underlying asset or the present value of lease payments discounted at a market interest rate — specifically to prevent artificially low rates from inflating Day 1 profit. Initial direct costs are expensed immediately rather than capitalized.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>Revenue = lower of fair value or PV at market rate (not implicit rate)</li>
-              <li style={{ marginBottom: '8px' }}>Cost of sales = cost of asset less PV of unguaranteed residual value</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>Revenue = lower of fair value or PV at market rate (not implicit rate)</li>
+              <li>Cost of sales = cost of asset less PV of unguaranteed residual value</li>
               <li>IDC expensed at commencement — cannot be capitalized for dealers</li>
             </ul>
           </div>
 
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <TrendingUp className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Finance Income Schedule</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">Finance Income Schedule</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               After Day 1, the lessor recognizes finance income over the lease term using the effective interest method — producing a constant periodic rate of return on the net investment. The amortization schedule differs from the lessee's in one critical respect: the final period closing balance does not close to zero. It closes to the unguaranteed residual value, representing the asset value that remains with the lessor.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>Effective interest method: constant rate on net investment</li>
-              <li style={{ marginBottom: '8px' }}>Final period closing balance equals UGRV, not zero</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>Effective interest method: constant rate on net investment</li>
+              <li>Final period closing balance equals UGRV, not zero</li>
               <li>GRV included in final period cash receipt, not in running schedule</li>
             </ul>
           </div>
 
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <Building className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Operating Lease Treatment</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">Operating Lease Treatment</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               When a lease does not transfer substantially all risks and rewards, the lessor retains the underlying asset on its balance sheet and continues to depreciate it per IAS 16. Rental income is recognized on a straight-line basis or another systematic basis over the lease term. Initial direct costs are added to the carrying amount of the leased asset and recognized over the lease term on the same basis as the rental income.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>Asset stays on lessor balance sheet, depreciated per IAS 16 policy</li>
-              <li style={{ marginBottom: '8px' }}>Rental income straight-lined over lease term regardless of payment pattern</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>Asset stays on lessor balance sheet, depreciated per IAS 16 policy</li>
+              <li>Rental income straight-lined over lease term regardless of payment pattern</li>
               <li>IDC added to asset carrying amount and amortized over lease term</li>
             </ul>
           </div>
 
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <FileText className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>NIL Disclosure Note — Full Reconciliation</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">NIL Disclosure Note — Full Reconciliation</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               IFRS 16 paragraph 94 requires lessors to provide a maturity analysis of undiscounted lease payments receivable and a reconciliation from gross investment to net investment. The engine generates the complete disclosure note automatically for any reporting date. Each year of receipts is shown individually for the first five years. The reconciliation explicitly identifies the unearned finance income balance and the unguaranteed residual value.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>Year-by-year maturity analysis for first five years then aggregated</li>
-              <li style={{ marginBottom: '8px' }}>GIL to NIL reconciliation showing UFI deduction</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>Year-by-year maturity analysis for first five years then aggregated</li>
+              <li>GIL to NIL reconciliation showing UFI deduction</li>
               <li>UGRV disclosed separately as required by IFRS 16 para 94(c)</li>
             </ul>
           </div>
 
-          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
+          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
             <RefreshCw className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Lessor Lease Modifications</h3>
-            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
+            <h3 className="text-lg font-bold text-slate-100 mb-3">Lessor Lease Modifications</h3>
+            <p className="text-sm text-slate-300 leading-relaxed mb-4">
               When a finance lease is modified and the modification is not accounted for as a separate lease, the lessor applies IFRS 9 Financial Instruments. The net investment in lease is remeasured at the original implicit rate using the modified cash flows. Any difference between the old NIL and the new NIL is recognized immediately in profit or loss — the opposite of lessee accounting where the adjustment goes to the ROU asset.
             </p>
-            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
-              <li style={{ marginBottom: '8px' }}>IFRS 9 remeasurement using original implicit rate always</li>
-              <li style={{ marginBottom: '8px' }}>Adjustment gain or loss goes to P&L, not to an asset</li>
+            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
+              <li>IFRS 9 remeasurement using original implicit rate always</li>
+              <li>Adjustment gain or loss goes to P&L, not to an asset</li>
               <li>Reclassification to operating lease if criteria would not have been met at inception</li>
             </ul>
           </div>

@@ -25,7 +25,7 @@ export default function ContactPage() {
           <p className="text-xl text-slate-600 dark:text-[#8b949e] leading-relaxed max-w-2xl mx-auto">
             Every submission is read. Calculation errors receive a response within 48 hours. Feature requests are reviewed weekly.
             <br className="hidden md:block" />
-            <span className="block mt-4 text-base">Alternatively, email directly: <a href="mailto:mlkabrar3@gmail.com" style={{ color: '#00C2D4', textDecoration: 'underline' }}>mlkabrar3@gmail.com</a></span>
+            <span className="block mt-4 text-base">Alternatively, email directly: <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mlkabrar3@gmail.com" target="_blank" rel="noopener noreferrer" style={{ color: '#00C2D4', textDecoration: 'underline' }}>mlkabrar3@gmail.com</a></span>
           </p>
         </div>
 
