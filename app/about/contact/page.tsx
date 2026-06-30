@@ -25,11 +25,22 @@ export default function ContactPage() {
           <p className="text-xl text-slate-600 dark:text-[#8b949e] leading-relaxed max-w-2xl mx-auto">
             Every submission is read. Calculation errors receive a response within 48 hours. Feature requests are reviewed weekly.
             <br className="hidden md:block" />
-            <span className="block mt-4 text-base">Alternatively, email directly: <a href="mailto:mlkabrar3@gmail.com?subject=Inquiry%20from%20LeaseAccounting.software" className="text-[#00C2D4] hover:underline">mlkabrar3@gmail.com</a></span>
+            <span className="block mt-4 text-base">Alternatively, email directly: <a href="mailto:mlkabrar3@gmail.com" style={{ color: '#00C2D4', textDecoration: 'underline' }}>mlkabrar3@gmail.com</a></span>
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Card 4 - Business Inquiries */}
+          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Business Inquiries</h3>
+            <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
+              Interested in partnership opportunities, bulk licensing for your firm, or custom integrations? We offer tailored solutions for enterprises, audit firms, and educational institutions. Let&apos;s discuss how we can collaborate.
+            </p>
+            <Link href="/feedback" className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[#00C2D4] font-semibold py-3 px-6 rounded-lg transition-colors">
+              Contact Business →
+            </Link>
+          </div>
+
           {/* Card 1 */}
           <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Communicate Findings</h3>
@@ -60,17 +71,6 @@ export default function ContactPage() {
             </p>
             <Link href="/feedback" className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[#00C2D4] font-semibold py-3 px-6 rounded-lg transition-colors">
               Report Bug →
-            </Link>
-          </div>
-
-          {/* Card 4 */}
-          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Business Inquiries</h3>
-            <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
-              Interested in partnership opportunities, bulk licensing for your firm, or custom integrations? We offer tailored solutions for enterprises, audit firms, and educational institutions. Let&apos;s discuss how we can collaborate.
-            </p>
-            <Link href="/feedback" className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[#00C2D4] font-semibold py-3 px-6 rounded-lg transition-colors">
-              Contact Business →
             </Link>
           </div>
         </div>
