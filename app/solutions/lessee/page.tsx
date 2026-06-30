@@ -67,80 +67,80 @@ export default function LesseePage() {
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 24px 64px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
           
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <BarChart3 className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Lease Liability Amortization Schedule</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Lease Liability Amortization Schedule</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               The foundation of IFRS 16 lessee accounting. At commencement, the lease liability is recognized at the present value of future lease payments discounted at the incremental borrowing rate or implicit rate. The engine generates a complete period-by-period schedule showing opening balance, interest expense calculated using the effective interest method, lease payment, and closing balance — with an exact calendar date on every row.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Monthly, quarterly, and annual payment frequency</li>
-              <li>In advance and in arrears payment timing, both correctly modelled</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Monthly, quarterly, and annual payment frequency</li>
+              <li style={{ marginBottom: '8px' }}>In advance and in arrears payment timing, both correctly modelled</li>
               <li>Final period hardcoded to zero — floating point drift eliminated</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <Building2 className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Right-of-Use Asset Recognition</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Right-of-Use Asset Recognition</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Parallel to the lease liability, the ROU asset is recognized at cost on the commencement date. Cost comprises the initial lease liability plus any initial direct costs incurred, less any lease incentives received from the lessor, plus the present value of any estimated dismantling or restoration obligations under IAS 37. The engine decouples the ROU asset from the liability — they can and often do differ.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Initial Direct Costs (IDC) capitalized into ROU asset cost</li>
-              <li>Lease incentives received reduce the ROU asset automatically</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Initial Direct Costs (IDC) capitalized into ROU asset cost</li>
+              <li style={{ marginBottom: '8px' }}>Lease incentives received reduce the ROU asset automatically</li>
               <li>PV of IAS 37 dismantling provision added at Day 1</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <TrendingDown className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">ROU Asset Depreciation</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>ROU Asset Depreciation</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               The Right-of-Use asset is depreciated on a straight-line basis from the commencement date. The depreciation period is typically the lease term. However, if the lessee is reasonably certain to exercise a purchase option, or if ownership transfers at the end of the lease term, IFRS 16 requires depreciation over the useful economic life of the underlying asset instead. The engine handles both cases.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Depreciation over lease term as the default rule</li>
-              <li>Useful economic life override when purchase option exists</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Depreciation over lease term as the default rule</li>
+              <li style={{ marginBottom: '8px' }}>Useful economic life override when purchase option exists</li>
               <li>Ownership transfer checkbox triggers the life override automatically</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <RefreshCw className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Lease Modification Engine</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Lease Modification Engine</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Lease modifications are the most technically demanding area of IFRS 16. A modification is any change in scope or consideration that was not part of the original terms. The engine handles all six distinct modification types defined in the standard, including the advanced cascading sequence that combines a scope decrease with a simultaneous term extension and rate change — the scenario that defeats most spreadsheet models.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Scope decrease: proportionate write-off with P&L gain or loss</li>
-              <li>CPI and index reassessments locked to original IBR per IFRS 16</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Scope decrease: proportionate write-off with P&L gain or loss</li>
+              <li style={{ marginBottom: '8px' }}>CPI and index reassessments locked to original IBR per IFRS 16</li>
               <li>Mixed modification: Step 1 scope reduction then Step 2 remeasurement</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <FileText className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Financial Statement Disclosure Generator</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Financial Statement Disclosure Generator</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               IFRS 16 paragraph 53 requires quantitative disclosures in the notes to the financial statements. The engine reads from the underlying amortization schedule and generates the complete disclosure package for any reporting date you specify. The SOFP extract correctly splits the lease liability into current and non-current portions. The maturity analysis groups undiscounted future payments into the three mandatory time bands.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>SOFP: ROU asset (cost, accumulated depreciation, NBV) and liability split</li>
-              <li>SOCI: interest expense, depreciation charge, and total cash outflow</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>SOFP: ROU asset (cost, accumulated depreciation, NBV) and liability split</li>
+              <li style={{ marginBottom: '8px' }}>SOCI: interest expense, depreciation charge, and total cash outflow</li>
               <li>Maturity analysis: not later than 1 year, 1 to 5 years, later than 5 years</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <Download className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Excel Workpaper Export</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Excel Workpaper Export</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Every schedule, journal entry, modification summary, and disclosure extract exports to a professionally formatted Excel workbook in a single click. The workbook contains multiple worksheets covering every output the tool generates. All monetary figures use true Excel accounting format — numbers not text strings — so columns sum correctly and the workbook can be incorporated directly into audit working paper files.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Accounting number format `#,##0.00` on every monetary cell</li>
-              <li>Auto-fitted column widths — no truncation, no ### errors</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Accounting number format `#,##0.00` on every monetary cell</li>
+              <li style={{ marginBottom: '8px' }}>Auto-fitted column widths — no truncation, no ### errors</li>
               <li>Multiple worksheets: Liability, ROU, Journals, Modification, Disclosures</li>
             </ul>
           </div>

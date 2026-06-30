@@ -67,80 +67,80 @@ export default function SaleAndLeasebackPage() {
       <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 24px 64px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '24px' }}>
           
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <Handshake className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Is it actually a sale? (IFRS 15)</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Is it actually a sale? (IFRS 15)</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Before applying sale and leaseback accounting, the transaction must qualify as a sale under IFRS 15 Revenue from Contracts with Customers. If control of the underlying asset does not pass to the buyer-lessor, the transaction is a financing arrangement (a failed sale). The engine distinguishes between successful sales requiring proportioning and failed sales requiring financial liability accounting.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Tests control transfer per IFRS 15 performance obligation rules</li>
-              <li>Failed sales bypass leaseback math and go straight to IFRS 9</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Tests control transfer per IFRS 15 performance obligation rules</li>
+              <li style={{ marginBottom: '8px' }}>Failed sales bypass leaseback math and go straight to IFRS 9</li>
               <li>Successful sales proceed to the proportioning calculation</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <Percent className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">ROU Asset Proportioning (Rights Retained)</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>ROU Asset Proportioning (Rights Retained)</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Under IFRS 16, a seller-lessee does not recognize the full ROU asset or the full gain on sale. The ROU asset is measured at the proportion of the previous carrying amount that relates to the rights retained by the seller-lessee. The math requires calculating the ratio of the discounted lease payments to the fair value of the asset, then applying that ratio to the carrying amount.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>ROU Asset = (Carrying Amount × Discounted Lease Payments) ÷ Fair Value</li>
-              <li>Ensures gain is only recognized on the rights transferred</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>ROU Asset = (Carrying Amount × Discounted Lease Payments) ÷ Fair Value</li>
+              <li style={{ marginBottom: '8px' }}>Ensures gain is only recognized on the rights transferred</li>
               <li>Eliminates manual spreadsheet errors in the proportioning formula</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <TrendingUp className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Gain/Loss Recognition</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Gain/Loss Recognition</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Because the ROU asset only reflects the rights retained, the gain or loss recognized on Day 1 only reflects the rights transferred to the buyer-lessor. The engine calculates the total implied gain (Fair Value minus Carrying Amount), then restricts the recognized gain to the proportion of the asset actually relinquished.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Total Gain = Fair Value − Carrying Amount</li>
-              <li>Recognized Gain = Total Gain × (1 − (Discounted Payments ÷ Fair Value))</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Total Gain = Fair Value − Carrying Amount</li>
+              <li style={{ marginBottom: '8px' }}>Recognized Gain = Total Gain × (1 − (Discounted Payments ÷ Fair Value))</li>
               <li>Generates the Day 1 journal entry balancing cash, asset, liability, ROU, and gain</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <Scale className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Off-Market Pricing (Above or Below FV)</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Off-Market Pricing (Above or Below FV)</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               If the sale price is not equal to the fair value of the asset, or if lease payments are not at market rates, IFRS 16 requires an adjustment. The engine determines the most readily determinable variance (price vs fair value OR PV of payments vs PV of market payments) and adjusts the math.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Below Market: Shortfall treated as a prepayment of lease payments</li>
-              <li>Above Market: Excess treated as additional financing provided by buyer</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Below Market: Shortfall treated as a prepayment of lease payments</li>
+              <li style={{ marginBottom: '8px' }}>Above Market: Excess treated as additional financing provided by buyer</li>
               <li>Adjusted payments are then used in the ROU proportioning formula</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <ShieldAlert className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Variable Payments & SLB</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Variable Payments & SLB</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               Following the IFRS Interpretations Committee (IFRIC) agenda decision, when a sale and leaseback includes variable lease payments, the seller-lessee must measure the lease liability in a way that ensures no gain or loss is recognized on the retained rights. The engine supports the expected payment approach for variable SLB transactions.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Complies with recent IFRS 16 amendments on lease liability in SLB</li>
-              <li>Prevents Day 2 gain recognition on retained rights</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Complies with recent IFRS 16 amendments on lease liability in SLB</li>
+              <li style={{ marginBottom: '8px' }}>Prevents Day 2 gain recognition on retained rights</li>
               <li>Handles index-linked and revenue-linked SLB models</li>
             </ul>
           </div>
 
-          <div className="bg-[#161b22] border border-slate-800 rounded-xl p-8">
+          <div style={{ backgroundColor: "var(--bg-secondary, #161b22)", border: "1px solid var(--border-color, #21262d)", borderRadius: '12px', padding: '32px' }}>
             <ArrowRightLeft className="w-8 h-8 text-[#00C2D4] mb-4" />
-            <h3 className="text-lg font-bold text-slate-100 mb-3">Buyer-Lessor Accounting</h3>
-            <p className="text-sm text-slate-300 leading-relaxed mb-4">
+            <h3 style={{ fontSize: '18px', fontWeight: '700', color: "var(--text-primary, #ffffff)", marginBottom: '12px' }}>Buyer-Lessor Accounting</h3>
+            <p style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', marginBottom: '16px' }}>
               While the complexity is heavily weighted toward the seller-lessee, the engine also generates the entries for the buyer-lessor. If it is a sale, the buyer accounts for the asset purchase under IAS 16 and the lease under IFRS 16 lessor rules. If it is a failed sale, the buyer accounts for the cash paid as a financial asset under IFRS 9.
             </p>
-            <ul className="text-sm text-slate-300 leading-relaxed pl-5 m-0 list-disc space-y-2">
-              <li>Generates buyer-lessor operating or finance lease schedules</li>
-              <li>Failed sale: Generates IFRS 9 financial asset amortized cost schedule</li>
+            <ul style={{ fontSize: '14px', color: "var(--text-secondary, #8b949e)", lineHeight: '1.65', paddingLeft: '20px', margin: 0 }}>
+              <li style={{ marginBottom: '8px' }}>Generates buyer-lessor operating or finance lease schedules</li>
+              <li style={{ marginBottom: '8px' }}>Failed sale: Generates IFRS 9 financial asset amortized cost schedule</li>
               <li>Ensures symmetry in transaction testing</li>
             </ul>
           </div>
