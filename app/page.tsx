@@ -4,10 +4,9 @@ import LesseeCalculator from '@/components/LesseeCalculator';
 import LessorCalculator from '@/components/LessorCalculator';
 import SaleAndLeaseback from '@/components/SaleAndLeaseback';
 import Disclosures from '@/components/Disclosures';
-import SavedSchedules from '@/components/SavedSchedules';
 import { scheduleStore } from '@/lib/store';
 
-type Tab = 'lessee' | 'lessor' | 'saleandleaseback' | 'disclosures' | 'history';
+type Tab = 'lessee' | 'lessor' | 'saleandleaseback' | 'disclosures';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>('lessee');
@@ -65,9 +64,6 @@ export default function Home() {
           <button onClick={() => setActiveTab('disclosures')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'disclosures' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
               Disclosures
           </button>
-          <button onClick={() => setActiveTab('history')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'history' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              💼 Saved Portfolio
-          </button>
       </nav>
 
       <div className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full">
@@ -75,7 +71,6 @@ export default function Home() {
         {activeTab === 'lessor' && <LessorCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
         {activeTab === 'saleandleaseback' && <SaleAndLeaseback key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
         {activeTab === 'disclosures' && <Disclosures key={resetKey} entityName={entityName} reportingDate={reportingDate} setEntityName={setEntityName} setReportingDate={setReportingDate} />}
-        {activeTab === 'history' && <SavedSchedules setActiveTab={setActiveTab} setResetKey={setResetKey} setEntityName={setEntityName} setReportingDate={setReportingDate} setCurrency={setCurrency} />}
       </div>
     </div>
   );
