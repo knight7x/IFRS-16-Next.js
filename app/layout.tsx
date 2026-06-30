@@ -12,34 +12,38 @@ export const metadata: Metadata = {
   description: 'Compliant lease liability schedules for lessees and lessors',
 };
 
+import { ClerkProvider } from '@clerk/nextjs';
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            try {
-              if (localStorage.theme === 'dark') {
-                document.documentElement.classList.add('dark');
-              } else {
-                document.documentElement.classList.remove('dark');
-              }
-            } catch (_) {}
-          `
-        }} />
-      </head>
-      <body className={inter.className}>
-        <Header />
-        <main className="flex-grow min-h-screen bg-slate-50 dark:bg-[#030303]">
-          {children}
-        </main>
-        <Footer />
-        <CookieBanner />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <script dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (localStorage.theme === 'dark') {
+                  document.documentElement.classList.add('dark');
+                } else {
+                  document.documentElement.classList.remove('dark');
+                }
+              } catch (_) {}
+            `
+          }} />
+        </head>
+        <body className={inter.className}>
+          <Header />
+          <main className="flex-grow min-h-screen bg-slate-50 dark:bg-[#030303]">
+            {children}
+          </main>
+          <Footer />
+          <CookieBanner />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

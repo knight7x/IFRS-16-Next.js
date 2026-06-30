@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useUser, SignInButton } from '@clerk/nextjs';
 import { scheduleStore } from '@/lib/store';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function Disclosures({ entityName, reportingDate, setEntityName, setReportingDate }: Props) {
+  const { isSignedIn, isLoaded } = useUser();
   const [htmlContent, setHtmlContent] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [isGenerated, setIsGenerated] = useState(false);
@@ -499,7 +501,13 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Audit-ready disclosures prepared per IFRS 16 requirements</p>
                 </div>
                 <div className="flex gap-3">
-                    <button onClick={() => window.print()} className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm">🖨️ Print Workpaper</button>
+                    {isLoaded && isSignedIn ? (
+                        <button onClick={() => window.print()} className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm">🖨️ Print Workpaper</button>
+                    ) : (
+                        <SignInButton mode="modal">
+                            <button className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm flex items-center gap-2">🔒 Sign in to Print Disclosures</button>
+                        </SignInButton>
+                    )}
                     <button onClick={() => setIsGenerated(false)} className="px-5 py-2.5 bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-[#343536] text-slate-700 dark:text-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-200 transition shadow-sm">Recalculate</button>
                 </div>
             </div>

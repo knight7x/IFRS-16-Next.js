@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
+
 const NAV_ITEMS = [
   {
     label: 'Solutions',
@@ -52,9 +54,7 @@ export default function Header() {
     }
   }, []);
 
-  // Simulated Auth State
-  const [isLoggedIn, setIsLoggedIn] = useState(false); 
-  const userName = "M. Abrar"; 
+  // Removed Simulated Auth State
 
   const toggleTheme = () => {
     const newIsDark = !isDark;
@@ -131,32 +131,38 @@ export default function Header() {
 
           {/* Auth Dropdown */}
           <div className="hidden md:flex group relative h-20 items-center pl-2 border-l border-slate-700">
-            {isLoggedIn ? (
-              <button className="flex items-center gap-2 text-sm font-semibold text-white hover:text-[#00C2D4] transition-colors">
-                <div className="w-7 h-7 rounded-full bg-[#00C2D4] text-[#0B1A28] flex items-center justify-center text-xs">
-                  {userName.charAt(0)}
-                </div>
-                {userName}
-              </button>
-            ) : (
-              <button className="flex items-center gap-1.5 text-sm text-white font-medium hover:text-[#00C2D4] transition-colors px-3 py-2 rounded-lg">
-                Sign In
-                <svg className="w-4 h-4 text-slate-400 group-hover:text-white transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            )}
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button style={{
+                  fontSize: '14px',
+                  color: '#e6edf3',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  marginRight: '12px'
+                }}>
+                  Sign In
+                </button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button style={{
+                  backgroundColor: '#00C2D4',
+                  color: '#000000',
+                  fontWeight: '600',
+                  fontSize: '14px',
+                  padding: '8px 18px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}>
+                  Create Account
+                </button>
+              </SignUpButton>
+            </Show>
 
-            {/* Auth Hover Menu */}
-            {!isLoggedIn && (
-               <div className="absolute top-full right-0 mt-0 w-48 bg-white dark:bg-[#1A1A1B] rounded-b-xl shadow-2xl border border-slate-200 dark:border-[#343536] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 overflow-hidden">
-               <div className="p-2 flex flex-col gap-1">
-                 <button className="w-full text-left px-3 py-2 text-sm font-semibold text-[#0B1A28] dark:text-[#D7DADC] hover:bg-slate-50 dark:hover:bg-[#272729] rounded-md">Log In</button>
-                 <div className="h-px bg-slate-200 dark:bg-slate-700 my-1"></div>
-                 <button className="w-full text-left px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-md">Create Account</button>
-               </div>
-             </div>
-            )}
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
           </div>
 
           {/* Mobile menu toggle */}
@@ -185,8 +191,19 @@ export default function Header() {
               </div>
             ))}
              <div className="mt-2 pt-4 border-t border-slate-700 flex flex-col gap-2">
-                <button className="w-full text-center text-sm bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg">Sign In</button>
-                <button className="w-full text-center text-sm bg-[#00C2D4] text-black font-semibold px-4 py-2 rounded-lg">Create Account</button>
+               <Show when="signed-out">
+                 <SignInButton mode="modal">
+                   <button className="w-full text-center text-sm bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg">Sign In</button>
+                 </SignInButton>
+                 <SignUpButton mode="modal">
+                   <button className="w-full text-center text-sm bg-[#00C2D4] text-black font-semibold px-4 py-2 rounded-lg">Create Account</button>
+                 </SignUpButton>
+               </Show>
+               <Show when="signed-in">
+                 <div className="flex justify-center py-2">
+                   <UserButton />
+                 </div>
+               </Show>
             </div>
           </div>
         </div>

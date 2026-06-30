@@ -9,6 +9,7 @@ import KPICards from './KPICards';
 import CurrencySelector from './CurrencySelector';
 import * as XLSX from 'xlsx';
 import React from 'react';
+import { useUser, SignInButton } from '@clerk/nextjs';
 
 import { scheduleStore } from '@/lib/store';
 
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export default function SaleAndLeaseback({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency }: Props) {
+  const { isSignedIn, isLoaded } = useUser();
   const [inputs, setInputs] = useState<SLBInputs>({
     nbv: 0,
     salePrice: 0,
@@ -316,9 +318,17 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
                 <h3 className="font-bold text-white">Export Audit Workpaper</h3>
                 <p className="text-sm text-slate-200 mt-1">Download full multi-tab Excel schedule with formulas and ledgers</p>
              </div>
-             <button onClick={exportToExcel} className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md">
-                📥 Download Audit-Ready Excel
-             </button>
+             {isLoaded && isSignedIn ? (
+               <button onClick={exportToExcel} className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md">
+                  📥 Download Audit-Ready Excel
+               </button>
+             ) : (
+               <SignInButton mode="modal">
+                 <button className="bg-white dark:bg-[#1A1A1B] text-[#0B2545] dark:text-[#D7DADC] font-bold px-6 py-3 rounded-lg hover:bg-slate-50 dark:hover:bg-[#272729] transition shadow-md flex items-center gap-2">
+                   🔒 Sign in to Export
+                 </button>
+               </SignInButton>
+             )}
           </div>
         </div>
       )}
