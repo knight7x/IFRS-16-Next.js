@@ -7,7 +7,7 @@ import AmortizationTable from './AmortizationTable';
 import JournalEntries from './JournalEntries';
 import KPICards from './KPICards';
 import CurrencySelector from './CurrencySelector';
-import { useUser, SignInButton } from '@clerk/nextjs';
+import { useAuth, useClerk, useUser, SignInButton } from '@clerk/nextjs';
 import * as XLSX from 'xlsx';
 import { saveCalculation } from '@/app/actions';
 
@@ -24,6 +24,8 @@ interface Props {
 
 export default function LesseeCalculator({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency }: Props) {
   const { isSignedIn, isLoaded } = useUser();
+  const auth = useAuth();
+  const clerk = useClerk();
   const [inputs, setInputs] = useState<LesseeInputs>({
     leaseTerm: 0,
     leasePayment: 0,
@@ -164,6 +166,10 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
   };
 
   function exportToExcel() {
+    if (!auth.isSignedIn) {
+      clerk.openSignIn();
+      return;
+    }
 
   const moneyCell = (value: number) => ({ v: value, t: 'n', z: '#,##0.00' });
   const textCell = (value: string) => ({ v: value, t: 's' });

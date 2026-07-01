@@ -9,7 +9,7 @@ import KPICards from './KPICards';
 import CurrencySelector from './CurrencySelector';
 import * as XLSX from 'xlsx';
 import React from 'react';
-import { useUser, SignInButton } from '@clerk/nextjs';
+import { useAuth, useClerk, useUser, SignInButton } from '@clerk/nextjs';
 import { saveCalculation } from '@/app/actions';
 
 import { scheduleStore } from '@/lib/store';
@@ -25,6 +25,8 @@ interface Props {
 
 export default function LessorCalculator({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency }: Props) {
   const { isSignedIn, isLoaded } = useUser();
+  const auth = useAuth();
+  const clerk = useClerk();
   const [inputs, setInputs] = useState<LessorInputs>({
     classification: 'finance',
     lessorType: 'financier',
@@ -127,6 +129,10 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
   };
 
   function exportToExcel() {
+    if (!auth.isSignedIn) {
+      clerk.openSignIn();
+      return;
+    }
 
   const moneyCell = (value: number) => ({ v: value, t: 'n', z: '#,##0.00' });
   const textCell = (value: string) => ({ v: value, t: 's' });
