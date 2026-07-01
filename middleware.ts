@@ -1,6 +1,11 @@
 import { clerkMiddleware } from '@clerk/nextjs/server'
 
-export default clerkMiddleware()
+export default clerkMiddleware({
+  authorizedParties: [
+    'https://leaseaccounting.software',
+    'https://www.leaseaccounting.software'
+  ]
+})
 
 export const config = {
   matcher: [
