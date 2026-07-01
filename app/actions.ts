@@ -15,6 +15,7 @@ export async function saveCalculation(data: {
 }) {
   const { userId } = await auth();
   const uid = userId || "anonymous";
+  console.log("Saving calculation for user:", uid);
 
   await db.insert(calculations).values({
     userId: uid,
