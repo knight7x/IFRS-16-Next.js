@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Lease Accountant Hub",
+  "description": "IFRS 16 compliant lease accounting schedules and calculators for lessees and lessors.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
