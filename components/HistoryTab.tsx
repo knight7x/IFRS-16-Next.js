@@ -59,7 +59,10 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
 
   return (
     <div className="bg-white dark:bg-[#1A1A1B] p-6 rounded-lg shadow-sm border border-slate-200 dark:border-[#343536]">
-      <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC] mb-4">Calculation History</h3>
+      <div className="mb-4">
+        <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Calculation History</h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Showing the last 10 entries</p>
+      </div>
       {loading ? (
         <p className="text-slate-500">Loading history...</p>
       ) : data.length === 0 ? (
@@ -73,6 +76,7 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
                 <th className="px-4 py-3">Entity Name</th>
                 <th className="px-4 py-3">Type</th>
                 <th className="px-4 py-3">Currency</th>
+                <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-[#343536]">
@@ -88,18 +92,20 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-400 capitalize">
                       {row.calcType}
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400 flex items-center justify-between">
-                      <span>{row.currency}</span>
-                      <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${expandedRowId === row.id ? 'rotate-180' : ''}`} />
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                      {row.currency}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <ChevronDown className={`inline-block w-4 h-4 text-slate-400 transition-transform ${expandedRowId === row.id ? 'rotate-180' : ''}`} />
                     </td>
                   </tr>
                   {expandedRowId === row.id && (
                     <tr className="bg-slate-50/50 dark:bg-[#1f1f21] border-b border-slate-200 dark:border-[#343536]">
-                      <td colSpan={4} className="p-0">
-                        <div className="p-6 border-t border-slate-200 dark:border-[#343536] flex flex-col md:flex-row gap-8">
-                          <div className="flex-1">
+                      <td colSpan={5} className="p-0">
+                        <div className="p-6 border-t border-slate-200 dark:border-[#343536] flex flex-col gap-6">
+                          <div>
                             <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-200 dark:border-slate-700 pb-2">Calculation Details</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-600 dark:text-slate-400">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-3 text-sm text-slate-600 dark:text-slate-400">
                                {Object.entries(row.inputs || {}).map(([k, v]) => {
                                  if (k === 'currency') return null; // skip currency as it's a column
                                  if (typeof v === 'number' || typeof v === 'string') {
@@ -114,16 +120,16 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
                                })}
                             </div>
                           </div>
-                          <div className="w-full md:w-72 flex flex-col justify-start">
+                          <div>
                             <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-200 dark:border-slate-700 pb-2">Actions</div>
-                            <div className="flex flex-col gap-3">
-                              <button onClick={() => handleAction(row, 'recalculate')} className="w-full px-4 py-2.5 text-sm bg-[#134074] dark:bg-sky-600 text-white rounded-md hover:bg-[#0B2545] dark:hover:bg-sky-500 transition-colors shadow-sm font-medium flex items-center justify-center gap-2">
+                            <div className="flex flex-wrap gap-4">
+                              <button onClick={() => handleAction(row, 'recalculate')} className="flex-1 px-4 py-2 text-sm bg-[#134074] dark:bg-sky-600 text-white rounded-md hover:bg-[#0B2545] dark:hover:bg-sky-500 transition-colors shadow-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap">
                                 🔄 Load Calculation
                               </button>
-                              <button onClick={() => handleAction(row, 'excel')} className="w-full px-4 py-2.5 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium">
+                              <button onClick={() => handleAction(row, 'excel')} className="flex-1 px-4 py-2 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium whitespace-nowrap">
                                 📊 Download Excel Schedule
                               </button>
-                              <button onClick={() => handleAction(row, 'disclosures')} className="w-full px-4 py-2.5 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium">
+                              <button onClick={() => handleAction(row, 'disclosures')} className="flex-1 px-4 py-2 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium whitespace-nowrap">
                                 🖨️ Generate Disclosures
                               </button>
                             </div>
