@@ -538,7 +538,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 </div>
             </div>
             
-            <div id="printable-disclosures" dangerouslySetInnerHTML={{ __html: htmlContent }} />
+            <div className="overflow-x-auto">
+                <div id="printable-disclosures" dangerouslySetInnerHTML={{ __html: htmlContent }} />
+            </div>
         </div>
         )}
       </div>

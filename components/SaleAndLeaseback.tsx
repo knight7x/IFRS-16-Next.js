@@ -21,9 +21,10 @@ interface Props {
   setReportingDate: (v: string) => void;
   currency: string;
   setCurrency: (v: string) => void;
+  onClearAll?: () => void;
 }
 
-export default function SaleAndLeaseback({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency }: Props) {
+export default function SaleAndLeaseback({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency, onClearAll }: Props) {
   const { isSignedIn, isLoaded } = useUser();
   const auth = useAuth();
   const clerk = useClerk();
@@ -215,7 +216,15 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
               <input type="text" value={entityName} onChange={(e) => setEntityName(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" placeholder="Enter entity name" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1.5">Reporting Date</label>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className="block text-sm font-medium text-slate-600 dark:text-slate-300">Reporting Date</label>
+                {onClearAll && (
+                  <button onClick={onClearAll} className="text-[11px] font-semibold text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 flex items-center gap-1 transition-colors uppercase tracking-wider">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    Clear All Values
+                  </button>
+                )}
+              </div>
               <input type="date" value={reportingDate} onChange={(e) => setReportingDate(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white dark:[color-scheme:dark]" />
             </div>
         </div>
@@ -349,7 +358,7 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
             <div className="p-6">
               {activeTab === 'liability' && <AmortizationTable rows={result.liabilityRows} currency={currency} />}
               {activeTab === 'rou' && (
-                  <div className="max-h-[520px] overflow-y-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
+                  <div className="max-h-[520px] overflow-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
                       <table className="w-full text-sm font-tabular-nums text-right">
                           <thead className="bg-[#0B2545] text-white sticky top-0 z-10">
                               <tr>

@@ -20,9 +20,10 @@ interface Props {
   setReportingDate: (v: string) => void;
   currency: string;
   setCurrency: (v: string) => void;
+  onClearAll?: () => void;
 }
 
-export default function LesseeCalculator({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency }: Props) {
+export default function LesseeCalculator({ entityName, setEntityName, reportingDate, setReportingDate, currency, setCurrency, onClearAll }: Props) {
   const { isSignedIn, isLoaded } = useUser();
   const auth = useAuth();
   const clerk = useClerk();
@@ -268,7 +269,15 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
           <input type="text" value={entityName} onChange={(e) => setEntityName(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" placeholder="Enter entity name" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1.5">Reporting Date</label>
+          <div className="flex justify-between items-center mb-1.5">
+            <label className="block text-sm font-medium text-slate-600 dark:text-slate-300">Reporting Date</label>
+            {onClearAll && (
+              <button onClick={onClearAll} className="text-[11px] font-semibold text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 flex items-center gap-1 transition-colors uppercase tracking-wider">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                Clear All Values
+              </button>
+            )}
+          </div>
           <input type="date" value={reportingDate} onChange={(e) => setReportingDate(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white dark:[color-scheme:dark]" />
         </div>
       </div>
@@ -277,7 +286,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
          <h3 className="text-base font-bold text-[#0B2545] dark:text-[#D7DADC] mb-5 border-b border-slate-100 dark:border-[#343536] pb-3 flex items-center gap-2">
             <span>📋</span> Core Lease Terms & Timing
          </h3>
-         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Lease Term (Years)</label>
               <input type="text" value={displayValues.leaseTerm ?? (inputs.leaseTerm || '')} onChange={(e) => handleNumericChange(e, 'leaseTerm')} onFocus={(e) => handleNumericFocus(e, 'leaseTerm', inputs.leaseTerm)} onBlur={(e) => handleNumericBlur(e, 'leaseTerm', inputs.leaseTerm)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
@@ -309,7 +318,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Currency</label>
               <CurrencySelector value={currency} onChange={setCurrency} />
             </div>
-            <div className="flex flex-col justify-end gap-1 col-span-2">
+            <div className="flex flex-col justify-end gap-1 col-span-1 sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Commencement Date</label>
               <input type="date" value={inputs.commencementDate} onChange={(e) => setInputs(prev => ({...prev, commencementDate: e.target.value}))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white dark:[color-scheme:dark]" />
             </div>
@@ -321,7 +330,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
             <span>{showAdvanced ? '▾' : '▸'}</span> Advanced Day-1 Parameters
         </button>
         {showAdvanced && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-[#343536] items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-[#343536] items-end">
                 <div className="flex flex-col justify-end gap-1">
                   <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">GRV</label>
                   <input type="text" value={displayValues.grv ?? (inputs.grv || '')} onChange={(e) => handleNumericChange(e, 'grv')} onFocus={(e) => handleNumericFocus(e, 'grv', inputs.grv)} onBlur={(e) => handleNumericBlur(e, 'grv', inputs.grv)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
@@ -354,8 +363,8 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
          <h3 className="text-base font-bold text-[#0B2545] dark:text-[#D7DADC] mb-5 border-b border-slate-100 dark:border-[#343536] pb-3 flex items-center gap-2">
             <span>🔄</span> Modifications & Reassessments
          </h3>
-         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
-            <div className="col-span-2 md:col-span-4 flex flex-col justify-end gap-1">
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+            <div className="col-span-1 sm:col-span-2 md:col-span-4 flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Type of Change</label>
               <select value={modInputs.modType} onChange={(e) => setModInputs(prev => ({...prev, modType: e.target.value}))} className="w-full md:w-1/2 border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white">
                 <option value="standard">Standard Modification</option>
@@ -369,7 +378,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
               </select>
             </div>
             
-            <div className="flex flex-col justify-end gap-1 col-span-2 md:col-span-1">
+            <div className="flex flex-col justify-end gap-1 col-span-1 sm:col-span-2 md:col-span-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Mod Date</label>
               <input type="date" value={modInputs.modDate} onChange={(e) => setModInputs(prev => ({...prev, modDate: e.target.value}))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white dark:[color-scheme:dark]" />
             </div>
@@ -448,7 +457,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
                   />
               )}
               {activeTab === 'rou' && (
-                  <div className="max-h-[520px] overflow-y-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
+                  <div className="max-h-[520px] overflow-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
                       <table className="w-full text-sm font-tabular-nums text-right">
                           <thead className="bg-[#0B2545] text-white sticky top-0 z-10">
                               <tr>

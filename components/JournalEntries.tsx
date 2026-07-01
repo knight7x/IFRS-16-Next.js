@@ -11,7 +11,7 @@ export default function JournalEntries({ entries, currency }: Props) {
   const currSym = getCurrencySymbol(currency);
 
   return (
-    <div className="max-h-[520px] overflow-y-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
+    <div className="max-h-[520px] overflow-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
       <table className="w-full text-sm font-tabular-nums text-right">
         <thead className="bg-[#0B2545] text-white sticky top-0 z-10">
           <tr>

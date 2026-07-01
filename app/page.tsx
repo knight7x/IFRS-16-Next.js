@@ -46,20 +46,14 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-w-0">
-      <header className="bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] px-8 py-5 flex flex-col md:flex-row items-start md:items-center justify-between sticky top-0 z-20 shadow-sm gap-4">
+      <header className="bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] px-4 sm:px-8 py-5 flex flex-col md:flex-row items-start md:items-center justify-between sticky top-0 z-20 shadow-sm gap-4">
           <div>
               <h2 className="text-xl font-bold text-[#0B2545] dark:text-[#D7DADC] tracking-tight">Financial Reporting Workspace</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Manage lease liabilities, right-of-use assets, and generate audit-ready journal schedules</p>
           </div>
-          <div>
-             <button onClick={handleClearAll} className="px-5 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 bg-white hover:bg-slate-50 dark:bg-[#272729] dark:hover:bg-[#343536] rounded-md transition-colors border border-slate-200 dark:border-[#424445] shadow-sm flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                Clear All Values
-             </button>
-          </div>
       </header>
 
-      <nav className="flex space-x-4 bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] shadow-sm px-6 pt-2 overflow-x-auto">
+      <nav className="flex space-x-4 bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] shadow-sm px-4 sm:px-6 pt-2 pb-1 overflow-x-auto nav-scrollbar">
           <button onClick={() => handleTabClick('lessee')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'lessee' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
               Lessee Accounting
           </button>
@@ -78,9 +72,9 @@ export default function Home() {
       </nav>
 
       <div className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full">
-        {activeTab === 'lessee' && <LesseeCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
-        {activeTab === 'lessor' && <LessorCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
-        {activeTab === 'saleandleaseback' && <SaleAndLeaseback key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
+        {activeTab === 'lessee' && <LesseeCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
+        {activeTab === 'lessor' && <LessorCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
+        {activeTab === 'saleandleaseback' && <SaleAndLeaseback key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
         {activeTab === 'disclosures' && <Disclosures key={resetKey} entityName={entityName} reportingDate={reportingDate} setEntityName={setEntityName} setReportingDate={setReportingDate} />}
         {activeTab === 'history' && <HistoryTab setActiveTab={setActiveTab} setEntityName={setEntityName} setReportingDate={setReportingDate} setCurrency={setCurrency} />}
       </div>

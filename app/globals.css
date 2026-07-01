@@ -40,3 +40,25 @@
     margin: 20mm;
   }
 }
+
+/* Custom Navigation Slider Scrollbar */
+.nav-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.dark .nav-scrollbar {
+  scrollbar-color: #475569 transparent;
+}
+.nav-scrollbar::-webkit-scrollbar {
+  height: 4px;
+}
+.nav-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nav-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.dark .nav-scrollbar::-webkit-scrollbar-thumb {
+  background: #475569;
+}

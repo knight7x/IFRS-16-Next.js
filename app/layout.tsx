@@ -35,9 +35,9 @@ export default function RootLayout({
             `
           }} />
         </head>
-        <body className={inter.className}>
+        <body className={`${inter.className} overflow-x-hidden`}>
           <Header />
-          <main className="flex-grow min-h-screen bg-slate-50 dark:bg-[#030303]">
+          <main className="flex-grow min-h-screen bg-slate-50 dark:bg-[#030303] w-full overflow-x-hidden">
             {children}
           </main>
           <Footer />
