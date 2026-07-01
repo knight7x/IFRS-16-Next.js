@@ -59,10 +59,7 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
 
   return (
     <div className="bg-white dark:bg-[#1A1A1B] p-6 rounded-lg shadow-sm border border-slate-200 dark:border-[#343536]">
-      <div className="mb-4">
-        <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Calculation History</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Showing last 10 entries</p>
-      </div>
+      <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC] mb-4">Calculation History</h3>
       {loading ? (
         <p className="text-slate-500">Loading history...</p>
       ) : data.length === 0 ? (
