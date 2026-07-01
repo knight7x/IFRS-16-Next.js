@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Fragment } from "react";
 import { getCalculations } from "@/app/actions";
 import { scheduleStore } from "@/lib/store";
+import { ChevronDown } from "lucide-react";
 
 interface Props {
   setActiveTab: (tab: any) => void;
@@ -58,7 +59,10 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
 
   return (
     <div className="bg-white dark:bg-[#1A1A1B] p-6 rounded-lg shadow-sm border border-slate-200 dark:border-[#343536]">
-      <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC] mb-4">Calculation History</h3>
+      <div className="mb-4">
+        <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Calculation History</h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Showing last 10 entries</p>
+      </div>
       {loading ? (
         <p className="text-slate-500">Loading history...</p>
       ) : data.length === 0 ? (
@@ -76,48 +80,62 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-[#343536]">
               {data.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-[#272729] group relative cursor-pointer" onClick={() => setExpandedRowId(expandedRowId === row.id ? null : row.id)}>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                    {new Date(row.createdAt).toLocaleString()}
-                    {expandedRowId === row.id && (
-                      <div className="absolute left-4 top-12 mt-2 w-64 bg-white dark:bg-[#272729] border border-slate-200 dark:border-[#343536] rounded-lg shadow-xl z-50 overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
-                        <div className="px-4 py-2 bg-slate-50 dark:bg-[#1A1A1B] border-b border-slate-100 dark:border-[#343536] text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                          Calculation Details
+                <Fragment key={row.id}>
+                  <tr className="hover:bg-slate-50 dark:hover:bg-[#272729] cursor-pointer transition-colors" onClick={() => setExpandedRowId(expandedRowId === row.id ? null : row.id)}>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                      {new Date(row.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-[#0B2545] dark:text-slate-200">
+                      {row.entityName || "Company Limited"}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400 capitalize">
+                      {row.calcType}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400 flex items-center justify-between">
+                      <span>{row.currency}</span>
+                      <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${expandedRowId === row.id ? 'rotate-180' : ''}`} />
+                    </td>
+                  </tr>
+                  {expandedRowId === row.id && (
+                    <tr className="bg-slate-50/50 dark:bg-[#1f1f21] border-b border-slate-200 dark:border-[#343536]">
+                      <td colSpan={4} className="p-0">
+                        <div className="p-6 border-t border-slate-200 dark:border-[#343536] flex flex-col md:flex-row gap-8">
+                          <div className="flex-1">
+                            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-200 dark:border-slate-700 pb-2">Calculation Details</div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-600 dark:text-slate-400">
+                               {Object.entries(row.inputs || {}).map(([k, v]) => {
+                                 if (k === 'currency') return null; // skip currency as it's a column
+                                 if (typeof v === 'number' || typeof v === 'string') {
+                                   return (
+                                     <div key={k} className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800/50 pb-1.5">
+                                       <span className="capitalize text-slate-500 dark:text-slate-400">{k.replace(/([A-Z])/g, ' $1')}</span> 
+                                       <span className="font-semibold text-[#0B2545] dark:text-slate-200 text-right truncate max-w-[150px]">{String(v)}</span>
+                                     </div>
+                                   );
+                                 }
+                                 return null;
+                               })}
+                            </div>
+                          </div>
+                          <div className="w-full md:w-72 flex flex-col justify-start">
+                            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-200 dark:border-slate-700 pb-2">Actions</div>
+                            <div className="flex flex-col gap-3">
+                              <button onClick={() => handleAction(row, 'recalculate')} className="w-full px-4 py-2.5 text-sm bg-[#134074] dark:bg-sky-600 text-white rounded-md hover:bg-[#0B2545] dark:hover:bg-sky-500 transition-colors shadow-sm font-medium flex items-center justify-center gap-2">
+                                🔄 Load Calculation
+                              </button>
+                              <button onClick={() => handleAction(row, 'excel')} className="w-full px-4 py-2.5 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium">
+                                📊 Download Excel Schedule
+                              </button>
+                              <button onClick={() => handleAction(row, 'disclosures')} className="w-full px-4 py-2.5 text-sm bg-white dark:bg-[#272729] border border-slate-300 dark:border-[#424445] text-slate-700 dark:text-slate-300 rounded-md hover:bg-slate-50 dark:hover:bg-[#343536] transition-colors shadow-sm flex items-center justify-center gap-2 font-medium">
+                                🖨️ Generate Disclosures
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                        <div className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 border-b border-slate-100 dark:border-[#343536] max-h-32 overflow-y-auto space-y-1">
-                           {Object.entries(row.inputs || {}).map(([k, v]) => {
-                             if (k === 'currency') return null; // skip currency as it's a column
-                             if (typeof v === 'number' || typeof v === 'string') {
-                               return <div key={k} className="flex justify-between gap-4"><span className="capitalize">{k.replace(/([A-Z])/g, ' $1')}</span> <span className="font-medium text-slate-800 dark:text-slate-200 text-right truncate">{String(v)}</span></div>;
-                             }
-                             return null;
-                           })}
-                        </div>
-                        <div className="px-4 py-2 bg-slate-50 dark:bg-[#1A1A1B] border-b border-slate-100 dark:border-[#343536] text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                          Actions
-                        </div>
-                        <button onClick={() => handleAction(row, 'excel')} className="px-4 py-3 text-left text-sm hover:bg-slate-50 dark:hover:bg-[#343536] text-slate-700 dark:text-slate-300 transition-colors border-b border-slate-100 dark:border-[#343536]">
-                          📊 Download Calculations
-                        </button>
-                        <button onClick={() => handleAction(row, 'disclosures')} className="px-4 py-3 text-left text-sm hover:bg-slate-50 dark:hover:bg-[#343536] text-slate-700 dark:text-slate-300 transition-colors border-b border-slate-100 dark:border-[#343536]">
-                          🖨️ Download Disclosures
-                        </button>
-                        <button onClick={() => handleAction(row, 'recalculate')} className="px-4 py-3 text-left text-sm hover:bg-slate-50 dark:hover:bg-[#343536] text-[#134074] dark:text-sky-400 font-medium transition-colors">
-                          🔄 Recalculate Values
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 font-medium text-[#0B2545] dark:text-slate-200">
-                    {row.entityName || "Company Limited"}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 capitalize">
-                    {row.calcType}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                    {row.currency}
-                  </td>
-                </tr>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
