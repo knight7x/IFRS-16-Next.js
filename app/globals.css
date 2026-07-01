@@ -24,12 +24,17 @@
   }
   #printable-disclosures, #printable-disclosures * {
     visibility: visible;
+    color: #000000 !important;
+    border-color: #000000 !important;
   }
   #printable-disclosures {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
+  }
+  #printable-disclosures .print-card {
+    box-shadow: none !important;
   }
   @page {
     margin: 20mm;
