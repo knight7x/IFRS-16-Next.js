@@ -75,7 +75,7 @@ export default function Home() {
         {activeTab === 'lessor' && <LessorCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
         {activeTab === 'saleandleaseback' && <SaleAndLeaseback key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} />}
         {activeTab === 'disclosures' && <Disclosures key={resetKey} entityName={entityName} reportingDate={reportingDate} setEntityName={setEntityName} setReportingDate={setReportingDate} />}
-        {activeTab === 'history' && <HistoryTab />}
+        {activeTab === 'history' && <HistoryTab setActiveTab={setActiveTab} setEntityName={setEntityName} setReportingDate={setReportingDate} setCurrency={setCurrency} />}
       </div>
     </div>
   );

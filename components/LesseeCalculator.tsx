@@ -104,6 +104,14 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
     setDisplayValues(prev => ({...prev, [field]: val.toString()}));
   };
 
+  useEffect(() => {
+    if (result && sessionStorage.getItem('auto-download-excel') === 'true') {
+      sessionStorage.removeItem('auto-download-excel');
+      exportToExcel();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
+
   const handleCalculate = () => {
     let currentInputs: any = { ...inputs, currency };
     if (modApplied) {
@@ -155,7 +163,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
       setResult(output);
   };
 
-  const exportToExcel = () => {
+  function exportToExcel() {
 
   const moneyCell = (value: number) => ({ v: value, t: 'n', z: '#,##0.00' });
   const textCell = (value: string) => ({ v: value, t: 's' });
@@ -217,11 +225,24 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
 
     // Sheet 3: Journal Entries
     const aoaJ: any[][] = [["Date", "Account", "Debit", "Credit"]];
+    let lastDate = "";
     result.journalEntries.forEach(entry => {
         if (entry.isHeader) {
             aoaJ.push([]);
         } else {
-            aoaJ.push([textCell(entry.date ? formatDisplayDate(entry.date) : ""), textCell(entry.account), moneyCell(entry.debit ?? 0), moneyCell(entry.credit ?? 0)]);
+            let displayDate = "";
+            if (entry.date) {
+                lastDate = formatDisplayDate(entry.date);
+                displayDate = lastDate;
+            } else if (!entry.isCredit && entry.debit !== null && entry.debit !== undefined) {
+                displayDate = lastDate;
+            }
+            aoaJ.push([
+                textCell(displayDate), 
+                textCell(entry.account), 
+                entry.debit !== null && entry.debit !== undefined ? moneyCell(entry.debit) : textCell(""), 
+                entry.credit !== null && entry.credit !== undefined ? moneyCell(entry.credit) : textCell("")
+            ]);
         }
     });
     const wsJ = XLSX.utils.aoa_to_sheet(aoaJ);

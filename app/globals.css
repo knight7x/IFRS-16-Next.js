@@ -17,3 +17,21 @@
   --text-primary: #ffffff;
   --text-secondary: #8b949e;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-disclosures, #printable-disclosures * {
+    visibility: visible;
+  }
+  #printable-disclosures {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  @page {
+    margin: 20mm;
+  }
+}

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useUser, SignInButton } from '@clerk/nextjs';
 import { scheduleStore } from '@/lib/store';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
@@ -453,6 +453,25 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
     setIsGenerated(true);
   };
 
+  useEffect(() => {
+    if (isGenerated && sessionStorage.getItem('auto-print-disclosures') === 'true') {
+      sessionStorage.removeItem('auto-print-disclosures');
+      setTimeout(() => {
+        window.print();
+      }, 500); // Give it a bit to render fully
+    }
+  }, [isGenerated]);
+
+  // Check if we need to auto-generate on load if there's an auto-print flag
+  useEffect(() => {
+    if (!isGenerated && sessionStorage.getItem('auto-print-disclosures') === 'true' && scheduleStore.lastCalcMode) {
+      // If the auto print flag is set but it's not generated yet, try to generate it
+      if (entityName && reportingDate) {
+        generate();
+      }
+    }
+  }, [isGenerated, entityName, reportingDate]);
+
   return (
     <div className="space-y-6">
         {!isGenerated ? (
@@ -512,7 +531,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 </div>
             </div>
             
-            <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+            <div id="printable-disclosures" dangerouslySetInnerHTML={{ __html: htmlContent }} />
         </div>
         )}
     </div>
