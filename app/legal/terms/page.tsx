@@ -13,13 +13,13 @@ export default function TermsOfUsePage() {
         <span className="mx-2">›</span>
         <span>Legal</span>
         <span className="mx-2">›</span>
-        <span className="text-slate-900 dark:text-slate-900 dark:text-white">Terms of Use</span>
+        <span className="text-slate-900 dark:text-white">Terms of Use</span>
       </div>
 
       <main className="max-w-3xl mx-auto px-6 md:px-12 mt-16 md:mt-24">
         <h1 className="text-4xl font-extrabold tracking-tight mb-8">Terms of Use</h1>
         
-        <div className="space-y-6 text-[#c9d1d9] text-lg leading-relaxed">
+        <div className="space-y-6 text-slate-700 dark:text-[#c9d1d9] text-lg leading-relaxed">
           <ul className="list-disc pl-6 space-y-4">
             <li>The tool is provided free of charge for informational and educational purposes.</li>
             <li>Calculations are intended to assist with IFRS 16 compliance but do not constitute professional accounting advice.</li>

@@ -13,13 +13,13 @@ export default function PrivacyPolicyPage() {
         <span className="mx-2">›</span>
         <span>Legal</span>
         <span className="mx-2">›</span>
-        <span className="text-slate-900 dark:text-slate-900 dark:text-white">Privacy Policy</span>
+        <span className="text-slate-900 dark:text-white">Privacy Policy</span>
       </div>
 
       <main className="max-w-3xl mx-auto px-6 md:px-12 mt-16 md:mt-24">
         <h1 className="text-4xl font-extrabold tracking-tight mb-8">Privacy Policy</h1>
         
-        <div className="space-y-8 text-[#c9d1d9] text-lg leading-relaxed">
+        <div className="space-y-8 text-slate-700 dark:text-[#c9d1d9] text-lg leading-relaxed">
           <p className="text-slate-600 dark:text-[#8b949e] italic mb-8">Last updated: 2026</p>
 
           <section>
