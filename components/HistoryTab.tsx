@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, Fragment } from "react";
+import { useAuth, SignInButton } from "@clerk/nextjs";
 import { getCalculations } from "@/app/actions";
 import { scheduleStore } from "@/lib/store";
 import { ChevronDown } from "lucide-react";
@@ -57,9 +58,21 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
     }
   };
 
+  const { isSignedIn } = useAuth();
+
   return (
-    <div className="bg-white dark:bg-[#1A1A1B] p-6 rounded-lg shadow-sm border border-slate-200 dark:border-[#343536]">
-      <div className="mb-4">
+    <div className="relative">
+      {!isSignedIn && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-[2px] rounded-lg">
+          <SignInButton mode="modal">
+            <button className="px-6 py-3 bg-[#0B2545] text-white text-sm font-semibold rounded-lg hover:bg-[#134074] transition shadow-md flex items-center gap-2">
+              🔒 Sign in to unlock history
+            </button>
+          </SignInButton>
+        </div>
+      )}
+      <div className={`bg-white dark:bg-[#1A1A1B] p-6 rounded-lg shadow-sm border border-slate-200 dark:border-[#343536] ${!isSignedIn ? 'filter blur-md pointer-events-none select-none' : ''}`}>
+        <div className="mb-4">
         <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Calculation History</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Showing the last 10 entries</p>
       </div>
@@ -144,6 +157,7 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
           </table>
         </div>
       )}
+    </div>
     </div>
   );
 }

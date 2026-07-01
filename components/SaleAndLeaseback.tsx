@@ -298,9 +298,6 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
              <button onClick={handleCalculate} className="bg-[#0B2545] text-white px-8 py-3 rounded-lg font-semibold hover:bg-[#134074] transition shadow-md">
                 Calculate Sale & Leaseback
              </button>
-             <button onClick={handleClear} className="bg-slate-200 text-slate-700 dark:text-slate-300 px-6 py-3 rounded-lg font-semibold hover:bg-slate-300 transition">
-                Clear
-             </button>
          </div>
       </div>
 

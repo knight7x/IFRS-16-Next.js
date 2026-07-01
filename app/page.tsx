@@ -41,10 +41,6 @@ export default function Home() {
   };
 
   const handleTabClick = (tab: Tab) => {
-    if ((tab === 'disclosures' || tab === 'history') && !isSignedIn) {
-      clerk.openSignIn();
-      return;
-    }
     setActiveTab(tab);
   };
 
