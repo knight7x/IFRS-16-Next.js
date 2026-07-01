@@ -1,9 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 
+const globalWithPosts = global as typeof globalThis & { posts?: any[] };
+if (!globalWithPosts.posts) {
+  globalWithPosts.posts = [];
+}
+
 export async function GET(req: NextRequest) {
   try {
-    return NextResponse.json([]);
+    const sortedPosts = [...(globalWithPosts.posts || [])].sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    return NextResponse.json(sortedPosts);
   } catch (error) {
     console.error('Fetch posts error:', error);
     return NextResponse.json(
@@ -52,6 +60,8 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
       upvotes: 0
     };
+
+    globalWithPosts.posts?.push(newPost);
 
     return NextResponse.json(newPost);
 
