@@ -9,6 +9,7 @@ import KPICards from './KPICards';
 import CurrencySelector from './CurrencySelector';
 import { useUser, SignInButton } from '@clerk/nextjs';
 import * as XLSX from 'xlsx';
+import { saveCalculation } from '@/app/actions';
 
 import { scheduleStore } from '@/lib/store';
 
@@ -118,6 +119,16 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
 
     setResult(output);
     sessionStorage.setItem('lessee-result', JSON.stringify(output));
+    
+    // Save to db
+    saveCalculation({
+      entityName: entityName || 'Company Limited',
+      calcType: 'lessee',
+      currency,
+      inputs: currentInputs,
+      results: output,
+    }).catch(console.error);
+
     setActiveTab('liability');
   };
   

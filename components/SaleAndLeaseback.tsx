@@ -10,6 +10,7 @@ import CurrencySelector from './CurrencySelector';
 import * as XLSX from 'xlsx';
 import React from 'react';
 import { useUser, SignInButton } from '@clerk/nextjs';
+import { saveCalculation } from '@/app/actions';
 
 import { scheduleStore } from '@/lib/store';
 
@@ -95,6 +96,15 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
 
     setResult(output);
     sessionStorage.setItem('slb-result', JSON.stringify(output));
+    
+    saveCalculation({
+      entityName: entityName || 'Company Limited',
+      calcType: 'saleandleaseback',
+      currency,
+      inputs,
+      results: output,
+    }).catch(console.error);
+
     setActiveTab('liability');
   };
   

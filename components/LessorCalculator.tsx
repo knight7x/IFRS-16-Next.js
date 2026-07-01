@@ -10,6 +10,7 @@ import CurrencySelector from './CurrencySelector';
 import * as XLSX from 'xlsx';
 import React from 'react';
 import { useUser, SignInButton } from '@clerk/nextjs';
+import { saveCalculation } from '@/app/actions';
 
 import { scheduleStore } from '@/lib/store';
 
@@ -105,6 +106,15 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
 
     setResult(output);
     sessionStorage.setItem('lessor-result', JSON.stringify(output));
+    
+    saveCalculation({
+      entityName: entityName || 'Company Limited',
+      calcType: 'lessor',
+      currency,
+      inputs,
+      results: output,
+    }).catch(console.error);
+
     setActiveTab('receivable');
   };
 
