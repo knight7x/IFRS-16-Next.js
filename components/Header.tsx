@@ -30,6 +30,12 @@ const NAV_ITEMS = [
     ]
   },
   {
+    label: 'Community',
+    links: [
+      { name: 'Discussions', href: '/community/discussions', desc: 'Ask questions, share scenarios, and connect with other IFRS 16 practitioners' }
+    ]
+  },
+  {
     label: 'Feedback',
     links: [
       { name: 'Communicate Findings', href: '/feedback', desc: 'Share discrepancies or edge cases' },
@@ -75,7 +81,7 @@ export default function Header() {
         {/* Logo */}
         <Link href="/" className="flex flex-col leading-none cursor-pointer overflow-hidden min-w-0 shrink">
           <span className="text-base sm:text-xl font-bold tracking-tight text-white truncate">
-            LeaseAccounting<span className="text-[#00C2D4] hidden sm:inline">.software</span>
+            LeaseAccounting
           </span>
           <span className="text-[8px] sm:text-[10px] text-slate-400 tracking-widest uppercase mt-0.5 truncate">
             IFRS 16 Compliance Engine
@@ -177,20 +183,8 @@ export default function Header() {
        {/* Mobile Nav Drawer */}
        {mobileOpen && (
         <div className="md:hidden border-t border-slate-700 bg-[#0B1A28] absolute top-full left-0 w-full shadow-xl">
-          <div className="p-4 flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
-            {NAV_ITEMS.map((item) => (
-              <div key={item.label} className="flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">{item.label}</div>
-                <div className="flex flex-col gap-1 pl-2 border-l border-slate-700">
-                  {item.links.map((link) => (
-                    <Link key={link.name} href={link.href} className="text-sm text-slate-300 hover:text-white py-1.5">
-                      {link.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-             <div className="mt-2 pt-4 border-t border-slate-700 flex flex-col gap-2">
+           <div className="p-4 flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
+             <div className="mb-2 pb-4 border-b border-slate-700 flex flex-col gap-2">
                <Show when="signed-out">
                  <SignInButton mode="modal">
                    <button className="w-full text-center text-sm bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg">Sign In</button>
@@ -204,7 +198,19 @@ export default function Header() {
                    <UserButton />
                  </div>
                </Show>
-            </div>
+             </div>
+            {NAV_ITEMS.map((item) => (
+              <div key={item.label} className="flex flex-col gap-2">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">{item.label}</div>
+                <div className="flex flex-col gap-1 pl-2 border-l border-slate-700">
+                  {item.links.map((link) => (
+                    <Link key={link.name} href={link.href} className="text-sm text-slate-300 hover:text-white py-1.5">
+                      {link.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
