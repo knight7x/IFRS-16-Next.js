@@ -58,37 +58,9 @@ export default function NewPostPage() {
     }
   };
 
-  const inputStyle = {
-    width: '100%',
-    backgroundColor: '#0d1117',
-    border: '1px solid #30363d',
-    borderRadius: '8px',
-    padding: '12px 16px',
-    fontSize: '14px',
-    color: '#e6edf3',
-    outline: 'none',
-    boxSizing: 'border-box' as const,
-    fontFamily: 'inherit'
-  };
-
-  const labelStyle = {
-    display: 'block',
-    fontSize: '13px',
-    fontWeight: '600',
-    color: '#e6edf3',
-    marginBottom: '8px'
-  };
-
   if (!isLoaded) {
     return (
-      <div style={{
-        backgroundColor: '#0d1117',
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: '#8b949e'
-      }}>
+      <div className="bg-slate-50 dark:bg-[#0B1A28] min-h-screen flex items-center justify-center text-slate-500 dark:text-slate-400">
         Loading...
       </div>
     );
@@ -96,24 +68,11 @@ export default function NewPostPage() {
 
   if (!isSignedIn) {
     return (
-      <div style={{
-        backgroundColor: '#0d1117',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '16px',
-        color: '#e6edf3'
-      }}>
-        <p style={{ color: '#8b949e' }}>
+      <div className="bg-slate-50 dark:bg-[#0B1A28] min-h-screen flex flex-col items-center justify-center gap-4 text-slate-900 dark:text-white">
+        <p className="text-slate-500 dark:text-slate-400">
           Sign in to create a post.
         </p>
-        <Link href="/community/discussions" 
-          style={{ 
-            color: '#00C2D4', 
-            fontSize: '14px' 
-          }}>
+        <Link href="/community/discussions" className="text-[#00C2D4] text-sm hover:underline">
           ← Back to Discussions
         </Link>
       </div>
@@ -121,119 +80,68 @@ export default function NewPostPage() {
   }
 
   return (
-    <div style={{
-      backgroundColor: '#0d1117',
-      minHeight: '100vh',
-      color: '#e6edf3'
-    }}>
-      <div style={{
-        padding: '16px 48px',
-        borderBottom: '1px solid #21262d',
-        fontSize: '13px',
-        color: '#8b949e'
-      }}>
-        <Link href="/" style={{ 
-          color: '#00C2D4', textDecoration: 'none' 
-        }}>
+    <div className="bg-slate-50 dark:bg-[#0B1A28] min-h-screen text-slate-900 dark:text-white">
+      <div className="px-4 sm:px-12 py-4 border-b border-slate-200 dark:border-slate-800 text-sm text-slate-500 dark:text-slate-400">
+        <Link href="/" className="text-[#00C2D4] no-underline">
           Home
         </Link>
         {' › '}
-        <Link href="/community/discussions" style={{ 
-          color: '#00C2D4', textDecoration: 'none' 
-        }}>
+        <Link href="/community/discussions" className="text-[#00C2D4] no-underline">
           Community
         </Link>
         {' › '}
-        <span style={{ color: '#e6edf3' }}>
+        <span className="text-slate-900 dark:text-slate-200">
           New Post
         </span>
       </div>
 
-      <div style={{
-        maxWidth: '640px',
-        margin: '0 auto',
-        padding: '48px 24px'
-      }}>
-        <h1 style={{
-          fontSize: '24px',
-          fontWeight: '800',
-          color: '#ffffff',
-          marginBottom: '24px'
-        }}>
+      <div className="max-w-2xl mx-auto px-6 py-12">
+        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-6">
           Create a Post
         </h1>
 
-        <div style={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: '20px' 
-        }}>
+        <div className="flex flex-col gap-5">
           <div>
-            <label style={labelStyle}>Title</label>
+            <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">Title</label>
             <input
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="What's your question or topic?"
               maxLength={200}
-              style={inputStyle}
+              className="w-full bg-white dark:bg-[#161b22] border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#00C2D4] focus:ring-1 focus:ring-[#00C2D4] placeholder-slate-400"
             />
           </div>
 
           <div>
-            <label style={labelStyle}>Body</label>
+            <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-2">Body</label>
             <textarea
               value={body}
               onChange={e => setBody(e.target.value)}
               rows={8}
               placeholder="Describe your scenario, question, or discussion topic..."
               maxLength={5000}
-              style={{
-                ...inputStyle,
-                resize: 'vertical',
-                lineHeight: '1.6'
-              }}
+              className="w-full bg-white dark:bg-[#161b22] border border-slate-300 dark:border-slate-700 rounded-lg px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#00C2D4] focus:ring-1 focus:ring-[#00C2D4] placeholder-slate-400 resize-y leading-relaxed"
             />
           </div>
 
           {status === 'error' && (
-            <p style={{ 
-              color: '#f87171', fontSize: '13px' 
-            }}>
+            <p className="text-red-500 text-sm">
               {errorMsg}
             </p>
           )}
 
-          <div style={{ 
-            display: 'flex', gap: '10px' 
-          }}>
+          <div className="flex gap-3">
             <button
               onClick={handleSubmit}
               disabled={status === 'loading'}
-              style={{
-                backgroundColor: '#00C2D4',
-                color: '#000000',
-                fontWeight: '700',
-                fontSize: '14px',
-                padding: '12px 28px',
-                borderRadius: '8px',
-                border: 'none',
-                cursor: status === 'loading' 
-                  ? 'not-allowed' : 'pointer',
-                opacity: status === 'loading' 
-                  ? 0.7 : 1
-              }}>
-              {status === 'loading' 
-                ? 'Posting...' : 'Post'}
+              className={`bg-[#00C2D4] hover:bg-[#00a8b8] text-black font-bold text-sm py-3 px-7 rounded-lg transition-colors ${status === 'loading' ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+            >
+              {status === 'loading' ? 'Posting...' : 'Post'}
             </button>
 
             <Link href="/community/discussions" 
-              style={{
-                color: '#8b949e',
-                fontSize: '14px',
-                padding: '12px 20px',
-                textDecoration: 'none'
-              }}>
+              className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 text-sm py-3 px-5 transition-colors">
               Cancel
             </Link>
           </div>

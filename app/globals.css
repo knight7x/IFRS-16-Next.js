@@ -50,7 +50,7 @@
   scrollbar-color: #475569 transparent;
 }
 .nav-scrollbar::-webkit-scrollbar {
-  height: 4px;
+  height: 8px;
   width: 8px;
 }
 .nav-scrollbar::-webkit-scrollbar-track {

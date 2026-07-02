@@ -6,6 +6,8 @@ if (!globalWithPosts.posts) {
   globalWithPosts.posts = [];
 }
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const sortedPosts = [...(globalWithPosts.posts || [])].sort((a, b) => 
