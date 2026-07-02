@@ -30,12 +30,6 @@ const NAV_ITEMS = [
     ]
   },
   {
-    label: 'Community',
-    links: [
-      { name: 'Discussions', href: '/community/discussions', desc: 'Ask questions, share scenarios, and connect with other IFRS 16 practitioners' }
-    ]
-  },
-  {
     label: 'Feedback',
     links: [
       { name: 'Communicate Findings', href: '/feedback', desc: 'Share discrepancies or edge cases' },
@@ -180,40 +174,73 @@ export default function Header() {
         </div>
       </div>
 
-       {/* Mobile Nav Drawer */}
-       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-700 bg-[#0B1A28] absolute top-full left-0 w-full shadow-xl">
-           <div className="p-4 flex flex-col gap-4 max-h-[80vh] overflow-y-auto">
-             <div className="mb-2 pb-4 border-b border-slate-700 flex flex-col gap-2">
-               <Show when="signed-out">
-                 <SignInButton mode="modal">
-                   <button className="w-full text-center text-sm bg-slate-800 text-white font-semibold px-4 py-2 rounded-lg">Sign In</button>
-                 </SignInButton>
-                 <SignUpButton mode="modal">
-                   <button className="w-full text-center text-sm bg-[#00C2D4] text-black font-semibold px-4 py-2 rounded-lg">Create Account</button>
-                 </SignUpButton>
-               </Show>
-               <Show when="signed-in">
-                 <div className="flex justify-center py-2">
-                   <UserButton />
-                 </div>
-               </Show>
+       {/* Mobile Nav Drawer (Slider) */}
+       <>
+         {/* Overlay */}
+         {mobileOpen && (
+           <div 
+             className="md:hidden fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" 
+             onClick={() => setMobileOpen(false)} 
+           />
+         )}
+         
+         {/* Slide-out Sidebar */}
+         <div className={`md:hidden fixed inset-y-0 right-0 z-50 w-[85%] sm:w-[400px] bg-[#0B1A28] border-l border-slate-700 shadow-2xl transform transition-transform duration-300 ease-out flex flex-col ${mobileOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+           <div className="p-4 flex items-center justify-between border-b border-slate-700 bg-[#0B1A28]">
+             <span className="font-bold text-white text-lg">Menu</span>
+             <button onClick={() => setMobileOpen(false)} className="p-2 -mr-2 text-slate-400 hover:text-white rounded-md hover:bg-slate-700 transition-colors">
+               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+               </svg>
+             </button>
+           </div>
+           
+           <div className="flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full">
+             <div className="p-5 flex flex-col gap-6">
+               
+               {/* Auth Section moved to the top */}
+               <div className="pb-6 border-b border-slate-700/50 flex flex-col gap-3">
+                 <Show when="signed-out">
+                   <SignInButton mode="modal">
+                     <button className="w-full text-center text-[15px] bg-slate-800 hover:bg-slate-700 transition-colors text-white font-semibold px-4 py-3 rounded-lg shadow-sm">Sign In</button>
+                   </SignInButton>
+                   <SignUpButton mode="modal">
+                     <button className="w-full text-center text-[15px] bg-[#00C2D4] hover:bg-[#00a8b8] transition-colors text-black font-semibold px-4 py-3 rounded-lg shadow-sm">Create Account</button>
+                   </SignUpButton>
+                 </Show>
+                 <Show when="signed-in">
+                   <div className="flex items-center gap-3 bg-slate-800/50 p-3 rounded-lg">
+                     <UserButton />
+                     <span className="text-sm font-medium text-slate-300">My Account</span>
+                   </div>
+                 </Show>
+               </div>
+
+               {/* Navigation Items */}
+               <div className="flex flex-col gap-6">
+                 {NAV_ITEMS.map((item) => (
+                   <div key={item.label} className="flex flex-col gap-3">
+                     <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">{item.label}</div>
+                     <div className="flex flex-col gap-1 pl-3 border-l-2 border-slate-700/50">
+                       {item.links.map((link) => (
+                         <Link 
+                           key={link.name} 
+                           href={link.href} 
+                           onClick={() => setMobileOpen(false)}
+                           className="text-[15px] text-slate-300 hover:text-white py-2 transition-colors block"
+                         >
+                           {link.name}
+                         </Link>
+                       ))}
+                     </div>
+                   </div>
+                 ))}
+               </div>
+               
              </div>
-            {NAV_ITEMS.map((item) => (
-              <div key={item.label} className="flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">{item.label}</div>
-                <div className="flex flex-col gap-1 pl-2 border-l border-slate-700">
-                  {item.links.map((link) => (
-                    <Link key={link.name} href={link.href} className="text-sm text-slate-300 hover:text-white py-1.5">
-                      {link.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+           </div>
+         </div>
+       </>
     </header>
   );
 }

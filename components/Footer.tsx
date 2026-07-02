@@ -45,9 +45,6 @@ export default function Footer() {
             <Link href="/" className="text-white font-bold 
               text-base mb-2 block hover:opacity-90 transition-opacity">
               LeaseAccounting
-              <span className="text-[#00C2D4]">
-                .software
-              </span>
             </Link>
             <p className="text-xs text-slate-500 
               leading-relaxed">
