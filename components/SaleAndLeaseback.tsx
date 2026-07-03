@@ -112,7 +112,7 @@ export default function SaleAndLeaseback({ entityName, setEntityName, reportingD
       entityName: entityName || 'Company Limited',
       calcType: 'saleandleaseback',
       currency,
-      inputs,
+      inputs: { ...inputs, reportingDate },
       results: output,
     }).catch(console.error);
 

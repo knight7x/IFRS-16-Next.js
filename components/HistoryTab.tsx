@@ -36,6 +36,7 @@ export default function HistoryTab({ setActiveTab, setEntityName, setReportingDa
     // Populate form data
     if (row.entityName) setEntityName(row.entityName);
     if (row.currency) setCurrency(row.currency);
+    if (row.inputs && row.inputs.reportingDate) setReportingDate(row.inputs.reportingDate);
     
     // Setup inputs and results in session storage and store
     sessionStorage.setItem(`${row.calcType}-inputs`, JSON.stringify(row.inputs));

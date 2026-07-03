@@ -122,7 +122,7 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
       entityName: entityName || 'Company Limited',
       calcType: 'lessor',
       currency,
-      inputs,
+      inputs: { ...inputs, reportingDate },
       results: output,
     }).catch(console.error);
 

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -19,23 +20,37 @@
 }
 
 @media print {
+  :root, html, body, main, .dark {
+    color-scheme: light !important;
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  
   body * {
     visibility: hidden;
   }
+  
   #printable-disclosures, #printable-disclosures * {
     visibility: visible;
     color: #000000 !important;
+    background-color: #ffffff !important;
+    background: #ffffff !important;
     border-color: #000000 !important;
   }
+  
   #printable-disclosures {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
   }
+  
   #printable-disclosures .print-card {
     box-shadow: none !important;
+    border: none !important;
   }
+  
   @page {
     margin: 20mm;
   }
@@ -46,19 +61,24 @@
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
+
 .dark .nav-scrollbar {
   scrollbar-color: #475569 transparent;
 }
+
 .nav-scrollbar::-webkit-scrollbar {
   height: 4px;
 }
+
 .nav-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .nav-scrollbar::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
+
 .dark .nav-scrollbar::-webkit-scrollbar-thumb {
   background: #475569;
 }

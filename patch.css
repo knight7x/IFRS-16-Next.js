@@ -1,0 +1,7 @@
+@media print {
+  :root, html, body, main, .dark {
+    color-scheme: light !important;
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }

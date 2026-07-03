@@ -116,7 +116,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
   }, [result]);
 
   const handleCalculate = () => {
-    let currentInputs: any = { ...inputs, currency };
+    let currentInputs: any = { ...inputs, currency, reportingDate };
     if (modApplied) {
       currentInputs.modification = modInputs;
     }
@@ -145,7 +145,7 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
   
   const handleApplyMod = () => {
       setModApplied(true);
-      const currentInputs: any = { ...inputs, currency, modification: modInputs };
+      const currentInputs: any = { ...inputs, currency, reportingDate, modification: modInputs };
       const output = calculateLessee(currentInputs);
       setResult(output);
       setActiveTab('liability');
