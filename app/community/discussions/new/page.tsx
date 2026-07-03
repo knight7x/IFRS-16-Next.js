@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useUser } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 
 export default function NewDiscussionPage() {
@@ -33,7 +33,12 @@ export default function NewDiscussionPage() {
           </div>
           <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 text-center">
             <p className="mb-4 text-slate-500 dark:text-[#8b949e]">You must be signed in to create a post.</p>
-            <Link href="/community/discussions" className="text-[#00C2D4] no-underline hover:underline">
+            <SignInButton mode="modal">
+              <button className="text-[#00C2D4] bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal mb-4 block mx-auto">
+                Sign in
+              </button>
+            </SignInButton>
+            <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
               Back to Discussions
             </Link>
           </div>

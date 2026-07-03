@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useUser } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@clerk/nextjs';
 import { MessageCircle } from 'lucide-react';
 
 interface Post {
@@ -82,9 +82,11 @@ export default function CommunityDiscussionsPage() {
               Create Post +
             </Link>
           ) : (
-            <p className="text-slate-500 dark:text-[#8b949e] italic m-0">
-              Sign in to create a post
-            </p>
+            <SignInButton mode="modal">
+              <button className="text-[#00C2D4] italic m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
+                Sign in to create a post
+              </button>
+            </SignInButton>
           )}
         </div>
 

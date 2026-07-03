@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { useUser } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 
 interface Post {
@@ -242,7 +242,11 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
           {!isLoaded ? (
             <p className="text-slate-500 dark:text-[#8b949e] m-0">Loading...</p>
           ) : !isSignedIn ? (
-            <p className="text-slate-500 dark:text-[#8b949e] m-0">Sign in to reply.</p>
+            <SignInButton mode="modal">
+              <button className="text-[#00C2D4] m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
+                Sign in to reply.
+              </button>
+            </SignInButton>
           ) : (
             <form onSubmit={handleReplySubmit} className="flex flex-col gap-4">
               <textarea
