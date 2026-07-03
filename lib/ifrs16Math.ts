@@ -972,28 +972,32 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let SellingProfit = 0;
 
       if (lessorType === 'dealer') {
-          CostOfSales = costOfAsset - PV_urv;
-          Revenue = PV_payments;
+          let r_mkt = r;
+          if (marketRate && !isNaN(marketRate) && marketRate > 0) {
+              r_mkt = (marketRate / 100) / f;
+          }
+          const mktAnnuityFactor = (1 - Math.pow(1 + r_mkt, -n)) / r_mkt;
+          let PV_pmts_mkt = isAdvance ? (PMT * mktAnnuityFactor * (1 + r_mkt) + GRV * Math.pow(1 + r_mkt, -n)) : (PMT * mktAnnuityFactor + GRV * Math.pow(1 + r_mkt, -n));
+          Revenue = Math.min(fairValue, PV_pmts_mkt);
+          const PV_urv_mkt = URV * Math.pow(1 + r_mkt, -n);
+          CostOfSales = costOfAsset - PV_urv_mkt;
           SellingProfit = Revenue - CostOfSales;
       }
 
-      const downPayment = inputs.downPayment || 0;
       const lessorRows: AmortizationRow[] = [];
-      let opening = NetInvestment - downPayment;
+      let opening = NetInvestment;
       const totalResidual = GRV + URV;
 
       for (let i = 1; i <= n; i++) {
-          let interest, principal, closing, currentPMT;
+          let interest, principal, closing;
           if (i < n) {
               interest = (isAdvance && i === 1) ? 0 : (isAdvance ? (opening - PMT) * r : opening * r);
-              currentPMT = (isAdvance && i === 1) ? PMT : PMT;
-              principal = currentPMT - interest;
+              principal = (isAdvance && i === 1) ? PMT : (PMT - interest);
               closing = opening - principal;
           } else {
               interest = isAdvance ? (opening - PMT) * r : opening * r;
-              closing = 0;
-              principal = opening;
-              currentPMT = principal + interest;
+              closing = totalResidual;
+              principal = opening + interest - totalResidual;
           }
 
           const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
@@ -1005,7 +1009,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               openingBalance: opening,
               opening: opening,
               interest: interest,
-              payment: currentPMT,
+              payment: (isAdvance && i === 1) ? PMT : PMT,
               principal: principal,
               closingBalance: closing,
               closing: closing,
@@ -1018,8 +1022,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       if (lessorType === 'dealer') {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
           pushJRow(null, 'Cost of Sales', CostOfSales, null, false);
-          pushJRow(null, 'Inventory', null, costOfAsset, true);
-          pushJRow(null, 'Sales Revenue', null, Revenue, true);
+          pushJRow(null, 'Revenue', null, Revenue, true);
+          pushJRow(null, 'Inventory (Asset)', null, costOfAsset, true);
           if (idc > 0) {
               pushJRow(null, 'Initial Direct Costs (Expense)', idc, null, false);
               pushJRow(null, 'Cash / Bank', null, idc, true);
@@ -1033,11 +1037,6 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
-      }
-
-      if (downPayment > 0) {
-          pushJRow(commDateStr, 'Cash', downPayment, null, false);
-          pushJRow(null, 'Lease Receivable', null, downPayment, true);
       }
 
       if (isAdvance) {
@@ -1055,14 +1054,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               pushJRow(rowDateStr, 'Lease Receivable (Finance Income Accrual)', row.interest!, null, false);
               pushJRow(null, 'Finance Income', null, row.interest!, true);
           }
-
           if (!(isAdvance && periodNum === 1)) {
-              let actualCash = row.payment!;
-              if (periodNum === n && totalResidual > 0) {
-                  actualCash = PMT;
-              }
-              pushJRow(rowDateStr, 'Cash / Bank', actualCash, null, false);
-              pushJRow(null, 'Lease Receivable', null, actualCash, true);
+              pushJRow(rowDateStr, 'Cash / Bank', row.payment!, null, false);
+              pushJRow(null, 'Lease Receivable', null, row.payment!, true);
           }
           if (p < n - 1) pushSpacerRow();
       }
@@ -1070,9 +1064,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       if (totalResidual > 0) {
           pushSpacerRow();
           const finalRowDate = (lessorRows[n - 1] as any).journalDate;
-          const exactResidual = lessorRows[n - 1].payment! - PMT;
-          pushJRow(finalRowDate, 'Property, Plant & Equipment (Asset Returned)', exactResidual, null, false);
-          pushJRow(null, 'Lease Receivable', null, exactResidual, true);
+          pushJRow(finalRowDate, 'Property, Plant & Equipment (Asset Returned)', totalResidual, null, false);
+          pushJRow(null, 'Lease Receivable', null, totalResidual, true);
       }
 
       let lessorModData = null;
