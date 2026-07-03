@@ -30,6 +30,12 @@ const NAV_ITEMS = [
     ]
   },
   {
+    label: 'Community',
+    links: [
+      { name: 'Discussions', href: '/community/discussions', desc: 'Ask questions and connect with other IFRS 16 practitioners' }
+    ]
+  },
+  {
     label: 'Feedback',
     links: [
       { name: 'Communicate Findings', href: '/feedback', desc: 'Share discrepancies or edge cases' },
