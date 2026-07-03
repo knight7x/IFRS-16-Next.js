@@ -476,7 +476,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
   return (
     <div className="relative">
       {!isSignedIn && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/40 dark:bg-black/40 backdrop-blur-[2px] rounded-xl">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-start pt-16 md:justify-center md:pt-0 bg-white/40 dark:bg-black/40 backdrop-blur-[2px] rounded-xl">
           <SignInButton mode="modal">
             <button className="px-6 py-3 bg-[#0B2545] text-white text-sm font-semibold rounded-lg hover:bg-[#134074] transition shadow-md flex items-center gap-2">
               🔒 Sign in to unlock disclosures
