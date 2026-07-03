@@ -49,6 +49,9 @@ export interface LessorInputs {
   operatingIdc: number;
   fvLand: number;
   fvBuilding: number;
+  downPayment?: number;
+  leaseIncentives?: number;
+  depreciationMethod?: 'Straight Line' | 'Reducing Balance';
   modification?: {
     modDate: string;
     modType: string;

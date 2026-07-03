@@ -281,6 +281,14 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
                 <button type="button" onClick={() => setInputs(prev => ({...prev, timing: 'arrears'}))} className={`flex-1 py-2 text-sm font-medium border-l border-slate-300 dark:border-[#343536] ${inputs.timing === 'arrears' ? 'bg-[#0B2545] text-white' : 'bg-white dark:bg-[#1A1A1B] text-slate-600 dark:text-slate-300'}`}>Arrears</button>
               </div>
             </div>
+            <div className="flex flex-col justify-end gap-1">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Down Payment</label>
+              <input type="text" value={displayValues.downPayment ?? (inputs.downPayment || '')} onChange={(e) => handleNumericChange(e, 'downPayment')} onFocus={(e) => handleNumericFocus(e, 'downPayment', inputs.downPayment || 0)} onBlur={(e) => handleNumericBlur(e, 'downPayment', inputs.downPayment || 0)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+            </div>
+            <div className="flex flex-col justify-end gap-1">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Lease Incentives</label>
+              <input type="text" value={displayValues.leaseIncentives ?? (inputs.leaseIncentives || '')} onChange={(e) => handleNumericChange(e, 'leaseIncentives')} onFocus={(e) => handleNumericFocus(e, 'leaseIncentives', inputs.leaseIncentives || 0)} onBlur={(e) => handleNumericBlur(e, 'leaseIncentives', inputs.leaseIncentives || 0)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+            </div>
             <div className="flex flex-col justify-end gap-1 col-span-2 relative">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Currency</label>
               <CurrencySelector value={currency} onChange={setCurrency} />
@@ -318,6 +326,12 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Initial Direct Costs</label>
               <input type="text" value={displayValues.idc ?? (inputs.idc || '')} onChange={(e) => handleNumericChange(e, 'idc')} onFocus={(e) => handleNumericFocus(e, 'idc', inputs.idc)} onBlur={(e) => handleNumericBlur(e, 'idc', inputs.idc)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
+            {inputs.lessorType === 'dealer' && (
+              <div className="flex flex-col justify-end gap-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Asset Cost</label>
+                <input type="text" value={displayValues.assetCost ?? (inputs.assetCost || '')} onChange={(e) => handleNumericChange(e, 'assetCost')} onFocus={(e) => handleNumericFocus(e, 'assetCost', inputs.assetCost)} onBlur={(e) => handleNumericBlur(e, 'assetCost', inputs.assetCost)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              </div>
+            )}
          </div>
       </div>
       )}
@@ -345,22 +359,17 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
          <h3 className="text-base font-bold text-[#0B2545] dark:text-[#D7DADC] mb-5 border-b border-slate-100 dark:border-[#343536] pb-3 flex items-center gap-2">
             <span>📦</span> Operating Lease Parameters
          </h3>
-         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
             <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Asset Carrying Amount</label>
-              <input type="text" value={displayValues.assetCost ?? (inputs.assetCost || '')} onChange={(e) => handleNumericChange(e, 'assetCost')} onFocus={(e) => handleNumericFocus(e, 'assetCost', inputs.assetCost)} onBlur={(e) => handleNumericBlur(e, 'assetCost', inputs.assetCost)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
-            </div>
-            <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Useful Life</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Useful Life (Years)</label>
               <input type="text" value={displayValues.usefulLife ?? (inputs.usefulLife || '')} onChange={(e) => handleNumericChange(e, 'usefulLife')} onFocus={(e) => handleNumericFocus(e, 'usefulLife', inputs.usefulLife)} onBlur={(e) => handleNumericBlur(e, 'usefulLife', inputs.usefulLife)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
             <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Residual Value</label>
-              <input type="text" value={displayValues.residualValue ?? (inputs.residualValue || '')} onChange={(e) => handleNumericChange(e, 'residualValue')} onFocus={(e) => handleNumericFocus(e, 'residualValue', inputs.residualValue)} onBlur={(e) => handleNumericBlur(e, 'residualValue', inputs.residualValue)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
-            </div>
-            <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Operating IDC</label>
-              <input type="text" value={displayValues.operatingIdc ?? (inputs.operatingIdc || '')} onChange={(e) => handleNumericChange(e, 'operatingIdc')} onFocus={(e) => handleNumericFocus(e, 'operatingIdc', inputs.operatingIdc)} onBlur={(e) => handleNumericBlur(e, 'operatingIdc', inputs.operatingIdc)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Depreciation Method</label>
+              <select value={inputs.depreciationMethod || 'Straight Line'} onChange={(e) => setInputs(prev => ({...prev, depreciationMethod: e.target.value as any}))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white">
+                <option value="Straight Line">Straight Line</option>
+                <option value="Reducing Balance">Reducing Balance</option>
+              </select>
             </div>
          </div>
       </div>
