@@ -16,8 +16,8 @@ export default function NewDiscussionPage() {
 
   if (!isLoaded) {
     return (
-      <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', color: '#8b949e', textAlign: 'center' }}>
+      <div className="w-full px-4 py-8 md:p-8">
+        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
           Loading...
         </div>
       </div>
@@ -26,14 +26,14 @@ export default function NewDiscussionPage() {
 
   if (!isSignedIn) {
     return (
-      <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', color: '#ffffff' }}>
-          <div style={{ color: '#8b949e', marginBottom: '1rem', fontSize: '0.875rem' }}>
-            <Link href="/" style={{ color: '#8b949e', textDecoration: 'none' }}>Home</Link> › <Link href="/community/discussions" style={{ color: '#8b949e', textDecoration: 'none' }}>Community</Link> › New Post
+      <div className="w-full px-4 py-8 md:p-8">
+        <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
+          <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
+            <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › New Post
           </div>
-          <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '2rem', textAlign: 'center' }}>
-            <p style={{ marginBottom: '1rem', color: '#8b949e' }}>You must be signed in to create a post.</p>
-            <Link href="/community/discussions" style={{ color: '#00C2D4', textDecoration: 'none' }}>
+          <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 text-center">
+            <p className="mb-4 text-slate-500 dark:text-[#8b949e]">You must be signed in to create a post.</p>
+            <Link href="/community/discussions" className="text-[#00C2D4] no-underline hover:underline">
               Back to Discussions
             </Link>
           </div>
@@ -74,99 +74,72 @@ export default function NewDiscussionPage() {
   };
 
   return (
-    <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto', color: '#ffffff' }}>
+    <div className="w-full px-4 py-8 md:p-8">
+      <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
-        <div style={{ color: '#8b949e', marginBottom: '1rem', fontSize: '0.875rem' }}>
-          <Link href="/" style={{ color: '#8b949e', textDecoration: 'none' }}>Home</Link> › <Link href="/community/discussions" style={{ color: '#8b949e', textDecoration: 'none' }}>Community</Link> › New Post
+        <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › New Post
         </div>
 
-        <h1 style={{ fontSize: '2rem', fontWeight: 'bold', margin: '0 0 2rem 0', color: '#ffffff' }}>
+        <h1 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">
           Create New Post
         </h1>
 
-        <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '1.5rem' }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             
             <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Title</label>
+              <label className="block mb-2 font-bold">Title</label>
               <input 
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value.substring(0, 200))}
                 placeholder="What is your question or topic?"
-                style={{
-                  width: '100%',
-                  backgroundColor: '#0d1117',
-                  border: '1px solid #21262d',
-                  color: '#ffffff',
-                  padding: '0.75rem',
-                  borderRadius: '5px',
-                  outline: 'none',
-                  fontSize: '1rem'
-                }}
+                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors"
                 disabled={submitting}
               />
-              <div style={{ color: '#8b949e', fontSize: '0.75rem', marginTop: '0.5rem', textAlign: 'right' }}>
+              <div className="text-slate-500 dark:text-[#8b949e] text-xs mt-2 text-right">
                 {200 - title.length} / 200 characters remaining
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Content</label>
+              <label className="block mb-2 font-bold">Content</label>
               <textarea 
                 value={content}
                 onChange={(e) => setContent(e.target.value.substring(0, 3000))}
                 placeholder="Describe your scenario or question in detail..."
                 rows={8}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#0d1117',
-                  border: '1px solid #21262d',
-                  color: '#ffffff',
-                  padding: '0.75rem',
-                  borderRadius: '5px',
-                  outline: 'none',
-                  resize: 'vertical',
-                  fontSize: '1rem',
-                  fontFamily: 'inherit'
-                }}
+                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors resize-y font-inherit"
                 disabled={submitting}
               />
-              <div style={{ color: '#8b949e', fontSize: '0.75rem', marginTop: '0.5rem', textAlign: 'right' }}>
+              <div className="text-slate-500 dark:text-[#8b949e] text-xs mt-2 text-right">
                 {3000 - content.length} / 3000 characters remaining
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '0.5rem' }}>
+            <div className="flex items-center gap-4 mt-2">
               <button 
                 type="submit"
                 disabled={submitting}
-                style={{
-                  backgroundColor: submitting ? '#0d1117' : '#00C2D4',
-                  color: submitting ? '#8b949e' : '#ffffff',
-                  border: submitting ? '1px solid #21262d' : 'none',
-                  padding: '0.75rem 1.5rem',
-                  borderRadius: '5px',
-                  fontWeight: 'bold',
-                  cursor: submitting ? 'not-allowed' : 'pointer'
-                }}
+                className={`px-6 py-3 rounded-md font-bold transition-colors ${
+                  submitting 
+                    ? 'bg-slate-100 dark:bg-[#0d1117] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[#21262d] cursor-not-allowed'
+                    : 'bg-[#00C2D4] text-white hover:opacity-90 cursor-pointer'
+                }`}
               >
                 {submitting ? 'Posting...' : 'Post'}
               </button>
               <Link 
                 href="/community/discussions"
-                style={{
-                  color: '#8b949e',
-                  textDecoration: 'none'
-                }}
+                className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
               >
                 Cancel
               </Link>
             </div>
 
             {error && (
-              <div style={{ color: '#f87171', fontSize: '0.875rem' }}>
+              <div className="text-[#f87171] text-sm mt-2">
                 {error}
               </div>
             )}

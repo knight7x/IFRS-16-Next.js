@@ -58,39 +58,31 @@ export default function CommunityDiscussionsPage() {
   }, []);
 
   return (
-    <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto', color: '#ffffff' }}>
+    <div className="w-full px-4 py-8 md:p-8">
+      <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
-        <div style={{ color: '#8b949e', marginBottom: '1rem', fontSize: '0.875rem' }}>
-          <Link href="/" style={{ color: '#8b949e', textDecoration: 'none' }}>Home</Link> › Community
+        <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › Community
         </div>
 
         {/* Header */}
-        <div style={{ marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 'bold', margin: '0 0 0.5rem 0', color: '#ffffff' }}>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2 text-slate-900 dark:text-white">
             Community Discussions
           </h1>
-          <p style={{ color: '#8b949e', margin: '0 0 1rem 0' }}>
+          <p className="text-slate-500 dark:text-[#8b949e] mb-4">
             Connect with IFRS 16 practitioners, share scenarios, and ask questions.
           </p>
 
           {!isLoaded ? null : isSignedIn ? (
             <Link 
               href="/community/discussions/new" 
-              style={{ 
-                backgroundColor: '#00C2D4', 
-                color: '#ffffff', 
-                textDecoration: 'none', 
-                padding: '0.5rem 1rem', 
-                borderRadius: '5px',
-                fontWeight: 'bold',
-                display: 'inline-block'
-              }}
+              className="bg-[#00C2D4] text-white px-4 py-2 rounded-md font-bold inline-block hover:opacity-90 transition-opacity"
             >
               Create Post +
             </Link>
           ) : (
-            <p style={{ color: '#8b949e', fontStyle: 'italic', margin: 0 }}>
+            <p className="text-slate-500 dark:text-[#8b949e] italic m-0">
               Sign in to create a post
             </p>
           )}
@@ -98,52 +90,39 @@ export default function CommunityDiscussionsPage() {
 
         {/* Content */}
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: '#8b949e' }}>
+          <div className="text-center p-12 text-slate-500 dark:text-[#8b949e]">
             Loading...
           </div>
         ) : error ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: '#8b949e' }}>
-            <p style={{ marginBottom: '1rem' }}>Failed to load posts.</p>
+          <div className="text-center p-12 text-slate-500 dark:text-[#8b949e]">
+            <p className="mb-4">Failed to load posts.</p>
             <button 
               onClick={fetchPosts}
-              style={{
-                backgroundColor: 'transparent',
-                border: '1px solid #21262d',
-                color: '#ffffff',
-                padding: '0.5rem 1rem',
-                borderRadius: '5px',
-                cursor: 'pointer'
-              }}
+              className="bg-transparent border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white px-4 py-2 rounded-md cursor-pointer hover:bg-slate-100 dark:hover:bg-[#161b22] transition-colors"
             >
               Retry
             </button>
           </div>
         ) : posts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '4rem', color: '#8b949e', backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px' }}>
-            <MessageCircle size={48} style={{ margin: '0 auto 1rem auto', opacity: 0.5, display: 'block' }} />
-            <p style={{ margin: 0 }}>No discussions yet. Be the first to post.</p>
+          <div className="text-center p-16 text-slate-500 dark:text-[#8b949e] bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg">
+            <MessageCircle size={48} className="mx-auto mb-4 opacity-50 block" />
+            <p className="m-0">No discussions yet. Be the first to post.</p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div className="flex flex-col gap-4">
             {posts.map((post) => (
-              <Link key={post.id} href={`/community/discussions/${post.id}`} style={{ textDecoration: 'none' }}>
-                <div style={{
-                  backgroundColor: '#161b22',
-                  border: '1px solid #21262d',
-                  borderRadius: '10px',
-                  padding: '1.5rem',
-                  cursor: 'pointer'
-                }}>
-                  <h2 style={{ color: '#ffffff', fontWeight: 'bold', margin: '0 0 0.5rem 0', fontSize: '1.25rem' }}>
+              <Link key={post.id} href={`/community/discussions/${post.id}`} className="no-underline group">
+                <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#1e242d] transition-colors">
+                  <h2 className="text-slate-900 dark:text-white font-bold mb-2 text-xl group-hover:text-[#00C2D4] transition-colors">
                     {post.title}
                   </h2>
-                  <p style={{ color: '#8b949e', margin: '0 0 1rem 0', lineHeight: 1.5 }}>
+                  <p className="text-slate-600 dark:text-[#8b949e] mb-4 leading-relaxed">
                     {post.content.length > 150 ? post.content.substring(0, 150) + '...' : post.content}
                   </p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
-                    <span style={{ color: '#8b949e' }}>{post.userName}</span>
-                    <span style={{ color: '#21262d' }}>•</span>
-                    <span style={{ color: '#8b949e' }}>{getRelativeTime(post.createdAt)}</span>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-slate-500 dark:text-[#8b949e]">{post.userName}</span>
+                    <span className="text-slate-300 dark:text-[#21262d]">•</span>
+                    <span className="text-slate-400 dark:text-[#8b949e]">{getRelativeTime(post.createdAt)}</span>
                   </div>
                 </div>
               </Link>

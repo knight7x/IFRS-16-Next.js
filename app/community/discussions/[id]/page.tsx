@@ -144,8 +144,8 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
 
   if (loading) {
     return (
-      <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', color: '#8b949e', textAlign: 'center' }}>
+      <div className="w-full px-4 py-8 md:p-8">
+        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
           Loading...
         </div>
       </div>
@@ -154,10 +154,10 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
 
   if (error || !post) {
     return (
-      <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', color: '#8b949e', textAlign: 'center' }}>
-          <p style={{ marginBottom: '1rem' }}>Post not found.</p>
-          <Link href="/community/discussions" style={{ color: '#00C2D4', textDecoration: 'none' }}>
+      <div className="w-full px-4 py-8 md:p-8">
+        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
+          <p className="mb-4">Post not found.</p>
+          <Link href="/community/discussions" className="text-[#00C2D4] no-underline hover:underline">
             Back to Discussions
           </Link>
         </div>
@@ -166,47 +166,41 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
   }
 
   return (
-    <div style={{ backgroundColor: '#0d1117', minHeight: '100vh', padding: '2rem' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto', color: '#ffffff' }}>
+    <div className="w-full px-4 py-8 md:p-8">
+      <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
-        <div style={{ color: '#8b949e', marginBottom: '2rem', fontSize: '0.875rem' }}>
-          <Link href="/" style={{ color: '#8b949e', textDecoration: 'none' }}>Home</Link> › <Link href="/community/discussions" style={{ color: '#8b949e', textDecoration: 'none' }}>Community</Link> › {post.title}
+        <div className="text-slate-500 dark:text-[#8b949e] mb-8 text-sm">
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › {post.title}
         </div>
 
         {/* Post Display */}
-        <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '2rem', marginBottom: '2rem' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 'bold', margin: '0 0 1rem 0', color: '#ffffff', lineHeight: 1.2 }}>
+        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 mb-8">
+          <h1 className="text-3xl font-bold mb-4 text-slate-900 dark:text-white leading-tight">
             {post.title}
           </h1>
-          <div style={{ color: '#ffffff', lineHeight: 1.6, marginBottom: '2rem', whiteSpace: 'pre-wrap' }}>
+          <div className="text-slate-700 dark:text-white leading-relaxed mb-8 whitespace-pre-wrap">
             {post.content}
           </div>
-          <div style={{ color: '#8b949e', fontSize: '0.875rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
+          <div className="text-slate-500 dark:text-[#8b949e] text-sm flex justify-between items-start">
+            <div className="flex items-center gap-2">
               <span>{post.userName}</span>
-              <span style={{ margin: '0 0.5rem' }}>•</span>
+              <span className="text-slate-300 dark:text-[#21262d]">•</span>
               <span>{new Date(post.createdAt).toLocaleString()}</span>
             </div>
             
             {isLoaded && isSignedIn && user?.id === post.userId && (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+              <div className="flex flex-col items-end">
                 <button 
                   onClick={handleDelete}
                   disabled={deleting}
-                  style={{
-                    backgroundColor: 'transparent',
-                    color: '#f87171',
-                    border: '1px solid #f87171',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '5px',
-                    cursor: deleting ? 'not-allowed' : 'pointer',
-                    fontSize: '0.875rem'
-                  }}
+                  className={`bg-transparent text-[#f87171] border border-[#f87171] px-4 py-2 rounded-md text-sm transition-colors ${
+                    deleting ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/30'
+                  }`}
                 >
                   {deleting ? 'Deleting...' : 'Delete Post'}
                 </button>
                 {deleteError && (
-                  <div style={{ color: '#f87171', fontSize: '0.75rem', marginTop: '0.5rem' }}>
+                  <div className="text-[#f87171] text-xs mt-2">
                     {deleteError}
                   </div>
                 )}
@@ -216,25 +210,25 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {/* Replies Section */}
-        <div style={{ marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: '0 0 1.5rem 0', color: '#ffffff' }}>
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white">
             Replies ({replies.length})
           </h2>
 
           {replies.length === 0 ? (
-            <p style={{ color: '#8b949e', fontStyle: 'italic', margin: '0 0 2rem 0' }}>
+            <p className="text-slate-500 dark:text-[#8b949e] italic mb-8">
               No replies yet. Be the first to reply.
             </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
+            <div className="flex flex-col gap-4 mb-8">
               {replies.map(reply => (
-                <div key={reply.id} style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
-                    <span style={{ color: '#c9d1d9', fontWeight: 'bold' }}>{reply.userName}</span>
-                    <span style={{ color: '#21262d' }}>•</span>
-                    <span style={{ color: '#8b949e' }}>{getRelativeTime(reply.createdAt)}</span>
+                <div key={reply.id} className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
+                  <div className="flex items-center gap-2 text-sm mb-3">
+                    <span className="text-slate-900 dark:text-[#c9d1d9] font-bold">{reply.userName}</span>
+                    <span className="text-slate-300 dark:text-[#21262d]">•</span>
+                    <span className="text-slate-500 dark:text-[#8b949e]">{getRelativeTime(reply.createdAt)}</span>
                   </div>
-                  <div style={{ color: '#ffffff', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                  <div className="text-slate-700 dark:text-white leading-relaxed whitespace-pre-wrap">
                     {reply.content}
                   </div>
                 </div>
@@ -244,54 +238,39 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {/* Reply Form */}
-        <div style={{ backgroundColor: '#161b22', border: '1px solid #21262d', borderRadius: '10px', padding: '1.5rem' }}>
+        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
           {!isLoaded ? (
-            <p style={{ color: '#8b949e', margin: 0 }}>Loading...</p>
+            <p className="text-slate-500 dark:text-[#8b949e] m-0">Loading...</p>
           ) : !isSignedIn ? (
-            <p style={{ color: '#8b949e', margin: 0 }}>Sign in to reply.</p>
+            <p className="text-slate-500 dark:text-[#8b949e] m-0">Sign in to reply.</p>
           ) : (
-            <form onSubmit={handleReplySubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            <form onSubmit={handleReplySubmit} className="flex flex-col gap-4">
               <textarea
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value.substring(0, 3000))}
                 placeholder="Write a reply..."
                 rows={4}
-                style={{
-                  width: '100%',
-                  backgroundColor: '#0d1117',
-                  border: '1px solid #21262d',
-                  color: '#ffffff',
-                  padding: '0.75rem',
-                  borderRadius: '5px',
-                  outline: 'none',
-                  resize: 'vertical',
-                  fontSize: '1rem',
-                  fontFamily: 'inherit'
-                }}
+                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors resize-y font-inherit"
                 disabled={replySubmitting}
               />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div style={{ color: '#8b949e', fontSize: '0.75rem', marginTop: '0.5rem' }}>
+              <div className="flex justify-between items-start">
+                <div className="text-slate-500 dark:text-[#8b949e] text-xs mt-2">
                   {3000 - replyContent.length} / 3000 characters remaining
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                <div className="flex flex-col items-end">
                   <button
                     type="submit"
                     disabled={replySubmitting || !replyContent.trim()}
-                    style={{
-                      backgroundColor: replySubmitting || !replyContent.trim() ? '#0d1117' : '#00C2D4',
-                      color: replySubmitting || !replyContent.trim() ? '#8b949e' : '#ffffff',
-                      border: replySubmitting || !replyContent.trim() ? '1px solid #21262d' : 'none',
-                      padding: '0.5rem 1.5rem',
-                      borderRadius: '5px',
-                      fontWeight: 'bold',
-                      cursor: replySubmitting || !replyContent.trim() ? 'not-allowed' : 'pointer'
-                    }}
+                    className={`px-6 py-2 rounded-md font-bold transition-colors ${
+                      replySubmitting || !replyContent.trim()
+                        ? 'bg-slate-100 dark:bg-[#0d1117] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[#21262d] cursor-not-allowed'
+                        : 'bg-[#00C2D4] text-white hover:opacity-90 cursor-pointer'
+                    }`}
                   >
                     {replySubmitting ? 'Posting...' : 'Reply'}
                   </button>
                   {replyError && (
-                    <div style={{ color: '#f87171', fontSize: '0.875rem', marginTop: '0.5rem' }}>
+                    <div className="text-[#f87171] text-sm mt-2">
                       {replyError}
                     </div>
                   )}
