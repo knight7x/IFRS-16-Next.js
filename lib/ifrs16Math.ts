@@ -836,7 +836,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
       for (let i = 1; i <= n; i++) {
-          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          let dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          if (!isAdvance) {
+              dateStr = addDays(getClampedDate(commDateStr, i * stepMonths), -1);
+          }
           const jDateStr = getClampedDate(commDateStr, i * stepMonths);
           const cashRec = PMT;
           const incRec = periodicIncome;
@@ -863,7 +866,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let assetBal = initialAssetCarrying;
       const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
-          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          let dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          if (!isAdvance) {
+              dateStr = addDays(getClampedDate(commDateStr, i * stepMonths), -1);
+          }
           const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
           const clAsset = assetBal - depCharge;
           depRows.push({ 
@@ -1000,7 +1006,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               principal = opening + interest - totalResidual;
           }
 
-          const dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          let dateStr = getClampedDate(commDateStr, (i - 1) * stepMonths);
+          if (!isAdvance) {
+              dateStr = addDays(getClampedDate(commDateStr, i * stepMonths), -1);
+          }
           const jDateStr = getClampedDate(commDateStr, i * stepMonths);
 
           lessorRows.push({
