@@ -890,7 +890,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
           pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
           if (Math.abs(r.netChange!) > 0.005) {
-              if (r.netChange! > 0) pushJRow(' ', 'Accrued Rental Income', r.netChange!, null, false);
+              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
               else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
           }
 
@@ -1021,20 +1021,20 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       if (lessorType === 'dealer') {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          pushJRow(' ', 'Cost of Sales', CostOfSales, null, false);
+          pushJRow(null, 'Cost of Sales', CostOfSales, null, false);
           pushJRow(null, 'Revenue', null, Revenue, true);
           pushJRow(null, 'Inventory (Asset)', null, costOfAsset, true);
           if (idc > 0) {
-              pushJRow(' ', 'Initial Direct Costs (Expense)', idc, null, false);
+              pushJRow(null, 'Initial Direct Costs (Expense)', idc, null, false);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       } else {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          if (NetInvestment < fairValue) pushJRow(' ', 'Loss on Lease Commencement', fairValue - NetInvestment, null, false);
+          if (NetInvestment < fairValue) pushJRow(null, 'Loss on Lease Commencement', fairValue - NetInvestment, null, false);
           pushJRow(null, 'Asset Held for Lease (Derecognized)', null, fairValue, true);
           if (NetInvestment > fairValue) pushJRow(null, 'Gain on Lease Commencement', null, NetInvestment - fairValue, true);
           if (idc > 0) {
-              pushJRow(' ', 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
+              pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       }
