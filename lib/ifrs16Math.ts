@@ -1129,6 +1129,121 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           }
       }
 
+      // STEP 1 - Find NIL at reporting date
+      const reportingDate = (inputs as any).reportingDate || commDateStr;
+      const entityName = (inputs as any).entityName || '[Entity Name]';
+      const repDateObj = new Date(reportingDate);
+      const fmt = (val: number) => Math.round(val).toLocaleString('en-US');
+
+      let nilAtReportingDate = NetInvestment;
+      for (let i = 0; i < lessorRows.length; i++) {
+          if (new Date(lessorRows[i].date) <= repDateObj) {
+              nilAtReportingDate = lessorRows[i].closing!;
+          }
+      }
+
+      // STEP 2 - Find remaining payments
+      let remainingPayments = 0;
+      for (let i = 0; i < lessorRows.length; i++) {
+          if (new Date(lessorRows[i].date) > repDateObj) {
+              remainingPayments += lessorRows[i].payment!;
+          }
+      }
+
+      // STEP 3 - Build reconciliation values
+      const totalPaymentsReceivable = remainingPayments;
+      const GIL = remainingPayments + URV;
+      const UFI = GIL - nilAtReportingDate;
+
+      // STEP 4 - Display format (Reconciliation)
+      console.log(`Total lease payments receivable:  ${fmt(totalPaymentsReceivable)}`);
+      console.log(`Unguaranteed Residual Value:      ${fmt(URV)}`);
+      console.log(`Gross Investment in Lease (GIL):  ${fmt(GIL)}`);
+      console.log(`Less: Unearned Finance Income:   (${fmt(UFI)})`);
+      console.log(`Net Investment in Lease (NIL):    ${fmt(nilAtReportingDate)}`);
+
+      // STEP 5 - Maturity analysis bands
+      let notLater1 = 0;
+      let later1notLater5 = 0;
+      let later5 = 0;
+      
+      const repPlus365 = addDays(reportingDate, 365);
+      const repPlus1825 = addDays(reportingDate, 1825);
+      const repPlus365Obj = new Date(repPlus365);
+      const repPlus1825Obj = new Date(repPlus1825);
+
+      let lastPeriodDateObj = new Date(reportingDate);
+
+      for (let i = 0; i < lessorRows.length; i++) {
+          const rowDate = new Date(lessorRows[i].date);
+          if (rowDate > repDateObj) {
+              lastPeriodDateObj = rowDate;
+              if (rowDate <= repPlus365Obj) {
+                  notLater1 += lessorRows[i].payment!;
+              } else if (rowDate <= repPlus1825Obj) {
+                  later1notLater5 += lessorRows[i].payment!;
+              } else {
+                  later5 += lessorRows[i].payment!;
+              }
+          }
+      }
+
+      if (lastPeriodDateObj <= repPlus365Obj) {
+          notLater1 += URV;
+      } else if (lastPeriodDateObj <= repPlus1825Obj) {
+          later1notLater5 += URV;
+      } else {
+          later5 += URV;
+      }
+
+      console.log(`Not later than 1 year:                ${fmt(notLater1)}`);
+      console.log(`Later than 1yr not later than 5yrs:   ${fmt(later1notLater5)}`);
+      console.log(`Later than 5 years:                   ${fmt(later5)}`);
+
+      // Add lessor SOFP extract
+      const nextPeriodRow = lessorRows.find(r => new Date(r.date) > repDateObj);
+      const currentNIL = nextPeriodRow ? (nextPeriodRow.payment! - nextPeriodRow.interest!) : 0;
+      const nonCurrentNIL = nilAtReportingDate - currentNIL;
+
+      console.log(`  ─────────────────────────────────`);
+      console.log(`  ${entityName}`);
+      console.log(`  Statement of Financial Position (Extract)`);
+      console.log(`  As at ${formatDisplayDate(reportingDate)}`);
+      console.log(`  ─────────────────────────────────`);
+      console.log(`  NON-CURRENT ASSETS`);
+      console.log(`    Net Investment in Finance Lease  ${fmt(nonCurrentNIL)}`);
+      console.log(``);
+      console.log(`  CURRENT ASSETS`);
+      console.log(`    Net Investment in Finance Lease  ${fmt(currentNIL)}`);
+      console.log(`  ─────────────────────────────────`);
+
+      // Add lessor SOCI extract
+      const repDateMinus365 = addDays(reportingDate, -365);
+      const repDateMinus365Obj = new Date(repDateMinus365);
+      let totalFinanceIncome = 0;
+      for (let i = 0; i < lessorRows.length; i++) {
+          const rowDate = new Date(lessorRows[i].date);
+          if (rowDate > repDateMinus365Obj && rowDate <= repDateObj) {
+              totalFinanceIncome += lessorRows[i].interest!;
+          }
+      }
+
+      console.log(`  ─────────────────────────────────`);
+      console.log(`  ${entityName}`);
+      console.log(`  Statement of Comprehensive Income (Extract)`);
+      console.log(`  For the year ended ${formatDisplayDate(reportingDate)}`);
+      console.log(`  ─────────────────────────────────`);
+      if (lessorType === 'dealer') {
+          const grossProfit = Revenue - CostOfSales;
+          console.log(`  Revenue                          ${fmt(Revenue)}`);
+          console.log(`  Cost of Sales                   (${fmt(CostOfSales)})`);
+          console.log(`  Gross Profit                     ${fmt(grossProfit)}`);
+          console.log(``);
+      }
+      console.log(`  Finance Income:`);
+      console.log(`    Interest on Net Investment     ${fmt(totalFinanceIncome)}`);
+      console.log(`  ─────────────────────────────────`);
+
       return {
           classification: 'finance',
           commencementDate: commDateStr,
@@ -1149,11 +1264,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           journalEntries,
           kpis: {
             label1: landSplit ? 'Net Investment (Land / Bldg Split)' : 'Net Investment in Lease',
-            val1: landSplit ? `${formatAccounting(landSplit.landNetInv, curr)} / ${formatAccounting(landSplit.bldgNetInv, curr)}` : formatAccounting(NetInvestment, curr),
+            val1: landSplit ? `${formatAccounting(landSplit.landNetInv, curr)} / ${formatAccounting(landSplit.bldgNetInv, curr)}` : formatAccounting(nilAtReportingDate, curr),
             label2: 'Unearned Finance Income',
-            val2: formatAccounting(UnearnedFinanceIncome, curr),
+            val2: formatAccounting(UFI, curr),
             label3: 'Gross Investment',
-            val3: formatAccounting(GrossInvestment, curr),
+            val3: formatAccounting(GIL, curr),
             label4: 'PV of Residual Value (GRV + UGRV)',
             val4: formatAccounting(PV_urv + (GRV * Math.pow(1 + r, -n)), curr)
           }
