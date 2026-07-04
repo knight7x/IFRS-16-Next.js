@@ -361,12 +361,15 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 </table>
             </div>`;
         } else {
-            let nilAtRep = data.NetInvestment;
+            let nilAtReportingDate = data.NetInvestment;
             let lastRow = null;
             for (let r of data.lessorRows) {
                 if (r.date <= reportingDate) lastRow = r;
             }
-            if (lastRow) nilAtRep = lastRow.closing;
+            if (lastRow) nilAtReportingDate = lastRow.closingBalance ?? lastRow.closing;
+
+            const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
+            const remainingTerm = remainingRows.length > 0 ? (remainingRows.length / (data.frequency as number)) : 0;
 
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
             const r1 = addDays(reportingDate, 365);
@@ -375,20 +378,34 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const r4 = addDays(reportingDate, 1460);
             const r5 = addDays(reportingDate, 1825);
 
-            for (let r of data.lessorRows) {
-                const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
-                if (pDate > reportingDate) {
-                    if (pDate <= r1) y1 += r.payment;
-                    else if (pDate <= r2) y2 += r.payment;
-                    else if (pDate <= r3) y3 += r.payment;
-                    else if (pDate <= r4) y4 += r.payment;
-                    else if (pDate <= r5) y5 += r.payment;
-                    else y6 += r.payment;
-                }
+            for (let r of remainingRows) {
+                const pDate = r.date;
+                if (pDate <= r1) y1 += r.payment;
+                else if (pDate <= r2) y2 += r.payment;
+                else if (pDate <= r3) y3 += r.payment;
+                else if (pDate <= r4) y4 += r.payment;
+                else if (pDate <= r5) y5 += r.payment;
+                else y6 += r.payment;
             }
-            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
-            let gil = totalUndiscounted + data.URV;
-            let ufi = gil - nilAtRep;
+
+            if (remainingRows.length > 0) {
+                const finalDate = remainingRows[remainingRows.length - 1].date;
+                if (finalDate <= r1) y1 += data.URV;
+                else if (finalDate <= r2) y2 += data.URV;
+                else if (finalDate <= r3) y3 += data.URV;
+                else if (finalDate <= r4) y4 += data.URV;
+                else if (finalDate <= r5) y5 += data.URV;
+                else y6 += data.URV;
+            }
+
+            let totalPaymentsReceivable = y1+y2+y3+y4+y5+y6 - data.URV; 
+            // Wait, we need totalPaymentsReceivable WITHOUT URV for the display, butGIL includes URV.
+            // Let's adjust to match the step 4 strictly.
+            let totalPaymentsReceivableOnly = 0;
+            for (let r of remainingRows) totalPaymentsReceivableOnly += r.payment;
+
+            let gil = totalPaymentsReceivableOnly + data.URV;
+            let ufi = gil - nilAtReportingDate;
 
             let totalInterest = 0;
             for (let r of data.lessorRows) {
@@ -404,18 +421,18 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Net Investment in Lease</h3>
                 <p class="text-sm text-slate-700 dark:text-slate-300 mb-6 leading-relaxed">
-                    Lease term ${data.term} years. Implicit rate ${data.implicitRate}%. Rental receivable ${freqText}.
+                    Lease term ${remainingTerm} years remaining. Rental receivable ${freqText}. Implicit rate ${data.implicitRate}%.
                     As at ${repDateStr}.
                 </p>
                 <h4 class="font-semibold text-sm text-navy mb-2">MATURITY ANALYSIS</h4>
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        <tr><td class="py-1">Year 1</td><td class="text-right">${formatNumber(y1)}</td></tr>
-                        <tr><td class="py-1">Year 2</td><td class="text-right">${formatNumber(y2)}</td></tr>
-                        <tr><td class="py-1">Year 3</td><td class="text-right">${formatNumber(y3)}</td></tr>
-                        <tr><td class="py-1">Year 4</td><td class="text-right">${formatNumber(y4)}</td></tr>
-                        <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(y5)}</td></tr>
+                        ${y1 > 0 ? '<tr><td class="py-1">1 year</td><td class="text-right">' + formatNumber(y1) + '</td></tr>' : ''}
+                        ${y2 > 0 ? '<tr><td class="py-1">2 years</td><td class="text-right">' + formatNumber(y2) + '</td></tr>' : ''}
+                        ${y3 > 0 ? '<tr><td class="py-1">3 years</td><td class="text-right">' + formatNumber(y3) + '</td></tr>' : ''}
+                        ${y4 > 0 ? '<tr><td class="py-1">4 years</td><td class="text-right">' + formatNumber(y4) + '</td></tr>' : ''}
+                        ${y5 > 0 ? '<tr><td class="py-1">5 years</td><td class="text-right">' + formatNumber(y5) + '</td></tr>' : ''}
                         <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(y6)}</td></tr>
                     </tbody>
                 </table>
@@ -423,11 +440,11 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <h4 class="font-semibold text-sm text-navy mb-2">RECONCILIATION</h4>
                 <table class="w-full text-sm font-tabular-nums">
                     <tbody>
-                        <tr><td class="py-1">Total undiscounted lease payments</td><td class="text-right w-32">${formatNumber(totalUndiscounted)}</td></tr>
-                        <tr><td class="py-1">Add: Unguaranteed Residual Value</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(data.URV)}</td></tr>
+                        <tr><td class="py-1">Total lease payments receivable</td><td class="text-right w-32">${formatNumber(totalPaymentsReceivableOnly)}</td></tr>
+                        <tr><td class="py-1">Unguaranteed Residual Value</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(data.URV)}</td></tr>
                         <tr><td class="py-1 font-medium">Gross Investment in Lease (GIL)</td><td class="text-right font-medium">${formatNumber(gil)}</td></tr>
-                        <tr><td class="py-1">Less: Unearned Finance Income (UFI)</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(ufi)})</td></tr>
-                        <tr><td class="py-1 font-medium">Net Investment in Lease (NIL)</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(nilAtRep)}</td></tr>
+                        <tr><td class="py-1">Less: Unearned Finance Income</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(ufi)})</td></tr>
+                        <tr><td class="py-1 font-medium">Net Investment in Lease (NIL)</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(nilAtReportingDate)}</td></tr>
                     </tbody>
                 </table>
             </div>`;
