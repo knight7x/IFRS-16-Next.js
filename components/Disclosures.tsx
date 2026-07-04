@@ -376,12 +376,13 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const r5 = addDays(reportingDate, 1825);
 
             for (let r of data.lessorRows) {
-                if (r.date > reportingDate) {
-                    if (r.date <= r1) y1 += r.payment;
-                    else if (r.date <= r2) y2 += r.payment;
-                    else if (r.date <= r3) y3 += r.payment;
-                    else if (r.date <= r4) y4 += r.payment;
-                    else if (r.date <= r5) y5 += r.payment;
+                const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
+                if (pDate > reportingDate) {
+                    if (pDate <= r1) y1 += r.payment;
+                    else if (pDate <= r2) y2 += r.payment;
+                    else if (pDate <= r3) y3 += r.payment;
+                    else if (pDate <= r4) y4 += r.payment;
+                    else if (pDate <= r5) y5 += r.payment;
                     else y6 += r.payment;
                 }
             }
