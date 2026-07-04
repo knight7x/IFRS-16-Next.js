@@ -891,7 +891,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       for (let p = 0; p < n; p++) {
           const r = lessorRows[p];
           const dRow = depRows[p];
-          const rowDateStr = (r as any).journalDate;
+          const rowDateStr = r.date;
 
           pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
           pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
@@ -1057,14 +1057,17 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       for (let p = 0; p < n; p++) {
           const row = lessorRows[p];
           const periodNum = p + 1;
-          const rowDateStr = (row as any).journalDate;
+          const rowDateStr = row.date;
+
+          let blockHasDate = false;
 
           if (row.interest! > 0) {
               pushJRow(rowDateStr, 'Lease Receivable (Finance Income Accrual)', row.interest!, null, false);
               pushJRow(null, 'Finance Income', null, row.interest!, true);
+              blockHasDate = true;
           }
           if (!(isAdvance && periodNum === 1)) {
-              pushJRow(rowDateStr, 'Cash / Bank', row.payment!, null, false);
+              pushJRow(blockHasDate ? null : rowDateStr, 'Cash / Bank', row.payment!, null, false);
               pushJRow(null, 'Lease Receivable', null, row.payment!, true);
           }
           if (p < n - 1) pushSpacerRow();
@@ -1072,7 +1075,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       if (totalResidual > 0) {
           pushSpacerRow();
-          const finalRowDate = (lessorRows[n - 1] as any).journalDate;
+          const finalRowDate = lessorRows[n - 1].date;
           pushJRow(finalRowDate, 'Property, Plant & Equipment (Asset Returned)', totalResidual, null, false);
           pushJRow(null, 'Lease Receivable', null, totalResidual, true);
       }
