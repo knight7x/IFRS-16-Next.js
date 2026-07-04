@@ -815,8 +815,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
   const stepMonths = f === 12 ? 1 : (f === 4 ? 3 : 12);
 
   const journalEntries: JournalEntry[] = [];
-  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
-    journalEntries.push({ date: date || '', account, debit, credit, isCredit });
+  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false, hideDate: boolean = false) => {
+    journalEntries.push({ date: hideDate ? ' ' : (date || ''), account, debit, credit, isCredit });
   };
   const pushSpacerRow = () => { journalEntries.push({ date: '', account: '', debit: null, credit: null, isHeader: true, headerText: '---' }); };
 
@@ -896,12 +896,12 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
           pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
           if (Math.abs(r.netChange!) > 0.005) {
-              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
+              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false, true);
               else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
           }
 
           if (dRow) {
-              pushJRow(null, 'Depreciation Expense', dRow.depreciation, null, false);
+              pushJRow(null, 'Depreciation Expense', dRow.depreciation, null, false, true);
               pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
           }
           if (p < n - 1) pushSpacerRow();
@@ -1030,26 +1030,26 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       if (lessorType === 'dealer') {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          pushJRow(null, 'Cost of Sales', CostOfSales, null, false);
+          pushJRow(null, 'Cost of Sales', CostOfSales, null, false, true);
           pushJRow(null, 'Revenue', null, Revenue, true);
           pushJRow(null, 'Inventory (Asset)', null, costOfAsset, true);
           if (idc > 0) {
-              pushJRow(null, 'Initial Direct Costs (Expense)', idc, null, false);
+              pushJRow(null, 'Initial Direct Costs (Expense)', idc, null, false, true);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       } else {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          if (NetInvestment < fairValue) pushJRow(null, 'Loss on Lease Commencement', fairValue - NetInvestment, null, false);
+          if (NetInvestment < fairValue) pushJRow(null, 'Loss on Lease Commencement', fairValue - NetInvestment, null, false, true);
           pushJRow(null, 'Asset Held for Lease (Derecognized)', null, fairValue, true);
           if (NetInvestment > fairValue) pushJRow(null, 'Gain on Lease Commencement', null, NetInvestment - fairValue, true);
           if (idc > 0) {
-              pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
+              pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false, true);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       }
 
       if (isAdvance) {
-          pushJRow(null, 'Cash / Bank', PMT, null, false);
+          pushJRow(null, 'Cash / Bank', PMT, null, false, true);
           pushJRow(null, 'Lease Receivable', null, PMT, true);
       }
       pushSpacerRow();
@@ -1067,7 +1067,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               blockHasDate = true;
           }
           if (!(isAdvance && periodNum === 1)) {
-              pushJRow(blockHasDate ? null : rowDateStr, 'Cash / Bank', row.payment!, null, false);
+              pushJRow(blockHasDate ? null : rowDateStr, 'Cash / Bank', row.payment!, null, false, blockHasDate);
               pushJRow(null, 'Lease Receivable', null, row.payment!, true);
           }
           if (p < n - 1) pushSpacerRow();
@@ -1117,14 +1117,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           pushJRow(lessorModData.modDate, '=== LEASE MODIFICATION ENTRY ===', null, null, false);
           if (lessorModData.modType === 'ifrs9') {
               if (lessorModData.gainLoss > 0) {
-                  pushJRow(lessorModData.modDate, 'Lease Receivable (Remeasurement)', lessorModData.gainLoss, null, false);
+                  pushJRow(null, 'Lease Receivable (Remeasurement)', lessorModData.gainLoss, null, false, true);
                   pushJRow(null, 'Gain on Lease Modification (P&L)', null, lessorModData.gainLoss, true);
               } else {
-                  pushJRow(lessorModData.modDate, 'Loss on Lease Modification (P&L)', Math.abs(lessorModData.gainLoss), null, false);
+                  pushJRow(null, 'Loss on Lease Modification (P&L)', Math.abs(lessorModData.gainLoss), null, false, true);
                   pushJRow(null, 'Lease Receivable (Remeasurement)', null, Math.abs(lessorModData.gainLoss), true);
               }
           } else if (lessorModData.modType === 'to_operating') {
-              pushJRow(lessorModData.modDate, 'Property, Plant & Equipment (Reclassified Asset)', lessorModData.balanceAtMod, null, false);
+              pushJRow(null, 'Property, Plant & Equipment (Reclassified Asset)', lessorModData.balanceAtMod, null, false, true);
               pushJRow(null, 'Lease Receivable Derecognized', null, lessorModData.balanceAtMod, true);
           }
       }
