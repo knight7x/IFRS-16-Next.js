@@ -107,7 +107,6 @@ export interface JournalEntry {
   isHeader?: boolean;
   headerText?: string;
   isCredit?: boolean;
-  narration?: string;
 }
 
 export interface ModificationResult {
@@ -195,6 +194,7 @@ export interface LessorResult {
   initialAssetCarrying?: number;
   periodicDepreciation?: number;
   journalEntries: JournalEntry[];
+  maturityAnalysis?: any[];
   kpis: any;
 }
 

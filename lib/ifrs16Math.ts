@@ -815,8 +815,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
   const stepMonths = f === 12 ? 1 : (f === 4 ? 3 : 12);
 
   const journalEntries: JournalEntry[] = [];
-  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false, narration?: string) => {
-    journalEntries.push({ date: date || '', account, debit, credit, isCredit, narration });
+  const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
+    journalEntries.push({ date: date || '', account, debit, credit, isCredit });
   };
   const pushSpacerRow = () => { journalEntries.push({ date: '', account: '', debit: null, credit: null, isHeader: true, headerText: '---' }); };
 
@@ -828,12 +828,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const totalRentalIncome = PMT * n;
       const periodicIncome = totalRentalIncome / n;
-      
-      const depreciableAmount = Math.max(0, assetCost - residualValue);
-      const totalDeprecPeriods = Math.round(usefulLife * f);
-      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
-      const periodicIdcAmortization = idc > 0 ? idc / n : 0;
       const initialAssetCarrying = assetCost + idc;
+      const salvageValue = residualValue;
+      const totalDeprecPeriods = Math.round(usefulLife * f);
+      
+      const assetDepreciation = (assetCost - salvageValue) / totalDeprecPeriods;
+      const idcAmortization = idc / n;
+      const totalDepreciationExpense = assetDepreciation + idcAmortization;
+      const periodicDepreciation = totalDepreciationExpense;
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -862,33 +864,23 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       }
 
       const depRows: ROURow[] = [];
-      let assetBal = assetCost;
-      let idcBal = idc;
-      const depSchedulePeriods = Math.max(n, totalDeprecPeriods);
+      let assetBal = initialAssetCarrying;
+      const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
           
-          let depCharge = 0;
-          if (i <= totalDeprecPeriods) {
-              depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
-              assetBal -= depCharge;
-          }
+          // As requested by user instructions:
+          const depreciationCharge = totalDepreciationExpense;
+          const closingAssetValue = assetBal - totalDepreciationExpense;
           
-          let idcCharge = 0;
-          if (i <= n) {
-              idcCharge = (i === n) ? idcBal : periodicIdcAmortization;
-              idcBal -= idcCharge;
-          }
-
           depRows.push({ 
               period: i, 
               date: dateStr, 
-              opening: assetBal + depCharge + idcBal + idcCharge, 
-              depreciation: depCharge,
-              // @ts-ignore
-              idcAmortization: idcCharge,
-              closing: assetBal + idcBal 
+              opening: assetBal, 
+              depreciation: depreciationCharge, 
+              closing: closingAssetValue 
           });
+          assetBal = closingAssetValue;
       }
 
       if (idc > 0) {
@@ -897,34 +889,35 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           pushSpacerRow();
       }
 
-      for (let p = 0; p < depSchedulePeriods; p++) {
+      for (let p = 0; p < n; p++) {
           const r = lessorRows[p];
           const dRow = depRows[p];
-          const rowDateStr = r ? r.date : dRow.date;
+          const rowDateStr = r.date;
 
-          if (r) {
-              pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
-              pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
-              if (Math.abs(r.netChange!) > 0.005) {
-                  if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
-                  else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
-              }
+          pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
+          pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
+          if (Math.abs(r.netChange!) > 0.005) {
+              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
+              else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
           }
 
           if (dRow) {
-              if (dRow.depreciation > 0) {
-                  pushJRow(rowDateStr, 'Depreciation Expense', dRow.depreciation, null, false, 'IAS 16 depreciation on leased asset');
-                  pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
-              }
-              // @ts-ignore
-              if (dRow.idcAmortization > 0) {
-                  // @ts-ignore
-                  pushJRow(rowDateStr, 'IDC Amortization Expense', dRow.idcAmortization, null, false, 'Amortization of initial direct costs over lease term per IFRS 16');
-                  // @ts-ignore
-                  pushJRow(null, 'Leased Asset (IDC portion)', null, dRow.idcAmortization, true);
-              }
+              pushJRow(rowDateStr, 'Depreciation Expense', dRow.depreciation, null, false);
+              pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
           }
-          if (p < depSchedulePeriods - 1) pushSpacerRow();
+          if (p < n - 1) pushSpacerRow();
+      }
+
+      // MATURITY ANALYSIS GENERATOR FOR OPERATING LEASE TRACK
+      // Loop sequentially from i = 1 to i = leaseTerm
+      const leaseTerm = inputs.term;
+      const maturityAnalysis: any[] = [];
+      for (let i = 1; i <= leaseTerm; i++) {
+          const row = lessorRows[i - 1] || ({} as any);
+          maturityAnalysis.push({
+              title: "Year " + i,
+              payment: row.payment || row.cash || (PMT * f)
+          });
       }
 
       return {
@@ -941,6 +934,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           currency: curr,
           isAdvance: isAdvance,
           journalEntries,
+          maturityAnalysis: maturityAnalysis,
           kpis: {
             label1: 'Total Rental Income',
             val1: totalRentalIncome,

@@ -293,30 +293,31 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
     } else {
         // LESSOR DISCLOSURES
         if (data.classification === 'operating') {
-            const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
+            const r1 = addDays(reportingDate, 365);
+            const r2 = addDays(reportingDate, 730);
+            const r3 = addDays(reportingDate, 1095);
+            const r4 = addDays(reportingDate, 1460);
+            const r5 = addDays(reportingDate, 1825);
 
-            remainingRows.forEach((r: any, index: number) => {
-                const bandNumber = index + 1;
-                const amt = r.cash !== undefined ? r.cash : (r.payment || 0);
-                if (bandNumber === 1) y1 += amt;
-                else if (bandNumber === 2) y2 += amt;
-                else if (bandNumber === 3) y3 += amt;
-                else if (bandNumber === 4) y4 += amt;
-                else if (bandNumber === 5) y5 += amt;
-                else y6 += amt;
-            });
-
-            const maturityBands = [
-                { label: 'Year 1', amount: y1 },
-                { label: 'Year 2', amount: y2 },
-                { label: 'Year 3', amount: y3 },
-                { label: 'Year 4', amount: y4 },
-                { label: 'Year 5', amount: y5 },
-                { label: 'More than 5 years', amount: y6 }
-            ];
-            
-            const totalUndiscounted = maturityBands.reduce((sum, band) => sum + band.amount, 0);
+            for (let r of data.lessorRows) {
+                const pDate = r.date;
+                if (pDate > reportingDate) {
+                    if (pDate <= r1) y1 += r.cash;
+                    else if (pDate <= r2) y2 += r.cash;
+                    else if (pDate <= r3) y3 += r.cash;
+                    else if (pDate <= r4) y4 += r.cash;
+                    else if (pDate <= r5) y5 += r.cash;
+                    else y6 += r.cash;
+                }
+            }
+            let totalUndiscounted = 0;
+            let leaseTerm = data.term || 0;
+            let rows = data.lessorRows || [];
+            for (let i = 1; i <= leaseTerm; i++) {
+                let row = rows[i-1] || {};
+                totalUndiscounted += (row.payment || row.cash || 0);
+            }
 
             let totalIncome = 0;
             for (let r of data.lessorRows) {
@@ -327,25 +328,16 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
             let totalDep = 0;
             let accDep = 0;
-            let totalIdcAmort = 0;
-            let accIdcAmort = 0;
-            let capitalizedIdc = 0;
             let assetAtRep = data.initialAssetCarrying;
             for (let d of data.depRows) {
-                capitalizedIdc += (d.idcAmortization || 0);
                 if (d.date <= reportingDate) {
-                    accDep += (d.depreciation || 0);
-                    accIdcAmort += (d.idcAmortization || 0);
+                    accDep += d.depreciation;
                     assetAtRep = d.closing;
                 }
                 if (d.date > repDateMinus365 && d.date <= reportingDate) {
-                    totalDep += (d.depreciation || 0);
-                    totalIdcAmort += (d.idcAmortization || 0);
+                    totalDep += d.depreciation;
                 }
             }
-
-            let underlyingAssetCost = data.initialAssetCarrying - capitalizedIdc;
-            let totalAccDepAndAmort = accDep + accIdcAmort;
 
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
@@ -357,10 +349,17 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${maturityBands.map((band, index) => 
-                            `<tr><td class="py-1">${band.label}</td><td class="text-right">${formatNumber(band.amount)}</td></tr>`
+                        ${[
+                            { label: 'Year 1', val: y1 },
+                            { label: 'Year 2', val: y2 },
+                            { label: 'Year 3', val: y3 },
+                            { label: 'Year 4', val: y4 },
+                            { label: 'Year 5', val: y5 },
+                            { label: 'More than 5 years', val: y6 }
+                        ].filter(b => b.val > 0).map((b, i, arr) => 
+                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
                         ).join('')}
-                        <tr><td class="py-1 font-medium border-t border-slate-300 dark:border-[#343536]">Total undiscounted lease payments</td><td class="text-right font-medium border-t border-slate-300 dark:border-[#343536] border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
+                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -375,11 +374,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                         <tr><td class="pt-4 font-semibold text-navy" colspan="2">Statement of Comprehensive Income:</td></tr>
                         <tr><td class="pl-4 py-1">Lease Income Recognized</td><td class="text-right">${formatNumber(totalIncome)}</td></tr>
                         <tr><td class="pl-4 py-1">Depreciation Expense</td><td class="text-right">${formatNumber(totalDep)}</td></tr>
-                        <tr><td class="pl-4 py-1">IDC Amortization Expense</td><td class="text-right">${formatNumber(totalIdcAmort)}</td></tr>
                         <tr><td class="pt-6 font-semibold text-navy" colspan="2">Statement of Financial Position:</td></tr>
-                        <tr><td class="pl-4 py-1">Underlying Asset Cost</td><td class="text-right">${formatNumber(underlyingAssetCost)}</td></tr>
-                        <tr><td class="pl-4 py-1">Capitalized IDC</td><td class="text-right">${formatNumber(capitalizedIdc)}</td></tr>
-                        <tr><td class="pl-4 py-1">Accumulated Depreciation & Amortization</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(totalAccDepAndAmort)})</td></tr>
+                        <tr><td class="pl-4 py-1">Underlying Asset Cost</td><td class="text-right">${formatNumber(data.initialAssetCarrying)}</td></tr>
+                        <tr><td class="pl-4 py-1">Accumulated Depreciation</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
                         <tr><td class="pl-4 py-1 font-medium">Net Book Value</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(assetAtRep)}</td></tr>
                     </tbody>
                 </table>
