@@ -829,12 +829,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const totalRentalIncome = PMT * n;
       const periodicIncome = totalRentalIncome / n;
       const initialAssetCarrying = assetCost + idc;
-      
-      const totalUsefulLifePeriods = Math.round(usefulLife * f);
-      const periodicAssetDepreciation = Math.max(0, assetCost - residualValue) / (totalUsefulLifePeriods || 1);
-      
-      const totalLeaseTermPeriods = Math.round(term * f);
-      const periodicIdcAmortization = idc / (totalLeaseTermPeriods || 1);
+      const depreciableAmount = Math.max(0, initialAssetCarrying - residualValue);
+      const totalDeprecPeriods = Math.round(usefulLife * f);
+      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -864,37 +861,18 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const depRows: ROURow[] = [];
       let assetBal = initialAssetCarrying;
-      const depSchedulePeriods = Math.max(totalUsefulLifePeriods, totalLeaseTermPeriods);
-      
-      let remainingAssetBal = assetCost;
-      let remainingIdcBal = idc;
-
+      const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
-          
-          let assetDepCharge = 0;
-          if (i <= totalUsefulLifePeriods) {
-              assetDepCharge = (i === totalUsefulLifePeriods) ? Math.max(0, remainingAssetBal - residualValue) : periodicAssetDepreciation;
-              remainingAssetBal -= assetDepCharge;
-          }
-          
-          let idcAmortCharge = 0;
-          if (i <= totalLeaseTermPeriods) {
-              idcAmortCharge = (i === totalLeaseTermPeriods) ? remainingIdcBal : periodicIdcAmortization;
-              remainingIdcBal -= idcAmortCharge;
-          }
-          
-          const depCharge = assetDepCharge + idcAmortCharge;
-          if (depCharge === 0) continue;
-          
+          const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
           const clAsset = assetBal - depCharge;
-          depRows.push({
-               period: i,
-               date: dateStr,
-               opening: assetBal,
-               depreciation: depCharge,
-               closing: clAsset
-           });
+          depRows.push({ 
+              period: i, 
+              date: dateStr, 
+              opening: assetBal, 
+              depreciation: depCharge, 
+              closing: clAsset 
+          });
           assetBal = clAsset;
       }
 
