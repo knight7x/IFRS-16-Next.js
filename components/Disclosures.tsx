@@ -294,23 +294,18 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         // LESSOR DISCLOSURES
         if (data.classification === 'operating') {
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
-
-            for (let r of data.lessorRows) {
-                const pDate = r.date;
-                if (pDate > reportingDate) {
-                    if (pDate <= r1) y1 += r.cash;
-                    else if (pDate <= r2) y2 += r.cash;
-                    else if (pDate <= r3) y3 += r.cash;
-                    else if (pDate <= r4) y4 += r.cash;
-                    else if (pDate <= r5) y5 += r.cash;
-                    else y6 += r.cash;
-                }
-            }
+            const freq = data.frequency as number;
+            const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
+            
+            remainingRows.forEach((r: any, index: number) => {
+                const bandNumber = Math.floor(index / freq) + 1;
+                if (bandNumber === 1) y1 += r.cash;
+                else if (bandNumber === 2) y2 += r.cash;
+                else if (bandNumber === 3) y3 += r.cash;
+                else if (bandNumber === 4) y4 += r.cash;
+                else if (bandNumber === 5) y5 += r.cash;
+                else y6 += r.cash;
+            });
             let totalUndiscounted = y1+y2+y3+y4+y5+y6;
 
             let totalIncome = 0;
@@ -394,14 +389,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const remainingTerm = remainingRows.length > 0 ? (remainingRows.length / (data.frequency as number)) : 0;
 
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
+            const freq = data.frequency as number;
 
             remainingRows.forEach((r: any, index: number) => {
-                const bandNumber = index + 1;
+                const bandNumber = Math.floor(index / freq) + 1;
                 if (bandNumber === 1) y1 += r.payment;
                 else if (bandNumber === 2) y2 += r.payment;
                 else if (bandNumber === 3) y3 += r.payment;
