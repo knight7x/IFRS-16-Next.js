@@ -184,15 +184,10 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
     let lastDate = "";
     result.journalEntries.forEach(entry => {
         if (entry.isHeader) {
-            if (aoaJ.length > 1 && aoaJ[aoaJ.length - 1].length > 0) {
-                aoaJ.push([]);
-            }
+            aoaJ.push([]);
         } else {
             let displayDate = "";
             if (entry.date) {
-                if (aoaJ.length > 1 && aoaJ[aoaJ.length - 1].length > 0) {
-                    aoaJ.push([]);
-                }
                 lastDate = formatDisplayDate(entry.date);
                 displayDate = lastDate;
             } else if (!entry.isCredit && entry.debit !== null && entry.debit !== undefined) {
