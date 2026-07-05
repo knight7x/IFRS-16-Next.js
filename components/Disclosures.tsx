@@ -101,9 +101,20 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         let totalCashOutflow = 0;
         let exemptExpense = 0;
         for (let r of selLiabRows) {
-            if (r.date > repDateMinus365 && r.date <= reportingDate) {
-                totalInterest += (r.interest || 0);
-                exemptExpense += (r.rentExp || 0);
+            if (data.isAdvance) {
+                const accrualDate = new Date(r.date);
+                accrualDate.setDate(accrualDate.getDate() - 1);
+                const periodStart = new Date(repDateMinus365);
+                const repDateObj = new Date(reportingDate);
+                if (accrualDate >= periodStart && accrualDate <= repDateObj) {
+                    totalInterest += (r.interest || 0);
+                    exemptExpense += (r.rentExp || 0);
+                }
+            } else {
+                if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                    totalInterest += (r.interest || 0);
+                    exemptExpense += (r.rentExp || 0);
+                }
             }
             const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
             if (pDate > repDateMinus365 && pDate <= reportingDate) {
@@ -410,8 +421,18 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
             let totalInterest = 0;
             for (let r of data.lessorRows) {
-                if (r.date > repDateMinus365 && r.date <= reportingDate) {
-                    totalInterest += r.interest;
+                if (data.isAdvance) {
+                    const accrualDate = new Date(r.date);
+                    accrualDate.setDate(accrualDate.getDate() - 1);
+                    const periodStart = new Date(repDateMinus365);
+                    const repDateObj = new Date(reportingDate);
+                    if (accrualDate >= periodStart && accrualDate <= repDateObj) {
+                        totalInterest += r.interest;
+                    }
+                } else {
+                    if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                        totalInterest += r.interest;
+                    }
                 }
             }
 
@@ -464,7 +485,11 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
             let currentNIL = 0;
             if (nextPeriodRow) {
-                currentNIL = (nextPeriodRow.payment || 0) - (nextPeriodRow.interest || 0);
+                if (data.isAdvance) {
+                    currentNIL = nextPeriodRow.payment || 0;
+                } else {
+                    currentNIL = (nextPeriodRow.payment || 0) - (nextPeriodRow.interest || 0);
+                }
             }
             let nonCurrentNIL = nilAtReportingDate - currentNIL;
 
