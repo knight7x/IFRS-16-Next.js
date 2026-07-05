@@ -293,24 +293,20 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
     } else {
         // LESSOR DISCLOSURES
         if (data.classification === 'operating') {
+            const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
 
-            for (let r of data.lessorRows) {
-                const pDate = r.date;
-                if (pDate > reportingDate) {
-                    if (pDate <= r1) y1 += r.cash;
-                    else if (pDate <= r2) y2 += r.cash;
-                    else if (pDate <= r3) y3 += r.cash;
-                    else if (pDate <= r4) y4 += r.cash;
-                    else if (pDate <= r5) y5 += r.cash;
-                    else y6 += r.cash;
-                }
-            }
+            remainingRows.forEach((r: any, index: number) => {
+                const bandNumber = index + 1;
+                const amt = r.cash !== undefined ? r.cash : (r.payment || 0);
+                if (bandNumber === 1) y1 += amt;
+                else if (bandNumber === 2) y2 += amt;
+                else if (bandNumber === 3) y3 += amt;
+                else if (bandNumber === 4) y4 += amt;
+                else if (bandNumber === 5) y5 += amt;
+                else y6 += amt;
+            });
+
             const maturityBands = [
                 { label: 'Year 1', amount: y1 },
                 { label: 'Year 2', amount: y2 },
