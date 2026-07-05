@@ -991,11 +991,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       for (let i = 1; i <= n; i++) {
           let interest, principal, closing;
           if (i < n) {
-              interest = (isAdvance && i === 1) ? 0 : (isAdvance ? (opening - PMT) * r : opening * r);
+              interest = (isAdvance && i === 1) ? 0 : opening * r;
               principal = (isAdvance && i === 1) ? PMT : (PMT - interest);
               closing = opening - principal;
           } else {
-              interest = isAdvance ? (opening - PMT) * r : opening * r;
+              interest = (isAdvance && i === 1) ? 0 : opening * r;
               closing = totalResidual;
               principal = opening + interest - totalResidual;
           }
