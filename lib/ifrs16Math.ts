@@ -993,11 +993,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           let currentPMT = (i === n) ? PMT + GRV : PMT;
           interest = (isAdvance && i === 1) ? 0 : opening * r;
           principal = currentPMT - interest;
-          if (i < n) {
-              closing = opening - principal;
-          } else {
-              closing = totalResidual;
-          }
+          closing = opening - principal;
 
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
           const jDateStr = getClampedDate(commDateStr, i * stepMonths);
