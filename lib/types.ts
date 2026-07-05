@@ -194,6 +194,7 @@ export interface LessorResult {
   initialAssetCarrying?: number;
   periodicDepreciation?: number;
   journalEntries: JournalEntry[];
+  maturityAnalysis?: any[];
   kpis: any;
 }
 
