@@ -909,16 +909,19 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       }
 
       // MATURITY ANALYSIS GENERATOR FOR OPERATING LEASE TRACK
-      // Loop sequentially from i = 1 to i = leaseTerm
       const leaseTerm = inputs.term;
       const maturityAnalysis: any[] = [];
+      let totalUndiscounted = 0;
+      let paymentAmount = PMT * f;
       for (let i = 1; i <= leaseTerm; i++) {
-          const row = lessorRows[i - 1] || ({} as any);
+          let bandAmount = paymentAmount; // use the exact periodic payment variable
+          totalUndiscounted += bandAmount;
           maturityAnalysis.push({
-              title: "Year " + i,
-              payment: row.payment || row.cash || (PMT * f)
+              label: "Year " + i,
+              amount: bandAmount
           });
       }
+      const totalUndiscountedLeasePayments = totalUndiscounted;
 
       return {
           classification: 'operating',
@@ -935,6 +938,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           isAdvance: isAdvance,
           journalEntries,
           maturityAnalysis: maturityAnalysis,
+          totalUndiscountedLeasePayments: totalUndiscountedLeasePayments,
           kpis: {
             label1: 'Total Rental Income',
             val1: totalRentalIncome,

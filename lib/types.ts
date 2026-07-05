@@ -195,6 +195,7 @@ export interface LessorResult {
   periodicDepreciation?: number;
   journalEntries: JournalEntry[];
   maturityAnalysis?: any[];
+  totalUndiscountedLeasePayments?: number;
   kpis: any;
 }
 
