@@ -1021,7 +1021,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       if (lessorType === 'dealer') {
           pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          pushJRow(null, 'Cost of Sales', CostOfSales, null, false);
+          pushJRow(" ", 'Cost of Sales', CostOfSales, null, false);
           pushJRow(null, 'Revenue', null, Revenue, true);
           pushJRow(null, 'Inventory (Asset)', null, costOfAsset, true);
           if (idc > 0) {
