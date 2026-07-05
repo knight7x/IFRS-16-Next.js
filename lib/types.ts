@@ -107,6 +107,7 @@ export interface JournalEntry {
   isHeader?: boolean;
   headerText?: string;
   isCredit?: boolean;
+  narration?: string;
 }
 
 export interface ModificationResult {

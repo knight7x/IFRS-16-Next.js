@@ -166,9 +166,10 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
     autoFitColumns(wsOp, aoaOp);
     XLSX.utils.book_append_sheet(wb, wsOp, 'Operating Income Schedule');
 
-        const aoaDep: any[][] = [["Date", "Period", "Opening Asset Value", "Depreciation Charge", "Closing Asset Value"]];
+        const aoaDep: any[][] = [["Date", "Period", "Opening Asset Value", "Depreciation Charge", "IDC Amortization", "Closing Asset Value"]];
         result.depRows?.forEach(r => {
-            aoaDep.push([textCell(formatDisplayDate(r.date)), textCell(String(r.period)), moneyCell(r.opening ?? 0), moneyCell(r.depreciation ?? 0), moneyCell(r.closing ?? 0)]);
+            // @ts-ignore
+            aoaDep.push([textCell(formatDisplayDate(r.date)), textCell(String(r.period)), moneyCell(r.opening ?? 0), moneyCell(r.depreciation ?? 0), moneyCell(r.idcAmortization ?? 0), moneyCell(r.closing ?? 0)]);
         });
         const wsDep = XLSX.utils.aoa_to_sheet(aoaDep);
     autoFitColumns(wsDep, aoaDep);
@@ -450,7 +451,8 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
                                   <th className="px-4 py-3 text-left">Date</th>
                                   <th className="px-4 py-3">Period</th>
                                   <th className="px-4 py-3">Opening Asset Value</th>
-                                  <th className="px-4 py-3">Depreciation Charge</th>
+                                  <th className="px-4 py-3">Depreciation — Leased Asset</th>
+                                  <th className="px-4 py-3">Amortization — IDC</th>
                                   <th className="px-4 py-3">Closing Asset Value</th>
                               </tr>
                           </thead>
@@ -461,6 +463,8 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
                                       <td className="px-4 py-3">{r.period}</td>
                                       <td className="px-4 py-3">{formatAccounting(r.opening, currSym)}</td>
                                       <td className="px-4 py-3">{formatAccounting(r.depreciation, currSym)}</td>
+                                      {/* @ts-ignore */}
+                                      <td className="px-4 py-3">{formatAccounting(r.idcAmortization, currSym)}</td>
                                       <td className="px-4 py-3">{formatAccounting(r.closing, currSym)}</td>
                                   </tr>
                               ))}

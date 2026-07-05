@@ -311,7 +311,16 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     else y6 += r.cash;
                 }
             }
-            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
+            const maturityBands = [
+                { label: 'Year 1', amount: y1 },
+                { label: 'Year 2', amount: y2 },
+                { label: 'Year 3', amount: y3 },
+                { label: 'Year 4', amount: y4 },
+                { label: 'Year 5', amount: y5 },
+                { label: 'More than 5 years', amount: y6 }
+            ];
+            
+            const totalUndiscounted = maturityBands.reduce((sum, band) => sum + band.amount, 0);
 
             let totalIncome = 0;
             for (let r of data.lessorRows) {
@@ -343,17 +352,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${[
-                            { label: 'Year 1', val: y1 },
-                            { label: 'Year 2', val: y2 },
-                            { label: 'Year 3', val: y3 },
-                            { label: 'Year 4', val: y4 },
-                            { label: 'Year 5', val: y5 },
-                            { label: 'More than 5 years', val: y6 }
-                        ].filter(b => b.val > 0).map((b, i, arr) => 
-                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
+                        ${maturityBands.map((band, index) => 
+                            `<tr><td class="py-1">${band.label}</td><td class="text-right">${formatNumber(band.amount)}</td></tr>`
                         ).join('')}
-                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
+                        <tr><td class="py-1 font-medium border-t border-slate-300 dark:border-[#343536]">Total undiscounted lease payments</td><td class="text-right font-medium border-t border-slate-300 dark:border-[#343536] border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
                     </tbody>
                 </table>
             </div>
