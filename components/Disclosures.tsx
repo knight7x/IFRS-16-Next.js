@@ -367,10 +367,17 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         } else {
             let nilAtReportingDate = data.NetInvestment;
             let lastRow = null;
+            let upcomingRow = null;
             for (let r of data.lessorRows) {
                 if (r.date <= reportingDate) lastRow = r;
+                if (r.date > reportingDate && !upcomingRow) upcomingRow = r;
             }
-            if (lastRow) nilAtReportingDate = lastRow.closingBalance ?? lastRow.closing;
+            
+            if (data.isAdvance && upcomingRow && addDays(reportingDate, 1) === upcomingRow.date) {
+                nilAtReportingDate = (upcomingRow.openingBalance ?? upcomingRow.opening) + (upcomingRow.interest ?? 0);
+            } else if (lastRow) {
+                nilAtReportingDate = lastRow.closingBalance ?? lastRow.closing;
+            }
 
             const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
             const remainingTerm = remainingRows.length > 0 ? (remainingRows.length / (data.frequency as number)) : 0;
