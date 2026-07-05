@@ -311,13 +311,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     else y6 += r.cash;
                 }
             }
-            let totalUndiscounted = 0;
-            let leaseTerm = data.term || 0;
-            let rows = data.lessorRows || [];
-            for (let i = 1; i <= leaseTerm; i++) {
-                let row = rows[i-1] || {};
-                totalUndiscounted += (row.payment || row.cash || 0);
-            }
+            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
 
             let totalIncome = 0;
             for (let r of data.lessorRows) {

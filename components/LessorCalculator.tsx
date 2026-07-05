@@ -350,7 +350,7 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
          <h3 className="text-base font-bold text-[#0B2545] dark:text-[#D7DADC] mb-5 border-b border-slate-100 dark:border-[#343536] pb-3 flex items-center gap-2">
             <span>📦</span> Operating Lease Parameters
          </h3>
-         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Asset Carrying Amount</label>
               <input type="text" value={displayValues.assetCost ?? (inputs.assetCost || '')} onChange={(e) => handleNumericChange(e, 'assetCost')} onFocus={(e) => handleNumericFocus(e, 'assetCost', inputs.assetCost)} onBlur={(e) => handleNumericBlur(e, 'assetCost', inputs.assetCost)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
@@ -369,18 +369,18 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
             </div>
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Depreciation Method</label>
-              <select value={inputs.depreciationMethod} onChange={(e) => setInputs(prev => ({...prev, depreciationMethod: e.target.value}))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white">
+              <select value={inputs.depreciationMethod} onChange={(e) => setInputs(prev => ({...prev, depreciationMethod: e.target.value as any}))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white">
                 <option value="Straight-Line">Straight-Line</option>
                 <option value="Reducing Balance">Reducing Balance</option>
               </select>
             </div>
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Rent Escalation (%)</label>
-              <input type="text" value={displayValues.rentEscalation ?? (inputs.rentEscalation || '')} onChange={(e) => handleNumericChange(e, 'rentEscalation')} onFocus={(e) => handleNumericFocus(e, 'rentEscalation', inputs.rentEscalation || 0)} onBlur={(e) => handleNumericBlur(e, 'rentEscalation', inputs.rentEscalation || 0)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              <input type="text" value={displayValues.rentEscalation ?? (inputs.rentEscalation || '')} onChange={(e) => handleNumericChange(e, 'rentEscalation')} onFocus={(e) => handleNumericFocus(e, 'rentEscalation', inputs.rentEscalation)} onBlur={(e) => handleNumericBlur(e, 'rentEscalation', inputs.rentEscalation)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Lease Incentives</label>
-              <input type="text" value={displayValues.leaseIncentives ?? (inputs.leaseIncentives || '')} onChange={(e) => handleNumericChange(e, 'leaseIncentives')} onFocus={(e) => handleNumericFocus(e, 'leaseIncentives', inputs.leaseIncentives || 0)} onBlur={(e) => handleNumericBlur(e, 'leaseIncentives', inputs.leaseIncentives || 0)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              <input type="text" value={displayValues.leaseIncentives ?? (inputs.leaseIncentives || '')} onChange={(e) => handleNumericChange(e, 'leaseIncentives')} onFocus={(e) => handleNumericFocus(e, 'leaseIncentives', inputs.leaseIncentives)} onBlur={(e) => handleNumericBlur(e, 'leaseIncentives', inputs.leaseIncentives)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
          </div>
       </div>
