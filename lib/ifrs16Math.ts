@@ -1050,8 +1050,17 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           const periodNum = p + 1;
           const rowDateStr = row.date;
 
+          let accrualDateStr = rowDateStr;
+          if (isAdvance && periodNum !== 1) {
+              const accrualDate = new Date(row.date);
+              accrualDate.setDate(
+                  accrualDate.getDate() - 1
+              );
+              accrualDateStr = accrualDate.toISOString().split('T')[0];
+          }
+
           if (row.interest! > 0) {
-              pushJRow(rowDateStr, 'Lease Receivable (Finance Income Accrual)', row.interest!, null, false);
+              pushJRow(accrualDateStr, 'Lease Receivable (Finance Income Accrual)', row.interest!, null, false);
               pushJRow(null, 'Finance Income', null, row.interest!, true);
           }
           if (!(isAdvance && periodNum === 1)) {
