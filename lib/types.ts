@@ -47,6 +47,9 @@ export interface LessorInputs {
   usefulLife: number;
   residualValue: number;
   operatingIdc: number;
+  depreciationMethod?: 'Straight-Line' | 'Reducing Balance';
+  rentEscalation?: number;
+  leaseIncentives?: number;
   fvLand: number;
   fvBuilding: number;
   modification?: {
