@@ -350,7 +350,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        <tr><td class="pt-4 font-semibold text-navy" colspan="2">Statement of Profit or Loss:</td></tr>
+                        <tr><td class="pt-4 font-semibold text-navy" colspan="2">Statement of Comprehensive Income:</td></tr>
                         <tr><td class="pl-4 py-1">Lease Income Recognized</td><td class="text-right">${formatNumber(totalIncome)}</td></tr>
                         <tr><td class="pl-4 py-1">Depreciation Expense</td><td class="text-right">${formatNumber(totalDep)}</td></tr>
                         <tr><td class="pt-6 font-semibold text-navy" colspan="2">Statement of Financial Position:</td></tr>
@@ -449,18 +449,51 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 </table>
             </div>`;
 
+            let nextPeriodRow = null;
+            for (let r of data.lessorRows) {
+                if (r.date > reportingDate) {
+                    nextPeriodRow = r;
+                    break;
+                }
+            }
+
+            let currentNIL = 0;
+            if (nextPeriodRow) {
+                currentNIL = (nextPeriodRow.payment || 0) - (nextPeriodRow.interest || 0);
+            }
+            let nonCurrentNIL = nilAtReportingDate - currentNIL;
+
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <div class="text-center mb-6">
                     <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
-                    <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Profit or Loss (Extract)</p>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Financial Position (Extract)</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">As at ${repDateStr}</p>
+                </div>
+                <table class="w-full text-sm font-tabular-nums">
+                    <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pt-4 font-semibold text-navy" colspan="2">NON-CURRENT ASSETS</td></tr>
+                        <tr><td class="pl-4 py-1">Net Investment in Finance Lease</td><td class="text-right">${formatNumber(nonCurrentNIL)}</td></tr>
+                        
+                        <tr><td class="pt-6 font-semibold text-navy" colspan="2">CURRENT ASSETS</td></tr>
+                        <tr><td class="pl-4 py-1">Net Investment in Finance Lease</td><td class="text-right">${formatNumber(currentNIL)}</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            html += `
+            <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
+                <div class="text-center mb-6">
+                    <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Comprehensive Income (Extract)</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">For the year ended ${repDateStr}</p>
                 </div>
                 <table class="w-full text-sm font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
                         <tr><td class="pt-4 font-semibold text-navy" colspan="2">Finance Income:</td></tr>
-                        <tr><td class="pl-4 py-1">Interest Income on Lease Receivable</td><td class="text-right">${formatNumber(totalInterest)}</td></tr>
+                        <tr><td class="pl-4 py-1">Interest Income on Net Investment in Lease</td><td class="text-right">${formatNumber(totalInterest)}</td></tr>
                     </tbody>
                 </table>
             </div>`;
