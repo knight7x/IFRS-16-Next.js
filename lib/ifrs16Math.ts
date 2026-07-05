@@ -936,7 +936,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const idc = inputs.idc;
       const marketRate = inputs.marketRate;
 
-      const r = (implicitRate / 100) / f;
+      const effectiveRate = (lessorType === 'dealer' && marketRate && marketRate > implicitRate) 
+          ? marketRate : implicitRate;
+      const r = (effectiveRate / 100) / f;
+      
       const pvAnnuityFactor = (1 - Math.pow(1 + r, -n)) / r;
       let PV_payments;
       if (isAdvance) {
@@ -972,15 +975,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let SellingProfit = 0;
 
       if (lessorType === 'dealer') {
-          let r_mkt = r;
-          if (marketRate && !isNaN(marketRate) && marketRate > 0) {
-              r_mkt = (marketRate / 100) / f;
-          }
-          const mktAnnuityFactor = (1 - Math.pow(1 + r_mkt, -n)) / r_mkt;
-          let PV_pmts_mkt = isAdvance ? (PMT * mktAnnuityFactor * (1 + r_mkt) + GRV * Math.pow(1 + r_mkt, -n)) : (PMT * mktAnnuityFactor + GRV * Math.pow(1 + r_mkt, -n));
-          Revenue = Math.min(fairValue, PV_pmts_mkt);
-          const PV_urv_mkt = URV * Math.pow(1 + r_mkt, -n);
-          CostOfSales = costOfAsset - PV_urv_mkt;
+          Revenue = PV_payments; // which is NIL - pvURV
+          CostOfSales = costOfAsset - PV_urv;
           SellingProfit = Revenue - CostOfSales;
       }
 
