@@ -388,17 +388,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 else y6 += r.payment;
             });
 
-            if (remainingRows.length > 0) {
-                const bandNumber = remainingRows.length;
-                if (bandNumber === 1) y1 += data.URV;
-                else if (bandNumber === 2) y2 += data.URV;
-                else if (bandNumber === 3) y3 += data.URV;
-                else if (bandNumber === 4) y4 += data.URV;
-                else if (bandNumber === 5) y5 += data.URV;
-                else y6 += data.URV;
-            }
-
-            let totalPaymentsReceivable = y1+y2+y3+y4+y5+y6 - data.URV; 
+            let totalPaymentsReceivable = y1+y2+y3+y4+y5+y6; 
             // Wait, we need totalPaymentsReceivable WITHOUT URV for the display, butGIL includes URV.
             // Let's adjust to match the step 4 strictly.
             let totalPaymentsReceivableOnly = 0;
