@@ -24,7 +24,7 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="non-printable" style={{
+    <div style={{
       position: 'fixed',
       bottom: 0,
       left: 0,

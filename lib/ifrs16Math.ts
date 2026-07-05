@@ -990,14 +990,13 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       for (let i = 1; i <= n; i++) {
           let interest, principal, closing;
+          let currentPMT = (i === n) ? PMT + GRV : PMT;
+          interest = (isAdvance && i === 1) ? 0 : opening * r;
+          principal = currentPMT - interest;
           if (i < n) {
-              interest = (isAdvance && i === 1) ? 0 : opening * r;
-              principal = (isAdvance && i === 1) ? PMT : (PMT - interest);
               closing = opening - principal;
           } else {
-              interest = (isAdvance && i === 1) ? 0 : opening * r;
               closing = totalResidual;
-              principal = opening + interest - totalResidual;
           }
 
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
@@ -1009,7 +1008,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               openingBalance: opening,
               opening: opening,
               interest: interest,
-              payment: (isAdvance && i === 1) ? PMT : PMT,
+              payment: (i === n) ? PMT + GRV : PMT,
               principal: principal,
               closingBalance: closing,
               closing: closing,
@@ -1029,12 +1028,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       } else {
-          pushJRow(commDateStr, 'Lease Receivable (Net Investment)', NetInvestment, null, false);
-          if (NetInvestment < fairValue) pushJRow(null, 'Loss on Lease Commencement', fairValue - NetInvestment, null, false);
-          pushJRow(null, 'Asset Held for Lease (Derecognized)', null, fairValue, true);
-          if (NetInvestment > fairValue) pushJRow(null, 'Gain on Lease Commencement', null, NetInvestment - fairValue, true);
+          pushJRow(commDateStr, 'Lease Receivable', fairValue + idc, null, false);
+          pushJRow(null, 'Asset Held for Lease', null, fairValue, true);
           if (idc > 0) {
-              pushJRow(null, 'Initial Direct Costs (Added to Net Inv)', idc, null, false);
               pushJRow(null, 'Cash / Bank', null, idc, true);
           }
       }
@@ -1064,8 +1060,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               pushJRow(null, 'Finance Income', null, row.interest!, true);
           }
           if (!(isAdvance && periodNum === 1)) {
-              pushJRow(rowDateStr, 'Cash / Bank', row.payment!, null, false);
-              pushJRow(null, 'Lease Receivable', null, row.payment!, true);
+              pushJRow(rowDateStr, 'Cash / Bank', PMT, null, false);
+              pushJRow(null, 'Lease Receivable', null, PMT, true);
           }
           if (p < n - 1) pushSpacerRow();
       }

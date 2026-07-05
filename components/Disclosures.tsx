@@ -571,7 +571,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
       )}
       <div className={`space-y-6 ${!isSignedIn ? 'filter blur-md pointer-events-none select-none' : ''}`}>
           {!isGenerated ? (
-        <div className="text-center py-16 bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl px-6 non-printable">
+        <div className="text-center py-16 bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl px-6">
             <h3 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC] mb-2">IFRS 16 Financial Statement Extracts</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">For entity: {entityName || 'Unspecified'} | Reporting Date: {reportingDate || 'Unspecified'}</p>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">Automatically formats quantitative disclosures, ROU asset reconciliations, maturity analyses, and P&L impacts based on current active schedule.</p>
@@ -610,7 +610,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         </div>
         ) : (
         <div className="space-y-6">
-            <div className="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4 non-printable">
+            <div className="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] shadow-sm rounded-xl p-5 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div>
                     <h2 className="text-lg font-bold text-[#0B2545] dark:text-[#D7DADC]">Financial Statement Extracts</h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Audit-ready disclosures prepared per IFRS 16 requirements</p>
