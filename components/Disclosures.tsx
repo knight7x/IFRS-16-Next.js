@@ -378,23 +378,23 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const r4 = addDays(reportingDate, 1460);
             const r5 = addDays(reportingDate, 1825);
 
-            for (let r of remainingRows) {
-                const pDate = r.date;
-                if (pDate <= r1) y1 += r.payment;
-                else if (pDate <= r2) y2 += r.payment;
-                else if (pDate <= r3) y3 += r.payment;
-                else if (pDate <= r4) y4 += r.payment;
-                else if (pDate <= r5) y5 += r.payment;
+            remainingRows.forEach((r: any, index: number) => {
+                const bandNumber = index + 1;
+                if (bandNumber === 1) y1 += r.payment;
+                else if (bandNumber === 2) y2 += r.payment;
+                else if (bandNumber === 3) y3 += r.payment;
+                else if (bandNumber === 4) y4 += r.payment;
+                else if (bandNumber === 5) y5 += r.payment;
                 else y6 += r.payment;
-            }
+            });
 
             if (remainingRows.length > 0) {
-                const finalDate = remainingRows[remainingRows.length - 1].date;
-                if (finalDate <= r1) y1 += data.URV;
-                else if (finalDate <= r2) y2 += data.URV;
-                else if (finalDate <= r3) y3 += data.URV;
-                else if (finalDate <= r4) y4 += data.URV;
-                else if (finalDate <= r5) y5 += data.URV;
+                const bandNumber = remainingRows.length;
+                if (bandNumber === 1) y1 += data.URV;
+                else if (bandNumber === 2) y2 += data.URV;
+                else if (bandNumber === 3) y3 += data.URV;
+                else if (bandNumber === 4) y4 += data.URV;
+                else if (bandNumber === 5) y5 += data.URV;
                 else y6 += data.URV;
             }
 
