@@ -439,6 +439,17 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const freqMap: Record<number, string> = {12:'monthly', 4:'quarterly', 1:'annual'};
             const freqText = freqMap[data.frequency as number] || 'periodic';
 
+            const maturityBands = [
+                { label: '1 year', amount: y1 },
+                { label: '2 years', amount: y2 },
+                { label: '3 years', amount: y3 },
+                { label: '4 years', amount: y4 },
+                { label: '5 years', amount: y5 },
+                { label: 'More than 5 years', amount: y6 }
+            ].filter(b => b.amount > 0);
+
+            const totalMaturity = maturityBands.reduce((sum, band) => sum + band.amount, 0);
+
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Net Investment in Lease</h3>
@@ -450,16 +461,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${[
-                            { label: '1 year', val: y1 },
-                            { label: '2 years', val: y2 },
-                            { label: '3 years', val: y3 },
-                            { label: '4 years', val: y4 },
-                            { label: '5 years', val: y5 },
-                            { label: 'More than 5 years', val: y6 }
-                        ].filter(b => b.val > 0).map((b, i, arr) => 
-                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
+                        ${maturityBands.map((b, i, arr) => 
+                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.amount)}</td></tr>`
                         ).join('')}
+                        <tr><td class="py-1 font-medium pt-1">Total</td><td class="text-right font-medium pt-1">${formatNumber(totalMaturity)}</td></tr>
                     </tbody>
                 </table>
                 
