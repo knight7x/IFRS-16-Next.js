@@ -332,12 +332,16 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        <tr><td class="py-1">Year 1</td><td class="text-right">${formatNumber(y1)}</td></tr>
-                        <tr><td class="py-1">Year 2</td><td class="text-right">${formatNumber(y2)}</td></tr>
-                        <tr><td class="py-1">Year 3</td><td class="text-right">${formatNumber(y3)}</td></tr>
-                        <tr><td class="py-1">Year 4</td><td class="text-right">${formatNumber(y4)}</td></tr>
-                        <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(y5)}</td></tr>
-                        <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(y6)}</td></tr>
+                        ${[
+                            { label: 'Year 1', val: y1 },
+                            { label: 'Year 2', val: y2 },
+                            { label: 'Year 3', val: y3 },
+                            { label: 'Year 4', val: y4 },
+                            { label: 'Year 5', val: y5 },
+                            { label: 'More than 5 years', val: y6 }
+                        ].filter(b => b.val > 0).map((b, i, arr) => 
+                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
+                        ).join('')}
                         <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
                     </tbody>
                 </table>
@@ -418,12 +422,16 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${y1 > 0 ? '<tr><td class="py-1">1 year</td><td class="text-right">' + formatNumber(y1) + '</td></tr>' : ''}
-                        ${y2 > 0 ? '<tr><td class="py-1">2 years</td><td class="text-right">' + formatNumber(y2) + '</td></tr>' : ''}
-                        ${y3 > 0 ? '<tr><td class="py-1">3 years</td><td class="text-right">' + formatNumber(y3) + '</td></tr>' : ''}
-                        ${y4 > 0 ? '<tr><td class="py-1">4 years</td><td class="text-right">' + formatNumber(y4) + '</td></tr>' : ''}
-                        ${y5 > 0 ? '<tr><td class="py-1">5 years</td><td class="text-right">' + formatNumber(y5) + '</td></tr>' : ''}
-                        <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(y6)}</td></tr>
+                        ${[
+                            { label: '1 year', val: y1 },
+                            { label: '2 years', val: y2 },
+                            { label: '3 years', val: y3 },
+                            { label: '4 years', val: y4 },
+                            { label: '5 years', val: y5 },
+                            { label: 'More than 5 years', val: y6 }
+                        ].filter(b => b.val > 0).map((b, i, arr) => 
+                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
+                        ).join('')}
                     </tbody>
                 </table>
                 
