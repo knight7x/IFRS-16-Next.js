@@ -339,25 +339,8 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             let capitalizedIDC = data.capitalizedIDC || 0;
             let nbv = assetCost + capitalizedIDC - accDep;
 
-            const maxRowDate = data.lessorRows.length > 0 ? data.lessorRows[data.lessorRows.length - 1].date : reportingDate;
-            const rawBands = [
-                { label: 'Year 1', amount: y1, date: r1 },
-                { label: 'Year 2', amount: y2, date: r2 },
-                { label: 'Year 3', amount: y3, date: r3 },
-                { label: 'Year 4', amount: y4, date: r4 },
-                { label: 'Year 5', amount: y5, date: r5 },
-                { label: 'More than 5 years', amount: y6, date: addDays(r5, 365) }
-            ];
-            
-            const operatingMaturityBands = rawBands.filter((b, i) => {
-                const bandStart = i === 0 ? reportingDate : rawBands[i-1].date;
-                return new Date(bandStart) < new Date(maxRowDate);
-            });
-
-            const filteredBands = operatingMaturityBands
-                .filter(band => new Date(band.date) > new Date(reportingDate));
-
-            const opTotal = filteredBands.reduce((sum, b) => sum + (b.amount || 0), 0);
+            const futureRows = data.lessorRows.filter((row: any) => new Date(row.date) > new Date(reportingDate));
+            const opTotal = futureRows.reduce((sum: number, row: any) => sum + (row.payment || row.cash || 0), 0);
 
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
@@ -369,8 +352,8 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${filteredBands.map((band, index, arr) => 
-                            `<tr><td class="py-1">${band.label || `Year ${index + 1}`}</td><td class="text-right${index === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(band.amount)}</td></tr>`
+                        ${futureRows.map((row: any, index: number, arr: any[]) => 
+                            `<tr><td class="py-1">Year ${index + 1}</td><td class="text-right${index === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(row.payment || row.cash || 0)}</td></tr>`
                         ).join('')}
                         <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(opTotal)}</td></tr>
                     </tbody>
