@@ -828,10 +828,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const totalRentalIncome = PMT * n;
       const periodicIncome = totalRentalIncome / n;
-      const initialAssetCarrying = assetCost + idc;
-      const depreciableAmount = Math.max(0, initialAssetCarrying - residualValue);
+      
+      const depreciableAmount = Math.max(0, assetCost - residualValue);
       const totalDeprecPeriods = Math.round(usefulLife * f);
-      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
+      const assetDepPerYear = totalDeprecPeriods > 0 ? depreciableAmount / totalDeprecPeriods : 0;
+      const idcAmortPerYear = (n > 0 && idc > 0) ? idc / n : 0;
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -859,46 +860,73 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           opBal = clBal;
       }
 
-      const depRows: ROURow[] = [];
-      let assetBal = initialAssetCarrying;
-      const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
+      const depRows: any[] = [];
+      let assetBal = assetCost;
+      let idcBal = idc;
+      const depSchedulePeriods = Math.max(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
-          const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
+          
+          let depCharge = 0;
+          if (i <= totalDeprecPeriods) {
+              depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : assetDepPerYear;
+          }
           const clAsset = assetBal - depCharge;
+
+          let idcCharge = 0;
+          if (i <= n) {
+              idcCharge = (i === n) ? idcBal : idcAmortPerYear;
+          }
+          const clIdc = idcBal - idcCharge;
+
           depRows.push({ 
               period: i, 
               date: dateStr, 
-              opening: assetBal, 
-              depreciation: depCharge, 
-              closing: clAsset 
+              opening: assetBal + idcBal, 
+              depreciation: depCharge + idcCharge, 
+              closing: clAsset + clIdc,
+              assetDep: depCharge,
+              idcAmort: idcCharge
           });
           assetBal = clAsset;
+          idcBal = clIdc;
       }
 
       if (idc > 0) {
-          pushJRow(commDateStr, 'Asset Carrying Amount (IDC Capitalized)', idc, null, false);
+          pushJRow(commDateStr, 'Leased Asset — IDC', idc, null, false);
           pushJRow(null, 'Cash / Bank', null, idc, true);
           pushSpacerRow();
       }
 
-      for (let p = 0; p < n; p++) {
-          const r = lessorRows[p];
-          const dRow = depRows[p];
-          const rowDateStr = r.date;
+      const maxPeriodsForJournals = Math.max(n, totalDeprecPeriods);
+      for (let p = 0; p < maxPeriodsForJournals; p++) {
+          const r = p < n ? lessorRows[p] : null;
+          const dRow = p < depSchedulePeriods ? depRows[p] : null;
+          const rowDateStr = r ? r.date : (dRow ? dRow.date : '');
 
-          pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
-          pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
-          if (Math.abs(r.netChange!) > 0.005) {
-              if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
-              else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
+          if (r) {
+              pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
+              pushJRow(null, 'Rental Income (Operating Lease)', null, r.income!, true);
+              if (Math.abs(r.netChange!) > 0.005) {
+                  if (r.netChange! > 0) pushJRow(null, 'Accrued Rental Income', r.netChange!, null, false);
+                  else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
+              }
           }
 
           if (dRow) {
-              pushJRow(rowDateStr, 'Depreciation Expense', dRow.depreciation, null, false);
-              pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
+              if (dRow.assetDep > 0) {
+                  pushJRow(r ? null : rowDateStr, 'Depreciation Expense', dRow.assetDep, null, false);
+                  pushJRow(null, 'Accumulated Depreciation', null, dRow.assetDep, true);
+              }
+              if (dRow.idcAmort > 0) {
+                  pushJRow(null, 'IDC Amortization Expense', dRow.idcAmort, null, false);
+                  pushJRow(null, 'Leased Asset — IDC', null, dRow.idcAmort, true);
+              }
           }
-          if (p < n - 1) pushSpacerRow();
+          
+          if (r || dRow) {
+              if (p < maxPeriodsForJournals - 1) pushSpacerRow();
+          }
       }
 
       return {
@@ -908,8 +936,12 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           n: n,
           totalRentalIncome: totalRentalIncome,
           periodicIncome: periodicIncome,
-          initialAssetCarrying: initialAssetCarrying,
-          periodicDepreciation: periodicDepreciation,
+          assetCost: assetCost,
+          capitalizedIDC: idc,
+          assetDepPerYear: assetDepPerYear,
+          idcAmortPerYear: idcAmortPerYear,
+          initialAssetCarrying: assetCost, // Keep initialAssetCarrying as assetCost as per user request to separate
+          periodicDepreciation: assetDepPerYear,
           lessorRows: lessorRows,
           depRows: depRows,
           currency: curr,
@@ -921,9 +953,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
             label2: 'Periodic Rental Income',
             val2: periodicIncome,
             label3: 'Capitalized Asset Value',
-            val3: initialAssetCarrying,
+            val3: assetCost,
             label4: 'Periodic Depreciation',
-            val4: periodicDepreciation
+            val4: assetDepPerYear
           }
       };
   } else {

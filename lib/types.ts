@@ -193,6 +193,10 @@ export interface LessorResult {
   periodicIncome?: number;
   initialAssetCarrying?: number;
   periodicDepreciation?: number;
+  assetCost?: number;
+  capitalizedIDC?: number;
+  assetDepPerYear?: number;
+  idcAmortPerYear?: number;
   journalEntries: JournalEntry[];
   kpis: any;
 }
