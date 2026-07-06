@@ -313,31 +313,33 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
             let totalUndiscounted = y1+y2+y3+y4+y5+y6;
 
-            let totalIncome = 0;
-            for (let r of data.lessorRows) {
-                if (r.date > repDateMinus365 && r.date <= reportingDate) {
-                    totalIncome += r.income;
+            let totalIncome = data.sociLeaseIncome !== undefined ? data.sociLeaseIncome : 0;
+            let totalAssetDep = data.sociAssetDep !== undefined ? data.sociAssetDep : 0;
+            let totalIdcAmort = data.sociIdcAmort !== undefined ? data.sociIdcAmort : 0;
+            let accDep = data.sofpAccDep !== undefined ? data.sofpAccDep : 0;
+            
+            if (data.sociLeaseIncome === undefined) {
+                for (let r of data.lessorRows) {
+                    if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                        totalIncome += r.income;
+                    }
                 }
-            }
-
-            let totalAssetDep = 0;
-            let totalIdcAmort = 0;
-            let accDep = 0;
-            let assetAtRep = data.initialAssetCarrying;
-            for (let d of data.depRows) {
-                if (d.date <= reportingDate) {
-                    accDep += d.depreciation;
-                    assetAtRep = d.closing;
-                }
-                if (d.date > repDateMinus365 && d.date <= reportingDate) {
-                    totalAssetDep += (d.assetDep || 0);
-                    totalIdcAmort += (d.idcAmort || 0);
+                let assetAtRep = data.initialAssetCarrying;
+                for (let d of data.depRows) {
+                    if (d.date <= reportingDate) {
+                        accDep += d.depreciation;
+                        assetAtRep = d.closing;
+                    }
+                    if (d.date > repDateMinus365 && d.date <= reportingDate) {
+                        totalAssetDep += (d.assetDep || 0);
+                        totalIdcAmort += (d.idcAmort || 0);
+                    }
                 }
             }
 
             let assetCost = data.assetCost || 0;
             let capitalizedIDC = data.capitalizedIDC || 0;
-            let nbv = assetCost + capitalizedIDC - accDep;
+            let nbv = data.sofpNbv !== undefined ? data.sofpNbv : (assetCost + capitalizedIDC - accDep);
 
             const futureRows = data.lessorRows.filter((row: any) => new Date(row.date) > new Date(reportingDate));
             const opTotal = futureRows.reduce((sum: number, row: any) => sum + (row.payment || row.cash || 0), 0);

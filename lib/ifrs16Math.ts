@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { scheduleStore } from './store';
 import { LesseeInputs, LesseeResult, LessorInputs, LessorResult, SLBInputs, SLBResult, ModificationInputs, JournalEntry, AmortizationRow, ROURow, ModificationResult } from './types';
 import { formatDisplayDate, formatNumber, formatAccounting, getCurrencySymbol } from './formatters';
 
@@ -929,6 +930,42 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           }
       }
 
+      let sociLeaseIncome = 0;
+      let sociAssetDep = 0;
+      let sociIdcAmort = 0;
+      let sofpAccDep = 0;
+      let sofpNbv = 0;
+
+      const rDateStr = scheduleStore.globalReportingDate;
+      if (rDateStr) {
+          const cDate = new Date(commDateStr);
+          const rDate = new Date(rDateStr);
+          if (rDate >= cDate) {
+              const diffDays = (rDate.getTime() - cDate.getTime()) / (1000 * 3600 * 24);
+              const totalMonthsElapsed = Math.round(diffDays / 30.4167);
+              
+              let monthsElapsed = totalMonthsElapsed % 12;
+              if (monthsElapsed === 0 && totalMonthsElapsed > 0) monthsElapsed = 12;
+              if (totalMonthsElapsed === 0) monthsElapsed = 0;
+              
+              let fraction = 1;
+              if (monthsElapsed < 12) {
+                  fraction = monthsElapsed / 12;
+              }
+              
+              const leaseTermYears = n / f;
+              sociLeaseIncome = (totalRentalIncome / leaseTermYears) * fraction;
+              sociAssetDep = (assetCost / usefulLife) * fraction;
+              sociIdcAmort = idc > 0 ? (idc / leaseTermYears) * fraction : 0;
+              
+              const totalFraction = totalMonthsElapsed / 12;
+              const depTotalFraction = Math.min(totalFraction, usefulLife);
+              const idcTotalFraction = Math.min(totalFraction, leaseTermYears);
+              sofpAccDep = (assetCost / usefulLife) * depTotalFraction + (idc > 0 ? (idc / leaseTermYears) * idcTotalFraction : 0);
+              sofpNbv = assetCost + idc - sofpAccDep;
+          }
+      }
+
       return {
           classification: 'operating',
           commencementDate: commDateStr,
@@ -942,6 +979,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           idcAmortPerYear: idcAmortPerYear,
           initialAssetCarrying: assetCost, // Keep initialAssetCarrying as assetCost as per user request to separate
           periodicDepreciation: assetDepPerYear,
+          sociLeaseIncome,
+          sociAssetDep,
+          sociIdcAmort,
+          sofpAccDep,
+          sofpNbv,
           lessorRows: lessorRows,
           depRows: depRows,
           currency: curr,

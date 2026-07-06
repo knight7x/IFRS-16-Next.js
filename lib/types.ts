@@ -52,6 +52,8 @@ export interface LessorInputs {
   leaseIncentives?: number;
   fvLand: number;
   fvBuilding: number;
+  useCustomSchedule?: boolean;
+  customPayments?: string;
   modification?: {
     modDate: string;
     modType: string;
@@ -197,6 +199,11 @@ export interface LessorResult {
   capitalizedIDC?: number;
   assetDepPerYear?: number;
   idcAmortPerYear?: number;
+  sociLeaseIncome?: number;
+  sociAssetDep?: number;
+  sociIdcAmort?: number;
+  sofpAccDep?: number;
+  sofpNbv?: number;
   journalEntries: JournalEntry[];
   kpis: any;
 }

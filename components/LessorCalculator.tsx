@@ -268,8 +268,18 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
               <input type="text" value={displayValues.term ?? (inputs.term || '')} onChange={(e) => handleNumericChange(e, 'term')} onFocus={(e) => handleNumericFocus(e, 'term', inputs.term)} onBlur={(e) => handleNumericBlur(e, 'term', inputs.term)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
             <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Payment Amount</label>
-              <input type="text" value={displayValues.paymentAmount ?? (inputs.paymentAmount || '')} onChange={(e) => handleNumericChange(e, 'paymentAmount')} onFocus={(e) => handleNumericFocus(e, 'paymentAmount', inputs.paymentAmount)} onBlur={(e) => handleNumericBlur(e, 'paymentAmount', inputs.paymentAmount)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              <div className="flex justify-between items-center">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Payment Amount</label>
+                <div className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" id="lessorCustomSchedule" checked={inputs.useCustomSchedule || false} onChange={(e) => setInputs(prev => ({...prev, useCustomSchedule: e.target.checked}))} className="w-3 h-3 text-navy rounded border-slate-300 cursor-pointer" />
+                  <label htmlFor="lessorCustomSchedule" className="text-[10px] font-medium text-slate-500 uppercase tracking-wider cursor-pointer select-none">Stepped</label>
+                </div>
+              </div>
+              {inputs.useCustomSchedule ? (
+                <input type="text" value={inputs.customPayments || ''} onChange={(e) => setInputs(prev => ({...prev, customPayments: e.target.value}))} placeholder="0, 100000, 150000" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" title="Custom Cash Flows (comma-separated, e.g., 0, 100000, 150000)" />
+              ) : (
+                <input type="text" value={displayValues.paymentAmount ?? (inputs.paymentAmount || '')} onChange={(e) => handleNumericChange(e, 'paymentAmount')} onFocus={(e) => handleNumericFocus(e, 'paymentAmount', inputs.paymentAmount)} onBlur={(e) => handleNumericBlur(e, 'paymentAmount', inputs.paymentAmount)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+              )}
             </div>
             <div className="flex flex-col justify-end gap-1">
               <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Frequency</label>
@@ -356,7 +366,7 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
               <input type="text" value={displayValues.assetCost ?? (inputs.assetCost || '')} onChange={(e) => handleNumericChange(e, 'assetCost')} onFocus={(e) => handleNumericFocus(e, 'assetCost', inputs.assetCost)} onBlur={(e) => handleNumericBlur(e, 'assetCost', inputs.assetCost)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
             <div className="flex flex-col justify-end gap-1">
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Useful Life</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">{inputs.depreciationMethod === 'Reducing Balance' ? 'Depreciation Rate (%)' : 'Useful Life'}</label>
               <input type="text" value={displayValues.usefulLife ?? (inputs.usefulLife || '')} onChange={(e) => handleNumericChange(e, 'usefulLife')} onFocus={(e) => handleNumericFocus(e, 'usefulLife', inputs.usefulLife)} onBlur={(e) => handleNumericBlur(e, 'usefulLife', inputs.usefulLife)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
             </div>
             <div className="flex flex-col justify-end gap-1">
