@@ -226,6 +226,7 @@ export interface SLBResult {
   classification: string;
   financialLiability: number;
   profitLoss: number;
+  gainLossOnSale?: number;
   salePrice: number;
   nbv: number;
   journalEntries: JournalEntry[];

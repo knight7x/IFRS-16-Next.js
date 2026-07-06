@@ -1590,6 +1590,7 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
       classification: classification,
       financialLiability: financial_liability,
       profitLoss: profit_loss,
+      gainLossOnSale: profit_loss,
       salePrice: salePrice,
       nbv: nbv,
       journalEntries

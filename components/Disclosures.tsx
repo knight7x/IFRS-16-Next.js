@@ -55,6 +55,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
     if (!isLessor) {
         // LESSEE / SLB DISCLOSURES
+        const isSLB = scheduleStore.lastCalcMode === 'saleandleaseback';
         const lesseeModData = data.modData || data.additionalLeaseData;
         const hasModification = (lesseeModData !== null && lesseeModData !== undefined);
         const modDate = hasModification ? new Date(lesseeModData.modDate) : null;
@@ -175,7 +176,8 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     <tr><td class="pl-4 py-1">Interest Expense — Lease Liability</td><td class="text-right">${formatNumber(totalInterest)}</td></tr>
                     
                     <tr><td class="pt-6 font-semibold text-navy" colspan="2">Below Operating Profit:</td></tr>
-                    <tr><td class="pl-4 py-1">Depreciation — Right-of-Use Asset</td><td class="text-right">${formatNumber(depForYear)}</td></tr>`}
+                    <tr><td class="pl-4 py-1">Depreciation — Right-of-Use Asset</td><td class="text-right">${formatNumber(depForYear)}</td></tr>
+                    ${isSLB ? `<tr><td class="pl-4 py-1">Gain / (Loss) on Sale and Leaseback</td><td class="text-right">${formatNumber(data.gainLossOnSale ?? data.profitLoss ?? 0)}</td></tr>` : ''}`}
                     
                     <tr><td class="pt-6 font-semibold text-navy" colspan="2">Cash Flow Note:</td></tr>
                     <tr><td class="pl-4 py-1">Total Cash Outflow for Leases</td><td class="text-right">${formatNumber(totalCashOutflow)}</td></tr>
