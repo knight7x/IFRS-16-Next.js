@@ -838,11 +838,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       if (useCustomSchedule && customPaymentArr.length > 0) {
           totalRentalIncome = customPaymentArr.reduce((a, b) => a + b, 0);
       }
-      const periodicIncome = totalRentalIncome / n;
+      const totalNetIncome = totalRentalIncome - (inputs.leaseIncentives || 0);
+      const periodicIncome = totalNetIncome / n;
       
+      const isReducingBalance = inputs.depreciationMethod === 'Reducing Balance';
       const depreciableAmount = Math.max(0, assetCost - residualValue);
-      const totalDeprecPeriods = Math.round(usefulLife * f);
-      const assetDepPerYear = totalDeprecPeriods > 0 ? depreciableAmount / totalDeprecPeriods : 0;
+      const totalDeprecPeriods = isReducingBalance ? n : Math.round(usefulLife * f);
+      const slDepPerPeriod = totalDeprecPeriods > 0 ? depreciableAmount / totalDeprecPeriods : 0;
+      const assetDepPerYear = slDepPerPeriod; // Used as fallback or for KPIs
       const idcAmortPerYear = (n > 0 && idc > 0) ? idc / n : 0;
 
       const lessorRows: AmortizationRow[] = [];
@@ -880,7 +883,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           
           let depCharge = 0;
           if (i <= totalDeprecPeriods) {
-              depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : assetDepPerYear;
+              if (isReducingBalance) {
+                  depCharge = assetBal * (usefulLife / 100) * (1 / f);
+              } else {
+                  depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : slDepPerPeriod;
+              }
+              if (assetBal - depCharge < residualValue) {
+                  depCharge = assetBal - residualValue;
+              }
           }
           const clAsset = assetBal - depCharge;
 
@@ -964,14 +974,26 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               }
               
               const leaseTermYears = n / f;
-              sociLeaseIncome = (totalRentalIncome / leaseTermYears) * fraction;
-              sociAssetDep = (assetCost / usefulLife) * fraction;
+              sociLeaseIncome = (totalNetIncome / leaseTermYears) * fraction;
+              
+              let currentPeriodAccDep = 0;
+              let currentPeriodDepExp = 0;
+              for (let d of depRows) {
+                  const dDate = new Date(d.date);
+                  if (dDate <= rDate) {
+                      currentPeriodAccDep += d.depreciation;
+                      const periodStart = new Date(rDate);
+                      periodStart.setFullYear(periodStart.getFullYear() - 1);
+                      if (dDate > periodStart) {
+                          currentPeriodDepExp += d.assetDep;
+                      }
+                  }
+              }
+              
+              sociAssetDep = currentPeriodDepExp;
               sociIdcAmort = idc > 0 ? (idc / leaseTermYears) * fraction : 0;
               
-              const totalFraction = totalMonthsElapsed / 12;
-              const depTotalFraction = Math.min(totalFraction, usefulLife);
-              const idcTotalFraction = Math.min(totalFraction, leaseTermYears);
-              sofpAccDep = (assetCost / usefulLife) * depTotalFraction + (idc > 0 ? (idc / leaseTermYears) * idcTotalFraction : 0);
+              sofpAccDep = currentPeriodAccDep;
               sofpNbv = assetCost + idc - sofpAccDep;
           }
       }
