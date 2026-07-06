@@ -142,6 +142,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
             totalInterest = year1Interest;
 
+            const year1CashOutflow = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.leasePayment) || parseFloat(row.payment) || 0), 0);
+            totalCashOutflow = year1CashOutflow;
+
             const rawPv = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
             liabAtRep = rawPv;
 
