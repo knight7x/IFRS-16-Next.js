@@ -956,6 +956,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let sofpAccDep = 0;
       let sofpNbv = 0;
       let deferredIncomeLiability = 0;
+      let recognizedLeaseIncome = 0;
 
       const rDateStr = scheduleStore.globalReportingDate;
       if (rDateStr) {
@@ -965,44 +966,38 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               const diffDays = (rDate.getTime() - cDate.getTime()) / (1000 * 3600 * 24);
               const totalMonthsElapsed = Math.round(diffDays / 30.4167);
               
-              let monthsElapsed = totalMonthsElapsed % 12;
-              if (monthsElapsed === 0 && totalMonthsElapsed > 0) monthsElapsed = 12;
-              if (totalMonthsElapsed === 0) monthsElapsed = 0;
+              const monthsElapsed = totalMonthsElapsed;
+              const leaseTermYears = n / f;
+              const paymentAmount = PMT;
+              
+              const totalAnnualIncome = totalNetIncome / leaseTermYears;
+              const earnedIncome = (totalAnnualIncome * (monthsElapsed / 12));
+              const deferredLiability = paymentAmount - earnedIncome;
+              const periodicDepreciation = (assetCost / usefulLife) * (monthsElapsed / 12);
+              
+              sociLeaseIncome = earnedIncome;
+              recognizedLeaseIncome = earnedIncome;
+              deferredIncomeLiability = deferredLiability > 0 ? deferredLiability : 0;
+              sociAssetDep = periodicDepreciation;
               
               let fraction = 1;
-              if (monthsElapsed < 12) {
-                  fraction = monthsElapsed / 12;
+              let curMonthsElapsed = totalMonthsElapsed % 12;
+              if (curMonthsElapsed === 0 && totalMonthsElapsed > 0) curMonthsElapsed = 12;
+              if (totalMonthsElapsed === 0) curMonthsElapsed = 0;
+              if (curMonthsElapsed < 12) {
+                  fraction = curMonthsElapsed / 12;
               }
-              
-              const leaseTermYears = n / f;
-              sociLeaseIncome = (totalNetIncome / leaseTermYears) * fraction;
-              
-              let cumulativeCashReceived = 0;
-              for (let r of lessorRows) {
-                  if (new Date(r.date) <= rDate) cumulativeCashReceived += (r.cash || 0);
-              }
-              const cumulativeIncome = (totalNetIncome / (leaseTermYears * 12)) * Math.min(totalMonthsElapsed, leaseTermYears * 12);
-              deferredIncomeLiability = cumulativeCashReceived - cumulativeIncome;
-              if (deferredIncomeLiability < 0.01) deferredIncomeLiability = 0;
               
               let currentPeriodAccDep = 0;
-              let currentPeriodDepExp = 0;
               for (let d of depRows) {
                   const dDate = new Date(d.date);
                   if (dDate <= rDate) {
                       currentPeriodAccDep += d.depreciation;
-                      const periodStart = new Date(rDate);
-                      periodStart.setFullYear(periodStart.getFullYear() - 1);
-                      if (dDate > periodStart) {
-                          currentPeriodDepExp += d.assetDep;
-                      }
                   }
               }
               
-              sociAssetDep = currentPeriodDepExp;
               sociIdcAmort = idc > 0 ? (idc / leaseTermYears) * fraction : 0;
-              
-              sofpAccDep = currentPeriodAccDep;
+              sofpAccDep = currentPeriodAccDep > 0 ? currentPeriodAccDep : periodicDepreciation;
               sofpNbv = assetCost + idc - sofpAccDep;
           }
       }
@@ -1028,6 +1023,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           initialAssetCarrying: assetCost, // Keep initialAssetCarrying as assetCost as per user request to separate
           periodicDepreciation: finalAssetDep,
           sociLeaseIncome,
+          recognizedLeaseIncome,
           sociAssetDep: finalAssetDep,
           sociIdcAmort,
           sofpAccDep,
@@ -1048,7 +1044,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
             label4: 'Periodic Depreciation',
             val4: assetDepPerYear
           }
-      };
+      } as any;
   } else {
       const implicitRate = inputs.implicitRate;
       const fairValue = inputs.fairValue;
