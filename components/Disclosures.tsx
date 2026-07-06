@@ -83,9 +83,6 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
         }
 
-        let nonCurrentLiab = liabAtRep - currentLiab;
-        if (nonCurrentLiab < 0) nonCurrentLiab = 0;
-
         let initialROU = modIsActive ? (lesseeModData.adjustedROU !== undefined ? lesseeModData.adjustedROU : (lesseeModData.ROUAsset !== undefined ? lesseeModData.ROUAsset : data.ROUAsset)) : (data.rouRows.length > 0 ? data.rouRows[0].opening : data.ROUAsset);
         
         let accDep = 0;
@@ -96,7 +93,6 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             if (r.date <= repDateMinus365) accDepPrior += r.depreciation;
             if (r.date > repDateMinus365 && r.date <= reportingDate) depForYear += r.depreciation;
         }
-        let rouCarrying = initialROU - accDep;
 
         let totalInterest = 0;
         let totalCashOutflow = 0;
@@ -122,6 +118,25 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 totalCashOutflow += r.payment;
             }
         }
+
+        if (isSLB) {
+            const rouAsset = data.rouAsset !== undefined ? data.rouAsset : (data.ROUAsset !== undefined ? data.ROUAsset : 0);
+            initialROU = rouAsset;
+
+            const accumulatedDepreciation = data.accumulatedDepreciation !== undefined ? data.accumulatedDepreciation : accDep;
+            accDep = accumulatedDepreciation;
+
+            const interestExpense = data.interestExpense !== undefined ? data.interestExpense : (data.liabilityRows[0]?.interest || 0);
+            totalInterest = interestExpense;
+
+            const rawPv = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
+            liabAtRep = rawPv;
+        }
+
+        let nonCurrentLiab = liabAtRep - currentLiab;
+        if (nonCurrentLiab < 0) nonCurrentLiab = 0;
+
+        let rouCarrying = initialROU - accDep;
 
         let band1 = 0, band2 = 0, band3 = 0;
         const repPlus1825Str = addDays(reportingDate, 1825);
