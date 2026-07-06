@@ -338,6 +338,19 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 }
             }
 
+            let recognizedDep = 0;
+            let recognizedIdc = 0;
+            if (data.totalChargePerYear) {
+                recognizedDep = totalDep * (data.assetDepPerYear / data.totalChargePerYear);
+                recognizedIdc = totalDep * (data.idcAmortPerYear / data.totalChargePerYear);
+            } else {
+                recognizedDep = totalDep;
+            }
+
+            let assetCost = data.assetCost || 0;
+            let capitalizedIDC = data.capitalizedIDC || 0;
+            let nbv = assetCost + capitalizedIDC - accDep;
+
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Operating Lease Assets & Income</h3>
@@ -367,11 +380,13 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     <tbody>
                         <tr><td class="pt-4 font-semibold text-navy" colspan="2">Statement of Comprehensive Income:</td></tr>
                         <tr><td class="pl-4 py-1">Lease Income Recognized</td><td class="text-right">${formatNumber(totalIncome)}</td></tr>
-                        <tr><td class="pl-4 py-1">Depreciation Expense</td><td class="text-right">${formatNumber(totalDep)}</td></tr>
+                        <tr><td class="pl-4 py-1">Depreciation Expense</td><td class="text-right">${formatNumber(recognizedDep)}</td></tr>
+                        ${recognizedIdc > 0 ? `<tr><td class="pl-4 py-1">IDC Amortization Expense</td><td class="text-right">${formatNumber(recognizedIdc)}</td></tr>` : ''}
                         <tr><td class="pt-6 font-semibold text-navy" colspan="2">Statement of Financial Position:</td></tr>
-                        <tr><td class="pl-4 py-1">Underlying Asset Cost</td><td class="text-right">${formatNumber(data.initialAssetCarrying)}</td></tr>
-                        <tr><td class="pl-4 py-1">Accumulated Depreciation</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
-                        <tr><td class="pl-4 py-1 font-medium">Net Book Value</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(assetAtRep)}</td></tr>
+                        <tr><td class="pl-4 py-1">Underlying Asset Cost</td><td class="text-right">${formatNumber(assetCost)}</td></tr>
+                        <tr><td class="pl-4 py-1">Capitalized IDC</td><td class="text-right">${formatNumber(capitalizedIDC)}</td></tr>
+                        <tr><td class="pl-4 py-1">Accumulated Depreciation and Amortization</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
+                        <tr><td class="pl-4 py-1 font-medium">Net Book Value</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(nbv)}</td></tr>
                     </tbody>
                 </table>
             </div>`;

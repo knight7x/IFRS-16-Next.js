@@ -825,13 +825,16 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const usefulLife = inputs.usefulLife;
       const residualValue = inputs.residualValue;
       const idc = inputs.operatingIdc;
+      const leaseTerm = term;
 
       const totalRentalIncome = PMT * n;
       const periodicIncome = totalRentalIncome / n;
-      const initialAssetCarrying = assetCost + idc;
-      const depreciableAmount = Math.max(0, initialAssetCarrying - residualValue);
-      const totalDeprecPeriods = Math.round(usefulLife * f);
-      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
+      
+      const assetDepPerYear = assetCost / usefulLife;
+      const idcAmortPerYear = idc > 0 ? idc / leaseTerm : 0;
+      
+      const assetDepPerPeriod = assetDepPerYear / f;
+      const idcAmortPerPeriod = idcAmortPerYear / f;
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -860,31 +863,38 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       }
 
       const depRows: ROURow[] = [];
-      let assetBal = initialAssetCarrying;
+      let assetBal = assetCost;
+      let idcBal = idc;
+      const totalDeprecPeriods = Math.round(usefulLife * f);
       const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
-          const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
+          const depCharge = assetDepPerPeriod;
+          const idcCharge = idcAmortPerPeriod;
+          const totalCharge = depCharge + idcCharge;
+          
           const clAsset = assetBal - depCharge;
+          const clIdc = idcBal - idcCharge;
+          
           depRows.push({ 
               period: i, 
               date: dateStr, 
-              opening: assetBal, 
-              depreciation: depCharge, 
-              closing: clAsset 
+              opening: assetBal + idcBal, 
+              depreciation: totalCharge, 
+              closing: clAsset + clIdc 
           });
           assetBal = clAsset;
+          idcBal = clIdc;
       }
 
       if (idc > 0) {
-          pushJRow(commDateStr, 'Asset Carrying Amount (IDC Capitalized)', idc, null, false);
+          pushJRow(commDateStr, 'Leased Asset — IDC', idc, null, false);
           pushJRow(null, 'Cash / Bank', null, idc, true);
           pushSpacerRow();
       }
 
       for (let p = 0; p < n; p++) {
           const r = lessorRows[p];
-          const dRow = depRows[p];
           const rowDateStr = r.date;
 
           pushJRow(rowDateStr, 'Cash / Bank', r.cash!, null, false);
@@ -894,10 +904,20 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               else pushJRow(null, 'Deferred Rental Income', null, Math.abs(r.netChange!), true);
           }
 
-          if (dRow) {
-              pushJRow(rowDateStr, 'Depreciation Expense', dRow.depreciation, null, false);
-              pushJRow(null, 'Accumulated Depreciation — Asset', null, dRow.depreciation, true);
+          if (p < totalDeprecPeriods) {
+              pushJRow(rowDateStr, 'Depreciation Expense', assetDepPerPeriod, null, false);
+              pushJRow(null, 'Accumulated Depreciation', null, assetDepPerPeriod, true);
+              // @ts-ignore
+              journalEntries[journalEntries.length - 1].narration = "IAS 16 straight-line depreciation on underlying leased asset";
           }
+          
+          if (idc > 0 && p < n) {
+              pushJRow(rowDateStr, 'IDC Amortization Expense', idcAmortPerPeriod, null, false);
+              pushJRow(null, 'Leased Asset — IDC', null, idcAmortPerPeriod, true);
+              // @ts-ignore
+              journalEntries[journalEntries.length - 1].narration = "IFRS 16 amortization of initial direct costs over lease term";
+          }
+          
           if (p < n - 1) pushSpacerRow();
       }
 
@@ -908,22 +928,32 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           n: n,
           totalRentalIncome: totalRentalIncome,
           periodicIncome: periodicIncome,
-          initialAssetCarrying: initialAssetCarrying,
-          periodicDepreciation: periodicDepreciation,
           lessorRows: lessorRows,
           depRows: depRows,
           currency: curr,
           isAdvance: isAdvance,
           journalEntries,
+          // @ts-ignore
+          assetCost: assetCost,
+          // @ts-ignore
+          capitalizedIDC: idc,
+          // @ts-ignore
+          assetDepPerYear: assetDepPerYear,
+          // @ts-ignore
+          idcAmortPerYear: idcAmortPerYear,
+          // @ts-ignore
+          totalChargePerYear: assetDepPerYear + idcAmortPerYear,
+          // @ts-ignore
+          accumulatedDepreciation: (assetDepPerPeriod + idcAmortPerPeriod) * n,
           kpis: {
             label1: 'Total Rental Income',
             val1: totalRentalIncome,
             label2: 'Periodic Rental Income',
             val2: periodicIncome,
-            label3: 'Capitalized Asset Value',
-            val3: initialAssetCarrying,
-            label4: 'Periodic Depreciation',
-            val4: periodicDepreciation
+            label3: 'Asset Cost',
+            val3: assetCost,
+            label4: 'Capitalized IDC',
+            val4: idc
           }
       };
   } else {
