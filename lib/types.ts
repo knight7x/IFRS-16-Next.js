@@ -47,7 +47,7 @@ export interface LessorInputs {
   usefulLife: number;
   residualValue: number;
   operatingIdc: number;
-  depreciationMethod?: string;
+  depreciationMethod?: 'Straight-Line' | 'Reducing Balance';
   rentEscalation?: number;
   leaseIncentives?: number;
   fvLand: number;
@@ -194,7 +194,6 @@ export interface LessorResult {
   initialAssetCarrying?: number;
   periodicDepreciation?: number;
   journalEntries: JournalEntry[];
-  maturityAnalysis?: any[];
   kpis: any;
 }
 

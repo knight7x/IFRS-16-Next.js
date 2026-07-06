@@ -829,13 +829,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const totalRentalIncome = PMT * n;
       const periodicIncome = totalRentalIncome / n;
       const initialAssetCarrying = assetCost + idc;
-      const salvageValue = residualValue;
+      const depreciableAmount = Math.max(0, initialAssetCarrying - residualValue);
       const totalDeprecPeriods = Math.round(usefulLife * f);
-      
-      const assetDepreciation = (assetCost - salvageValue) / totalDeprecPeriods;
-      const idcAmortization = idc / n;
-      const totalDepreciationExpense = assetDepreciation + idcAmortization;
-      const periodicDepreciation = totalDepreciationExpense;
+      const periodicDepreciation = depreciableAmount / totalDeprecPeriods;
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -868,19 +864,16 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const depSchedulePeriods = Math.min(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
-          
-          // As requested by user instructions:
-          const depreciationCharge = totalDepreciationExpense;
-          const closingAssetValue = assetBal - totalDepreciationExpense;
-          
+          const depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : periodicDepreciation;
+          const clAsset = assetBal - depCharge;
           depRows.push({ 
               period: i, 
               date: dateStr, 
               opening: assetBal, 
-              depreciation: depreciationCharge, 
-              closing: closingAssetValue 
+              depreciation: depCharge, 
+              closing: clAsset 
           });
-          assetBal = closingAssetValue;
+          assetBal = clAsset;
       }
 
       if (idc > 0) {
@@ -908,18 +901,6 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           if (p < n - 1) pushSpacerRow();
       }
 
-      // MATURITY ANALYSIS GENERATOR FOR OPERATING LEASE TRACK
-      // Loop sequentially from i = 1 to i = leaseTerm
-      const leaseTerm = inputs.term;
-      const maturityAnalysis: any[] = [];
-      for (let i = 1; i <= leaseTerm; i++) {
-          const row = lessorRows[i - 1] || ({} as any);
-          maturityAnalysis.push({
-              title: "Year " + i,
-              payment: row.payment || row.cash || (PMT * f)
-          });
-      }
-
       return {
           classification: 'operating',
           commencementDate: commDateStr,
@@ -934,7 +915,6 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           currency: curr,
           isAdvance: isAdvance,
           journalEntries,
-          maturityAnalysis: maturityAnalysis,
           kpis: {
             label1: 'Total Rental Income',
             val1: totalRentalIncome,

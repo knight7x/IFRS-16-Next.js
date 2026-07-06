@@ -293,31 +293,30 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
     } else {
         // LESSOR DISCLOSURES
         if (data.classification === 'operating') {
+            const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
             let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
 
-            for (let r of data.lessorRows) {
-                const pDate = r.date;
-                if (pDate > reportingDate) {
-                    if (pDate <= r1) y1 += r.cash;
-                    else if (pDate <= r2) y2 += r.cash;
-                    else if (pDate <= r3) y3 += r.cash;
-                    else if (pDate <= r4) y4 += r.cash;
-                    else if (pDate <= r5) y5 += r.cash;
-                    else y6 += r.cash;
-                }
-            }
-            let totalUndiscounted = 0;
-            let leaseTerm = data.term || 0;
-            let rows = data.lessorRows || [];
-            for (let i = 1; i <= leaseTerm; i++) {
-                let row = rows[i-1] || {};
-                totalUndiscounted += (row.payment || row.cash || 0);
-            }
+            remainingRows.forEach((r: any, index: number) => {
+                const bandNumber = Math.floor(index / (data.frequency as number)) + 1;
+                const amt = r.payment || 0;
+                if (bandNumber === 1) y1 += amt;
+                else if (bandNumber === 2) y2 += amt;
+                else if (bandNumber === 3) y3 += amt;
+                else if (bandNumber === 4) y4 += amt;
+                else if (bandNumber === 5) y5 += amt;
+                else y6 += amt;
+            });
+
+            const operatingMaturityBands = [
+                { label: 'Year 1', amount: y1 },
+                { label: 'Year 2', amount: y2 },
+                { label: 'Year 3', amount: y3 },
+                { label: 'Year 4', amount: y4 },
+                { label: 'Year 5', amount: y5 },
+                { label: 'More than 5 years', amount: y6 }
+            ];
+
+            const opTotal = operatingMaturityBands.reduce((sum, b) => sum + b.amount, 0);
 
             let totalIncome = 0;
             for (let r of data.lessorRows) {
@@ -349,17 +348,12 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${[
-                            { label: 'Year 1', val: y1 },
-                            { label: 'Year 2', val: y2 },
-                            { label: 'Year 3', val: y3 },
-                            { label: 'Year 4', val: y4 },
-                            { label: 'Year 5', val: y5 },
-                            { label: 'More than 5 years', val: y6 }
-                        ].filter(b => b.val > 0).map((b, i, arr) => 
-                            `<tr><td class="py-1">${b.label}</td><td class="text-right${i === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(b.val)}</td></tr>`
+                        ${operatingMaturityBands
+                            .filter(band => band.amount > 0)
+                            .map((band, index, arr) => 
+                            `<tr><td class="py-1">${band.label}</td><td class="text-right${index === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(band.amount)}</td></tr>`
                         ).join('')}
-                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
+                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(opTotal)}</td></tr>
                     </tbody>
                 </table>
             </div>
