@@ -1033,17 +1033,42 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const finalAssetDep = dynamicAssetDep;
 
-      const incomeSchedule = lessorRows.map(r => ({
-          rentalIncomeRecognized: r.income || 0,
-          cashReceived: r.cash || 0,
-          netChange: r.netChange || 0,
-          closingBalance: r.closing || 0
-      }));
+      let incomeSchedule: any[] = [];
+      let assetSchedule: any[] = [];
 
-      const assetSchedule = depRows.map(r => ({
-          depreciationCharge: r.depreciation || r.assetDep || 0,
-          closingAssetValue: r.closing ?? (assetCost + idc)
-      }));
+      {
+          const d1 = new Date(commencementDate);
+          const d2 = new Date(reportingDate);
+          const monthsActive = Math.max(1, Math.min(12, (d2.getFullYear() - d1.getFullYear()) * 12 + d2.getMonth() - d1.getMonth() + 1));
+          const year1Multiplier = monthsActive / 12;
+
+          incomeSchedule = lessorRows.map((r, i) => {
+              const annualIncome = i === 0 ? periodicIncome : (r.income || 0);
+              const currentIncome = i === 0 ? annualIncome * year1Multiplier : annualIncome;
+              const cashReceivedInPeriod = r.cash || 0;
+              return {
+                  rentalIncomeRecognized: currentIncome,
+                  cashReceived: cashReceivedInPeriod,
+                  netChange: currentIncome - cashReceivedInPeriod,
+                  closingBalance: r.closing || 0
+              };
+          });
+
+          assetSchedule = depRows.map((r, i) => {
+              const baseAnnualDepreciation = i === 0 ? (isReducingBalance ? assetCost * (usefulLife / 100) * (1 / f) : slDepPerPeriod) : (r.depreciation || r.assetDep || 0);
+              const currentDep = i === 0 ? baseAnnualDepreciation * year1Multiplier : baseAnnualDepreciation;
+              return {
+                  depreciationCharge: currentDep,
+                  closingAssetValue: r.closing ?? (assetCost + idc)
+              };
+          });
+
+          if (incomeSchedule.length > 0) {
+              const cashReceivedInPeriod = incomeSchedule[0].cashReceived;
+              const currentIncome = incomeSchedule[0].rentalIncomeRecognized;
+              deferredIncomeLiability = Math.max(0, cashReceivedInPeriod - currentIncome);
+          }
+      }
 
       const sociAssetDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
       const accumulatedDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
