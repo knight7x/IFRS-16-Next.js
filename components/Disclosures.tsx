@@ -119,6 +119,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
         }
 
+        let band1 = 0, band2 = 0, band3 = 0;
+        let totalUndiscounted = 0;
+        let futureFinance = 0;
+
         if (isSLB) {
             const rouAsset = data.rouAsset !== undefined ? data.rouAsset : (data.ROUAsset !== undefined ? data.ROUAsset : 0);
             initialROU = rouAsset;
@@ -126,11 +130,30 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const accumulatedDepreciation = data.accumulatedDepreciation !== undefined ? data.accumulatedDepreciation : accDep;
             accDep = accumulatedDepreciation;
 
-            const interestExpense = data.interestExpense !== undefined ? data.interestExpense : (data.liabilityRows[0]?.interest || 0);
-            totalInterest = interestExpense;
+            const savedSlbInputsStr = typeof window !== 'undefined' ? sessionStorage.getItem('slb-inputs') : null;
+            const inputs = savedSlbInputsStr ? JSON.parse(savedSlbInputsStr) : {
+                frequency: data.frequency === 12 ? 'Monthly' : data.frequency === 4 ? 'Quarterly' : data.frequency === 2 ? 'Semi-Annually' : 'Annually'
+            };
+
+            const liabilitySchedule = data.liabilityRows || [];
+            const freqMulti = inputs.frequency === 'Monthly' ? 12 : inputs.frequency === 'Quarterly' ? 4 : inputs.frequency === 'Semi-Annually' ? 2 : 1;
+
+            const year1Interest = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (row.interestExpense !== undefined ? row.interestExpense : (row.interest || 0)), 0);
+
+            totalInterest = year1Interest;
 
             const rawPv = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
             liabAtRep = rawPv;
+
+            const pmt = parseFloat(inputs.paymentAmount || inputs.payment) || 0;
+            const years = parseInt(inputs.leaseTerm || inputs.term) || 0;
+            const totalPeriods = years * freqMulti;
+
+            band1 = pmt * Math.min(freqMulti, totalPeriods);
+            band2 = pmt * Math.max(0, Math.min(totalPeriods - freqMulti, 4 * freqMulti));
+            band3 = pmt * Math.max(0, totalPeriods - 5 * freqMulti);
+            totalUndiscounted = pmt * totalPeriods;
+            futureFinance = (pmt * totalPeriods) - rawPv;
         }
 
         let nonCurrentLiab = liabAtRep - currentLiab;
@@ -138,18 +161,19 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
         let rouCarrying = initialROU - accDep;
 
-        let band1 = 0, band2 = 0, band3 = 0;
-        const repPlus1825Str = addDays(reportingDate, 1825);
-        for (let r of selLiabRows) {
-            const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
-            if (pDate > reportingDate) {
-                if (pDate <= repPlus365Str) band1 += r.payment;
-                else if (pDate <= repPlus1825Str) band2 += r.payment;
-                else band3 += r.payment;
+        if (!isSLB) {
+            const repPlus1825Str = addDays(reportingDate, 1825);
+            for (let r of selLiabRows) {
+                const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
+                if (pDate > reportingDate) {
+                    if (pDate <= repPlus365Str) band1 += r.payment;
+                    else if (pDate <= repPlus1825Str) band2 += r.payment;
+                    else band3 += r.payment;
+                }
             }
+            totalUndiscounted = band1 + band2 + band3;
+            futureFinance = totalUndiscounted - liabAtRep;
         }
-        let totalUndiscounted = band1 + band2 + band3;
-        let futureFinance = totalUndiscounted - liabAtRep;
 
         html += `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
