@@ -1033,6 +1033,23 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const finalAssetDep = dynamicAssetDep;
 
+      const incomeSchedule = lessorRows.map(r => ({
+          rentalIncomeRecognized: r.income || 0,
+          cashReceived: r.cash || 0,
+          netChange: r.netChange || 0,
+          closingBalance: r.closing || 0
+      }));
+
+      const assetSchedule = depRows.map(r => ({
+          depreciationCharge: r.depreciation || r.assetDep || 0,
+          closingAssetValue: r.closing ?? (assetCost + idc)
+      }));
+
+      const sociAssetDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
+      const accumulatedDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
+      const sociLeaseIncomeVal = incomeSchedule.length > 0 ? incomeSchedule[0].rentalIncomeRecognized : 0;
+      const nbvVal = assetSchedule.length > 0 ? assetSchedule[0].closingAssetValue : (assetCost + idc);
+
       return {
           classification: 'operating',
           commencementDate: commDateStr,
@@ -1046,12 +1063,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           idcAmortPerYear: idcAmortPerYear,
           initialAssetCarrying: assetCost, // Keep initialAssetCarrying as assetCost as per user request to separate
           periodicDepreciation: finalAssetDep,
-          sociLeaseIncome,
-          recognizedLeaseIncome,
-          sociAssetDep: finalAssetDep,
+          sociLeaseIncome: sociLeaseIncomeVal,
+          recognizedLeaseIncome: sociLeaseIncomeVal,
+          sociAssetDep: sociAssetDepVal,
+          accumulatedDep: accumulatedDepVal,
+          sofpAccDep: accumulatedDepVal,
+          sofpNbv: nbvVal,
+          nbv: nbvVal,
           sociIdcAmort,
-          sofpAccDep,
-          sofpNbv,
           deferredIncomeLiability,
           lessorRows: lessorRows,
           depRows: depRows,
