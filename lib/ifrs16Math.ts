@@ -955,6 +955,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let sociIdcAmort = 0;
       let sofpAccDep = 0;
       let sofpNbv = 0;
+      let deferredIncomeLiability = 0;
 
       const rDateStr = scheduleStore.globalReportingDate;
       if (rDateStr) {
@@ -975,6 +976,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               
               const leaseTermYears = n / f;
               sociLeaseIncome = (totalNetIncome / leaseTermYears) * fraction;
+              
+              let cumulativeCashReceived = 0;
+              for (let r of lessorRows) {
+                  if (new Date(r.date) <= rDate) cumulativeCashReceived += (r.cash || 0);
+              }
+              const cumulativeIncome = (totalNetIncome / (leaseTermYears * 12)) * Math.min(totalMonthsElapsed, leaseTermYears * 12);
+              deferredIncomeLiability = cumulativeCashReceived - cumulativeIncome;
+              if (deferredIncomeLiability < 0.01) deferredIncomeLiability = 0;
               
               let currentPeriodAccDep = 0;
               let currentPeriodDepExp = 0;
@@ -1023,6 +1032,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           sociIdcAmort,
           sofpAccDep,
           sofpNbv,
+          deferredIncomeLiability,
           lessorRows: lessorRows,
           depRows: depRows,
           currency: curr,

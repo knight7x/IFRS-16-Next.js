@@ -204,6 +204,7 @@ export interface LessorResult {
   sociIdcAmort?: number;
   sofpAccDep?: number;
   sofpNbv?: number;
+  deferredIncomeLiability?: number;
   journalEntries: JournalEntry[];
   kpis: any;
 }

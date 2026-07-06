@@ -313,9 +313,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
             let totalUndiscounted = y1+y2+y3+y4+y5+y6;
 
-            let totalIncome = data.periodicIncome || 0;
-            let totalAssetDep = data.periodicDepreciation || 0;
-            let totalIdcAmort = data.idcAmortPerYear || 0;
+            let totalIncome = data.sociLeaseIncome !== undefined ? data.sociLeaseIncome : (data.periodicIncome || 0);
+            let totalAssetDep = data.sociAssetDep !== undefined ? data.sociAssetDep : (data.periodicDepreciation || 0);
+            let totalIdcAmort = data.sociIdcAmort !== undefined ? data.sociIdcAmort : (data.idcAmortPerYear || 0);
             
             let accDep = data.sofpAccDep || 0;
             if (accDep === 0) {
@@ -368,6 +368,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                         <tr><td class="pl-4 py-1">Capitalized IDC</td><td class="text-right">${formatNumber(capitalizedIDC)}</td></tr>
                         <tr><td class="pl-4 py-1">Accumulated Depreciation<br/>and Amortization</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(accDep)})</td></tr>
                         <tr><td class="pl-4 py-1 font-medium">Net Book Value</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(nbv)}</td></tr>
+                        ${data.deferredIncomeLiability > 0 ? `
+                        <tr><td class="pt-6 font-semibold text-navy" colspan="2">CURRENT LIABILITIES</td></tr>
+                        <tr><td class="pl-4 py-1 font-medium">Deferred Lease Income</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(data.deferredIncomeLiability)}</td></tr>
+                        ` : ''}
                     </tbody>
                 </table>
             </div>`;
