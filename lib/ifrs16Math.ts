@@ -998,6 +998,13 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           }
       }
 
+      let finalAssetDep = assetDepPerYear;
+      if (rDateStr && sociAssetDep > 0) {
+          finalAssetDep = sociAssetDep;
+      } else if (depRows.length > 0) {
+          finalAssetDep = depRows[0].assetDep;
+      }
+
       return {
           classification: 'operating',
           commencementDate: commDateStr,
@@ -1007,12 +1014,12 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           periodicIncome: periodicIncome,
           assetCost: assetCost,
           capitalizedIDC: idc,
-          assetDepPerYear: assetDepPerYear,
+          assetDepPerYear: finalAssetDep,
           idcAmortPerYear: idcAmortPerYear,
           initialAssetCarrying: assetCost, // Keep initialAssetCarrying as assetCost as per user request to separate
-          periodicDepreciation: assetDepPerYear,
+          periodicDepreciation: finalAssetDep,
           sociLeaseIncome,
-          sociAssetDep,
+          sociAssetDep: finalAssetDep,
           sociIdcAmort,
           sofpAccDep,
           sofpNbv,
