@@ -110,7 +110,13 @@ export default function LessorCalculator({ entityName, setEntityName, reportingD
   }, [result]);
 
   const handleCalculate = () => {
-    const output = calculateLessor({...inputs, currency});
+    const payload = { 
+        ...inputs, 
+        currency,
+        useCustomSchedule: inputs.useCustomSchedule,
+        customPayments: inputs.customPayments
+    };
+    const output = calculateLessor(payload);
     
     // Save to global store for Disclosures tab
     scheduleStore.lastCalcMode = 'lessor';

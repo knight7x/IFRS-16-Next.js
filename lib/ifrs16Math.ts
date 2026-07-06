@@ -815,6 +815,13 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
   const n = Math.round(term * f);
   const stepMonths = f === 12 ? 1 : (f === 4 ? 3 : 12);
 
+  const useCustomSchedule = inputs.useCustomSchedule;
+  const customPaymentsStr = inputs.customPayments;
+  let customPaymentArr: number[] = [];
+  if (useCustomSchedule && customPaymentsStr) {
+      customPaymentArr = customPaymentsStr.split(',').map(s => parseFloat(s.trim())).filter(num => !isNaN(num));
+  }
+
   const journalEntries: JournalEntry[] = [];
   const pushJRow = (date: string | null, account: string, debit: number | null, credit: number | null, isCredit: boolean = false) => {
     journalEntries.push({ date: date || '', account, debit, credit, isCredit });
@@ -827,7 +834,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const residualValue = inputs.residualValue;
       const idc = inputs.operatingIdc;
 
-      const totalRentalIncome = PMT * n;
+      let totalRentalIncome = PMT * n;
+      if (useCustomSchedule && customPaymentArr.length > 0) {
+          totalRentalIncome = customPaymentArr.reduce((a, b) => a + b, 0);
+      }
       const periodicIncome = totalRentalIncome / n;
       
       const depreciableAmount = Math.max(0, assetCost - residualValue);
@@ -840,7 +850,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       for (let i = 1; i <= n; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
           const jDateStr = getClampedDate(commDateStr, i * stepMonths);
-          const cashRec = PMT;
+          const cashRec = (useCustomSchedule && customPaymentArr.length >= i) ? customPaymentArr[i - 1] : PMT;
           const incRec = periodicIncome;
           const netChange = incRec - cashRec;
           const clBal = opBal + netChange;
@@ -1012,16 +1022,33 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
 
       const r = (implicitRate / 100) / f;
       const pvAnnuityFactor = (1 - Math.pow(1 + r, -n)) / r;
-      let PV_payments;
-      if (isAdvance) {
-          PV_payments = PMT * pvAnnuityFactor * (1 + r) + GRV * Math.pow(1 + r, -n);
+      let PV_payments = 0;
+      if (useCustomSchedule && customPaymentArr.length > 0) {
+          PV_payments = 0;
+          for (let i = 1; i <= n; i++) {
+              const pmtVal = customPaymentArr[i-1] || 0;
+              const discountPeriods = isAdvance ? i - 1 : i;
+              PV_payments += pmtVal / Math.pow(1 + r, discountPeriods);
+          }
+          PV_payments += GRV * Math.pow(1 + r, -n);
       } else {
-          PV_payments = PMT * pvAnnuityFactor + GRV * Math.pow(1 + r, -n);
+          if (isAdvance) {
+              PV_payments = PMT * pvAnnuityFactor * (1 + r) + GRV * Math.pow(1 + r, -n);
+          } else {
+              PV_payments = PMT * pvAnnuityFactor + GRV * Math.pow(1 + r, -n);
+          }
       }
 
       const PV_urv = URV * Math.pow(1 + r, -n);
       const NetInvestment = PV_payments + PV_urv;
-      const GrossInvestment = (PMT * n) + GRV + URV;
+      
+      let totalPMT = 0;
+      if (useCustomSchedule && customPaymentArr.length > 0) {
+          totalPMT = customPaymentArr.reduce((a,b) => a+b, 0);
+      } else {
+          totalPMT = PMT * n;
+      }
+      const GrossInvestment = totalPMT + GRV + URV;
       const UnearnedFinanceIncome = GrossInvestment - NetInvestment;
 
       const fvLand = inputs.fvLand;
@@ -1051,7 +1078,17 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               r_mkt = (marketRate / 100) / f;
           }
           const mktAnnuityFactor = (1 - Math.pow(1 + r_mkt, -n)) / r_mkt;
-          let PV_pmts_mkt = isAdvance ? (PMT * mktAnnuityFactor * (1 + r_mkt) + GRV * Math.pow(1 + r_mkt, -n)) : (PMT * mktAnnuityFactor + GRV * Math.pow(1 + r_mkt, -n));
+          let PV_pmts_mkt = 0;
+          if (useCustomSchedule && customPaymentArr.length > 0) {
+              for (let i = 1; i <= n; i++) {
+                  const pmtVal = customPaymentArr[i-1] || 0;
+                  const discountPeriods = isAdvance ? i - 1 : i;
+                  PV_pmts_mkt += pmtVal / Math.pow(1 + r_mkt, discountPeriods);
+              }
+              PV_pmts_mkt += GRV * Math.pow(1 + r_mkt, -n);
+          } else {
+              PV_pmts_mkt = isAdvance ? (PMT * mktAnnuityFactor * (1 + r_mkt) + GRV * Math.pow(1 + r_mkt, -n)) : (PMT * mktAnnuityFactor + GRV * Math.pow(1 + r_mkt, -n));
+          }
           Revenue = Math.min(fairValue, PV_pmts_mkt);
           const PV_urv_mkt = URV * Math.pow(1 + r_mkt, -n);
           CostOfSales = costOfAsset - PV_urv_mkt;
@@ -1063,10 +1100,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const totalResidual = GRV + URV;
 
       for (let i = 1; i <= n; i++) {
+          const currentPmt = (useCustomSchedule && customPaymentArr.length >= i) ? customPaymentArr[i-1] : PMT;
           let interest, principal, closing;
           if (i < n) {
               interest = (isAdvance && i === 1) ? 0 : opening * r;
-              principal = (isAdvance && i === 1) ? PMT : (PMT - interest);
+              principal = (isAdvance && i === 1) ? currentPmt : (currentPmt - interest);
               closing = opening - principal;
           } else {
               interest = (isAdvance && i === 1) ? 0 : opening * r;
@@ -1083,7 +1121,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
               openingBalance: opening,
               opening: opening,
               interest: interest,
-              payment: (isAdvance && i === 1) ? PMT : PMT,
+              payment: currentPmt,
               principal: principal,
               closingBalance: closing,
               closing: closing,
