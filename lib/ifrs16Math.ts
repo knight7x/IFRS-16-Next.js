@@ -835,26 +835,63 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const idc = inputs.operatingIdc;
 
       let totalRentalIncome = PMT * n;
+      let year1Multiplier = 1.0;
+      let periodicIncome = 0;
+
       if (useCustomSchedule && customPaymentArr.length > 0) {
           totalRentalIncome = customPaymentArr.reduce((a, b) => a + b, 0);
+
+          const commencementDate = new Date(inputs.commencementDate);
+          const rDateVal = (inputs as any).reportingDate || scheduleStore.globalReportingDate || '2026-12-31';
+          const reportingDate = new Date(rDateVal);
+          
+          const monthsActive = 
+            (reportingDate.getFullYear() - 
+             commencementDate.getFullYear()) * 12 +
+            (reportingDate.getMonth() - 
+             commencementDate.getMonth()) + 1;
+          
+          year1Multiplier = isNaN(monthsActive) ? 1.0 : Math.min(monthsActive / 12, 1);
+
+          const netTotalIncome = totalRentalIncome - (inputs.leaseIncentives || 0);
+          const leaseTerm = term || 1;
+          const annualStraightLineIncome = netTotalIncome / leaseTerm;
+          const year1IncomeRecognized = annualStraightLineIncome * year1Multiplier;
+
+          periodicIncome = annualStraightLineIncome;
+      } else {
+          const commencementDate = commDateStr;
+          const rDateVal = (inputs as any).reportingDate || scheduleStore.globalReportingDate || '2026-12-31';
+          const reportingDate = new Date(rDateVal);
+          const d1 = new Date(commencementDate);
+          const d2 = reportingDate;
+          const year1MonthsActive = Math.max(1, Math.min(12, (d2.getFullYear() - d1.getFullYear()) * 12 + d2.getMonth() - d1.getMonth() + 1));
+          year1Multiplier = isNaN(year1MonthsActive) ? 1.0 : year1MonthsActive / 12;
+
+          const totalNetIncome = totalRentalIncome - (inputs.leaseIncentives || 0);
+          periodicIncome = totalNetIncome / n;
       }
+
       const totalNetIncome = totalRentalIncome - (inputs.leaseIncentives || 0);
-      const periodicIncome = totalNetIncome / n;
       
       const isReducingBalance = inputs.depreciationMethod === 'Reducing Balance';
-      const depreciableAmount = Math.max(0, assetCost - residualValue);
+      const depreciableBase = assetCost + idc;
+      const depRate = usefulLife;
+      const salvageValue = residualValue;
+      const annualDep = isReducingBalance
+          ? depreciableBase * (depRate / 100)
+          : (depreciableBase - salvageValue) / usefulLife;
+      const year1Dep = annualDep * year1Multiplier;
+
+      const depreciableAmount = Math.max(0, depreciableBase - salvageValue);
       const totalDeprecPeriods = isReducingBalance ? n : Math.round(usefulLife * f);
       const slDepPerPeriod = totalDeprecPeriods > 0 ? depreciableAmount / totalDeprecPeriods : 0;
-      const assetDepPerYear = slDepPerPeriod; // Used as fallback or for KPIs
-      const idcAmortPerYear = (n > 0 && idc > 0) ? idc / n : 0;
+      const assetDepPerYear = annualDep; // Used as fallback or for KPIs
+      const idcAmortPerYear = 0; // IDC is capitalized inside depreciableBase, no separate amortization
 
       // DATE PARSING & MULTIPLIER FOR YEAR 1:
       const commencementDate = commDateStr;
-      const reportingDate = scheduleStore.globalReportingDate || '2026-12-31';
-      const d1 = new Date(commencementDate);
-      const d2 = new Date(reportingDate);
-      const year1MonthsActive = Math.max(1, Math.min(12, (d2.getFullYear() - d1.getFullYear()) * 12 + d2.getMonth() - d1.getMonth() + 1));
-      const year1Multiplier = isNaN(year1MonthsActive) ? 1.0 : year1MonthsActive / 12;
+      const reportingDate = (inputs as any).reportingDate || scheduleStore.globalReportingDate || '2026-12-31';
 
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
@@ -886,8 +923,8 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       }
 
       const depRows: any[] = [];
-      let assetBal = assetCost;
-      let idcBal = idc;
+      let assetBal = depreciableBase;
+      let idcBal = 0;
       const depSchedulePeriods = Math.max(n, totalDeprecPeriods);
       for (let i = 1; i <= depSchedulePeriods; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
@@ -972,7 +1009,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       let deferredIncomeLiability = 0;
       let recognizedLeaseIncome = 0;
 
-      const rDateStr = scheduleStore.globalReportingDate;
+      const rDateStr = (inputs as any).reportingDate || scheduleStore.globalReportingDate;
       const leaseTermYears = n / f;
       
       let monthsActive = 12;
@@ -990,7 +1027,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       recognizedLeaseIncome = (totalNetIncome / leaseTermYears) * multiplier;
       sociLeaseIncome = recognizedLeaseIncome;
 
-      const dynamicAssetDep = (assetCost / usefulLife) * multiplier;
+      const dynamicAssetDep = annualDep * multiplier;
       sociAssetDep = dynamicAssetDep;
 
       let cashReceivedThisPeriod = 0;
@@ -1023,9 +1060,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
                   currentPeriodAccDep += d.depreciation;
               }
           }
-          sociIdcAmort = idc > 0 ? (idc / leaseTermYears) * multiplier : 0;
+          sociIdcAmort = 0;
           sofpAccDep = currentPeriodAccDep > 0 ? currentPeriodAccDep : dynamicAssetDep;
-          sofpNbv = assetCost + idc - sofpAccDep;
+          sofpNbv = depreciableBase - sofpAccDep;
       } else {
           sofpAccDep = 0;
           sofpNbv = assetCost + idc;
@@ -1055,11 +1092,11 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           });
 
           assetSchedule = depRows.map((r, i) => {
-              const baseAnnualDepreciation = i === 0 ? (isReducingBalance ? assetCost * (usefulLife / 100) * (1 / f) : slDepPerPeriod) : (r.depreciation || r.assetDep || 0);
+              const baseAnnualDepreciation = i === 0 ? (isReducingBalance ? depreciableBase * (usefulLife / 100) * (1 / f) : slDepPerPeriod) : (r.depreciation || r.assetDep || 0);
               const currentDep = i === 0 ? baseAnnualDepreciation * year1Multiplier : baseAnnualDepreciation;
               return {
                   depreciationCharge: currentDep,
-                  closingAssetValue: r.closing ?? (assetCost + idc)
+                  closingAssetValue: r.closing ?? depreciableBase
               };
           });
 
@@ -1073,7 +1110,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const sociAssetDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
       const accumulatedDepVal = assetSchedule.length > 0 ? assetSchedule[0].depreciationCharge : 0;
       const sociLeaseIncomeVal = incomeSchedule.length > 0 ? incomeSchedule[0].rentalIncomeRecognized : 0;
-      const nbvVal = assetSchedule.length > 0 ? assetSchedule[0].closingAssetValue : (assetCost + idc);
+      const nbvVal = assetSchedule.length > 0 ? assetSchedule[0].closingAssetValue : depreciableBase;
 
       return {
           classification: 'operating',
@@ -1094,7 +1131,7 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           accumulatedDep: accumulatedDepVal,
           sofpAccDep: accumulatedDepVal,
           sofpNbv: nbvVal,
-          nbv: nbvVal,
+          nbv: depreciableBase - year1Dep,
           sociIdcAmort,
           deferredIncomeLiability,
           lessorRows: lessorRows,
@@ -1102,6 +1139,10 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           currency: curr,
           isAdvance: isAdvance,
           journalEntries,
+          depreciableBase: depreciableBase,
+          annualDepreciation: annualDep,
+          year1Depreciation: year1Dep,
+          accumulatedDepreciation: year1Dep,
           kpis: {
             label1: 'Total Rental Income',
             val1: totalRentalIncome,

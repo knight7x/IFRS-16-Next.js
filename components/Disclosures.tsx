@@ -317,8 +317,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             let totalAssetDep = data.sociAssetDep !== undefined ? data.sociAssetDep : (data.periodicDepreciation || 0);
             let totalIdcAmort = data.sociIdcAmort !== undefined ? data.sociIdcAmort : (data.idcAmortPerYear || 0);
             
-            let accDep = data.accumulatedDep !== undefined ? data.accumulatedDep : (data.sofpAccDep || 0);
-            if (accDep === 0) {
+            let accDep = data.accumulatedDepreciation !== undefined 
+                ? data.accumulatedDepreciation 
+                : (data.accumulatedDep !== undefined ? data.accumulatedDep : (data.sofpAccDep || 0));
+            if (accDep === 0 && data.depRows) {
                 for (let d of data.depRows) {
                     if (d.date <= reportingDate) {
                         accDep += (d.depreciation || d.assetDep || 0);
@@ -329,7 +331,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
             let assetCost = data.assetCost || 0;
             let capitalizedIDC = data.capitalizedIDC || 0;
-            let nbv = data.nbv !== undefined ? data.nbv : (assetCost + capitalizedIDC - accDep);
+            let nbv = assetCost + capitalizedIDC - accDep;
 
             const futureRows = data.lessorRows.filter((row: any) => new Date(row.date) > new Date(reportingDate));
             const opTotal = futureRows.reduce((sum: number, row: any) => sum + (row.payment || row.cash || 0), 0);
