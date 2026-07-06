@@ -27,28 +27,29 @@
     color: #000000 !important;
   }
   
-  body * {
-    visibility: hidden;
+  body, html, main, .overflow-x-hidden, .overflow-x-auto {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    height: auto !important;
+  }
+
+  header, footer, nav, .non-printable {
+    display: none !important;
   }
   
   #printable-disclosures, #printable-disclosures * {
-    visibility: visible;
     color: #000000 !important;
     background-color: #ffffff !important;
     background: #ffffff !important;
     border-color: #000000 !important;
   }
   
-  #printable-disclosures {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  
   #printable-disclosures .print-card {
     box-shadow: none !important;
     border: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   
   @page {
