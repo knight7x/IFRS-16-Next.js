@@ -848,13 +848,24 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
       const assetDepPerYear = slDepPerPeriod; // Used as fallback or for KPIs
       const idcAmortPerYear = (n > 0 && idc > 0) ? idc / n : 0;
 
+      // DATE PARSING & MULTIPLIER FOR YEAR 1:
+      const commencementDate = commDateStr;
+      const reportingDate = scheduleStore.globalReportingDate || '2026-12-31';
+      const d1 = new Date(commencementDate);
+      const d2 = new Date(reportingDate);
+      const year1MonthsActive = Math.max(1, Math.min(12, (d2.getFullYear() - d1.getFullYear()) * 12 + d2.getMonth() - d1.getMonth() + 1));
+      const year1Multiplier = isNaN(year1MonthsActive) ? 1.0 : year1MonthsActive / 12;
+
       const lessorRows: AmortizationRow[] = [];
       let opBal = 0;
       for (let i = 1; i <= n; i++) {
           const dateStr = isAdvance ? getClampedDate(commDateStr, (i - 1) * stepMonths) : addDays(getClampedDate(commDateStr, i * stepMonths), -1);
           const jDateStr = getClampedDate(commDateStr, i * stepMonths);
           const cashRec = (useCustomSchedule && customPaymentArr.length >= i) ? customPaymentArr[i - 1] : PMT;
-          const incRec = periodicIncome;
+          let incRec = periodicIncome;
+          if (i === 1) {
+              incRec = periodicIncome * year1Multiplier;
+          }
           const netChange = incRec - cashRec;
           const clBal = opBal + netChange;
 
@@ -887,6 +898,9 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
                   depCharge = assetBal * (usefulLife / 100) * (1 / f);
               } else {
                   depCharge = (i === totalDeprecPeriods) ? (assetBal - residualValue) : slDepPerPeriod;
+              }
+              if (i === 1) {
+                  depCharge = depCharge * year1Multiplier;
               }
               if (assetBal - depCharge < residualValue) {
                   depCharge = assetBal - residualValue;
@@ -991,7 +1005,14 @@ export function calculateLessor(inputs: LessorInputs): LessorResult {
           cashReceivedThisPeriod = PMT;
       }
       
-      deferredIncomeLiability = Math.max(0, cashReceivedThisPeriod - recognizedLeaseIncome);
+      if (isAdvance) {
+          const firstRow = lessorRows[0];
+          if (firstRow) {
+              deferredIncomeLiability = (firstRow.cash || 0) - (firstRow.income || 0);
+          }
+      } else {
+          deferredIncomeLiability = Math.max(0, cashReceivedThisPeriod - recognizedLeaseIncome);
+      }
       
       if (rDateStr) {
           const rDate = new Date(rDateStr);
