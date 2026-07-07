@@ -9,28 +9,59 @@ interface Props {
 export default function KPICards({ kpis, currency }: Props) {
   const currSym = getCurrencySymbol(currency);
   
-  const formattedKpis = Object.entries(kpis).map(([key, val]) => {
-    // If it's a number, format it. If it's a string, leave as is.
-    const formattedVal = typeof val === 'number' ? formatAccounting(val, currSym) : val;
-    
-    // Create a human readable label based on the key
-    const labelMap: Record<string, string> = {
-      initialLiability: 'Initial Lease Liability',
-      initialROU: 'Initial ROU Asset',
-      totalPayments: 'Total Lease Payments',
-      totalInterest: 'Total Interest Expense',
-      exemptExpense: 'Total Rent Expense',
-      consideration: 'Consideration Received',
-      rouRecognized: 'ROU Asset Recognized',
-      leaseLiability: 'Lease Liability',
-      profitLoss: 'Profit/(Loss) on Disposal',
-      financialLiability: 'Financial Liability'
-    };
-    
-    const label = labelMap[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-    
-    return { label, value: formattedVal };
-  });
+  const formattedKpis = (() => {
+    if ('label1' in kpis) {
+      const cleanVal = (val: string | number) => {
+        if (typeof val === 'number') {
+          return formatAccounting(val, currSym);
+        }
+        let str = String(val);
+        if (currency) {
+          const escapedCurrency = currency.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+          const regex = new RegExp(escapedCurrency, 'g');
+          str = str.replace(regex, currSym);
+          
+          const normalizedCurrency = currency.replace('—', '-').replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+          const regexNorm = new RegExp(normalizedCurrency, 'g');
+          str = str.replace(regexNorm, currSym);
+        }
+        
+        str = str.replace(/^[A-Z]{3}\s*[-—]\s*/g, currSym + ' ');
+        str = str.replace(/^[A-Z]{3}\s+/g, currSym + ' ');
+        return str;
+      };
+
+      return [
+        { label: kpis.label1 ? String(kpis.label1).toUpperCase() : 'NET INVESTMENT IN LEASE', value: cleanVal(kpis.val1) },
+        { label: kpis.label2 ? String(kpis.label2).toUpperCase() : 'UNEARNED FINANCE INCOME', value: cleanVal(kpis.val2) },
+        { label: kpis.label3 ? String(kpis.label3).toUpperCase() : 'GROSS INVESTMENT', value: cleanVal(kpis.val3) },
+        { label: kpis.label4 ? String(kpis.label4).replace(/\s*\(GRV\s*\+\s*UGRV\)\s*/i, '').toUpperCase() : 'PV OF RESIDUAL VALUE', value: cleanVal(kpis.val4) }
+      ];
+    }
+
+    return Object.entries(kpis).map(([key, val]) => {
+      // If it's a number, format it. If it's a string, leave as is.
+      const formattedVal = typeof val === 'number' ? formatAccounting(val, currSym) : val;
+      
+      // Create a human readable label based on the key
+      const labelMap: Record<string, string> = {
+        initialLiability: 'Initial Lease Liability',
+        initialROU: 'Initial ROU Asset',
+        totalPayments: 'Total Lease Payments',
+        totalInterest: 'Total Interest Expense',
+        exemptExpense: 'Total Rent Expense',
+        consideration: 'Consideration Received',
+        rouRecognized: 'ROU Asset Recognized',
+        leaseLiability: 'Lease Liability',
+        profitLoss: 'Profit/(Loss) on Disposal',
+        financialLiability: 'Financial Liability'
+      };
+      
+      const label = labelMap[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+      
+      return { label, value: formattedVal };
+    });
+  })();
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
