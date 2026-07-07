@@ -138,13 +138,30 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         const periodStart = new Date(reportingDate);
         periodStart.setFullYear(periodStart.getFullYear() - 1);
         
-        const interestForYear = selLiabRows
+        let interestForYear = selLiabRows
             .filter((row: any) => {
                 const d = new Date(row.date);
                 return d > periodStart && d <= new Date(reportingDate);
             })
             .reduce((sum: number, row: any) => sum + (row.interest || 0), 0);
         
+        if (data.isAdvance) {
+            let proratedInterest = 0;
+            if (activeRow) {
+                const prevDateStr = previousRow ? previousRow.date : (data.commencementDate || data.commencement || '');
+                const dPrev = new Date(prevDateStr + 'T00:00:00Z');
+                const dActive = new Date(activeRow.date + 'T00:00:00Z');
+                const dRep = new Date(reportingDate + 'T00:00:00Z');
+                
+                const totalDays = Math.max(1, Math.round((dActive.getTime() - dPrev.getTime()) / (1000 * 3600 * 24)));
+                const elapsedDays = Math.max(0, Math.round((dRep.getTime() - dPrev.getTime()) / (1000 * 3600 * 24)));
+                const prorationFactor = Math.min(1, (elapsedDays + 1) / totalDays);
+                
+                proratedInterest = (activeRow.interest || 0) * prorationFactor;
+            }
+            interestForYear = proratedInterest;
+        }
+
         const totalInterest = interestForYear;
 
         // Balance Sheet Liability
@@ -154,14 +171,22 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         }
         
         const closingBalance = previousRowClosingPrincipal;
+        const proratedAccruedInterest = data.isAdvance ? interestForYear : 0;
+        const totalLeaseLiability = closingBalance + proratedAccruedInterest;
+
         let currentLiab = 0;
         if (activeRow) {
-            currentLiab = (activeRow.payment || 0) - (activeRow.interest || 0);
+            if (data.isAdvance) {
+                // Payment is due immediately, settling the accrued interest.
+                currentLiab = activeRow.payment || 0;
+            } else {
+                // Arrears: Current liability is strictly the principal portion.
+                currentLiab = (activeRow.payment || 0) - (activeRow.interest || 0);
+            }
         }
-        let nonCurrentLiab = closingBalance - currentLiab;
+        
+        let nonCurrentLiab = totalLeaseLiability - currentLiab;
         if (nonCurrentLiab < 0) nonCurrentLiab = 0;
-
-        const totalLeaseLiability = closingBalance;
 
         let totalCashOutflow = 0;
         for (let r of selLiabRows) {
@@ -188,18 +213,25 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         let band5_new = 0; // 4 to 5 years
         let band6_new = 0; // Later than 5 years
 
-        futureRows.forEach((row: any, index: number) => {
-            const bandNumber = index + 1;
+        const repDateObj = new Date(reportingDate);
+        const yr1End = new Date(repDateObj); yr1End.setFullYear(yr1End.getFullYear() + 1);
+        const yr2End = new Date(repDateObj); yr2End.setFullYear(yr2End.getFullYear() + 2);
+        const yr3End = new Date(repDateObj); yr3End.setFullYear(yr3End.getFullYear() + 3);
+        const yr4End = new Date(repDateObj); yr4End.setFullYear(yr4End.getFullYear() + 4);
+        const yr5End = new Date(repDateObj); yr5End.setFullYear(yr5End.getFullYear() + 5);
+
+        futureRows.forEach((row: any) => {
+            const rowDate = new Date(row.date);
             const amount = row.payment || 0;
-            if (bandNumber === 1) {
+            if (rowDate <= yr1End) {
                 band1_new += amount;
-            } else if (bandNumber === 2) {
+            } else if (rowDate <= yr2End) {
                 band2_new += amount;
-            } else if (bandNumber === 3) {
+            } else if (rowDate <= yr3End) {
                 band3_new += amount;
-            } else if (bandNumber === 4) {
+            } else if (rowDate <= yr4End) {
                 band4_new += amount;
-            } else if (bandNumber === 5) {
+            } else if (rowDate <= yr5End) {
                 band5_new += amount;
             } else {
                 band6_new += amount;
