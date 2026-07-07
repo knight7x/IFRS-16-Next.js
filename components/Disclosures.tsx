@@ -120,6 +120,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         const year1CashOutflow = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.leasePayment) || parseFloat(row.payment) || 0), 0);
         totalCashOutflow = year1CashOutflow;
 
+        const year1Interest = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.interestExpense || row.interest || 0)), 0);
+        totalInterest = year1Interest;
+
         let band1 = 0, band2 = 0, band3 = 0;
         let totalUndiscounted = 0;
         let futureFinance = 0;
