@@ -391,6 +391,8 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             narrativeText = `The Company has entered into a lease with ${freqText} payments of ${currSym} ${formatNumber(data.PMT)} per period. Incremental Borrowing Rate: ${data.ibr}% per annum. Payment timing: ${timingText}. Lease commencement: ${formatDisplayDate(data.commencementDate)}. Lease term: ${data.term} years.`;
         }
         
+        const dynamicRemainingFinanceCharges = totalUndiscounted - totalLeaseLiability;
+
         html += `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
             <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note 2 — Lease Liability</h3>
@@ -408,7 +410,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(band5_new)}</td></tr>
                     <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(band6_new)}</td></tr>
                     <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium">${formatNumber(totalUndiscounted)}</td></tr>
-                    <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(futureFinanceCharges)})</td></tr>
+                    <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(dynamicRemainingFinanceCharges)})</td></tr>
                     <tr><td class="py-1 font-medium">Present value of lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalLeaseLiability)}</td></tr>
                 </tbody>
             </table>
