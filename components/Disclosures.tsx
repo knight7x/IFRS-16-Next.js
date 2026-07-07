@@ -240,14 +240,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
         const totalUndiscounted = futureRows.reduce((sum: number, r: any) => sum + (r.payment || 0), 0);
         
-        const lastRowBeforeOrOn = [...selLiabRows]
-            .reverse()
-            .find((row: any) => new Date(row.date) <= new Date(reportingDate));
-        const closingBalanceValue = lastRowBeforeOrOn 
-            ? (lastRowBeforeOrOn.closingBalance ?? lastRowBeforeOrOn.closing ?? 0) 
-            : (data.PV || 0);
-
-        const futureFinance = Math.max(0, totalUndiscounted - closingBalanceValue);
+        const futureFinanceCharges = Math.max(0, totalUndiscounted - totalLeaseLiability);
 
         html += `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
@@ -415,7 +408,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     <tr><td class="py-1">Year 5</td><td class="text-right">${formatNumber(band5_new)}</td></tr>
                     <tr><td class="py-1">More than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(band6_new)}</td></tr>
                     <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium">${formatNumber(totalUndiscounted)}</td></tr>
-                    <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(futureFinance)})</td></tr>
+                    <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(futureFinanceCharges)})</td></tr>
                     <tr><td class="py-1 font-medium">Present value of lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalLeaseLiability)}</td></tr>
                 </tbody>
             </table>
