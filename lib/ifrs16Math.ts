@@ -156,8 +156,11 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
       for (let i = 2; i <= n; i++) {
           const interest = openingBalance * r;
-          const currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
-          const closing = (i === n) ? 0 : (openingBalance + interest - currentPMT);
+          const currentPMT = PMT;
+          let closing = openingBalance + interest - currentPMT;
+          if (i === n && terminalCashFlow === 0) {
+              closing = 0;
+          }
           totalInterest += interest;
 
           liabilityRows.push({
@@ -172,17 +175,11 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
       }
   } else {
       for (let i = 1; i <= n; i++) {
-          let interest, principal, closing;
-          let currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
-
-          if (i < n) {
-              interest = openingBalance * r;
-              principal = currentPMT - interest;
-              closing = openingBalance - principal;
-          } else {
-              interest = openingBalance * r;
+          const interest = openingBalance * r;
+          const currentPMT = PMT;
+          let closing = openingBalance + interest - currentPMT;
+          if (i === n && terminalCashFlow === 0) {
               closing = 0;
-              principal = openingBalance;
           }
 
           totalInterest += interest;
@@ -198,6 +195,27 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
           openingBalance = closing;
       }
+  }
+
+  if (terminalCashFlow > 0) {
+      const totalMonths = Math.round(leaseTermYears * 12);
+      const contractEndDate = getClampedDate(commDateStr, totalMonths);
+      const finalInterest = isAdvance ? (openingBalance * r) : 0;
+      const payment = terminalCashFlow;
+      const closing = 0;
+
+      totalInterest += finalInterest;
+
+      liabilityRows.push({
+          date: contractEndDate,
+          period: n + 1,
+          openingBalance: openingBalance,
+          interest: finalInterest,
+          payment: payment,
+          closingBalance: closing
+      } as any);
+
+      (liabilityRows[n] as any).journalDate = contractEndDate;
   }
 
   const rouRows: ROURow[] = [];
@@ -676,35 +694,37 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
   }
   pushSpacerRow();
 
-  if (!modData) {
-      for (let p = 0; p < n; p++) {
-          const lRow = liabilityRows[p];
-          const rRow = rouRows[p];
-          const periodNum = p + 1;
-          const rowDateStr = (lRow as any).journalDate;
+   if (!modData) {
+       for (let p = 0; p < liabilityRows.length; p++) {
+           const lRow = liabilityRows[p];
+           const rRow = rouRows[p];
+           const periodNum = p + 1;
+           const rowDateStr = (lRow as any).journalDate || lRow.date;
 
-          const periodStartDate = lRow.date;
-          const periodEndDate = rowDateStr;
-          const timing = isAdvance ? 'Advance' : 'Arrears';
-          let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+           const periodStartDate = lRow.date;
+           const periodEndDate = rowDateStr;
+           const timing = isAdvance ? 'Advance' : 'Arrears';
+           let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
 
-          pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
-          pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+           if (lRow.interest! > 0.005) {
+               pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
+               pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
+           }
 
-          if (!(isAdvance && periodNum === 1)) {
-              pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
-              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
-          }
+           if (!(isAdvance && periodNum === 1)) {
+               pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
+               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
+           }
 
-          if (rRow) {
-              pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
-              pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
-          }
+           if (rRow) {
+               pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
+               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
+           }
 
-          if (p < n - 1) {
-              pushSpacerRow();
-          }
-      }
+           if (p < liabilityRows.length - 1) {
+               pushSpacerRow();
+           }
+       }
       for (let p = n; p < depPeriods; p++) {
           const rRow = rouRows[p];
           pushJRow(rRow.date, 'Depreciation Expense', rRow.depreciation, null, false);
@@ -828,10 +848,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
   }
 
   // --- KPIs ---
-  let totalPayKPI = PMT * n;
+  let totalPayKPI = liabilityRows.reduce((sum, row) => sum + (row.payment || 0), 0);
   let totalIntKPI = totalInterest;
   if (modData) {
-      let prePay = (modData.lastIdx + 1) * PMT;
+      let prePay = 0;
+      for (let i = 0; i <= modData.lastIdx; i++) {
+          prePay += liabilityRows[i].payment || 0;
+      }
       let preInt = 0;
       for (let i = 0; i <= modData.lastIdx; i++) {
           preInt += liabilityRows[i].interest!;
