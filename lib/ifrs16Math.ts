@@ -176,10 +176,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
   } else {
       for (let i = 1; i <= n; i++) {
           const interest = openingBalance * r;
-          const currentPMT = PMT;
+          let currentPMT = PMT;
+          if (i === n && purchaseOption > 0) {
+              currentPMT = PMT + purchaseOption;
+          }
           let closing = openingBalance + interest - currentPMT;
-          if (i === n && terminalCashFlow === 0) {
-              closing = 0;
+          if (i === n) {
+              closing = 0.00;
           }
           totalInterest += interest;
 
@@ -196,7 +199,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
       }
   }
 
-  if (purchaseOption > 0 || grv > 0) {
+  if ((purchaseOption > 0 || grv > 0) && !(!isAdvance && purchaseOption > 0)) {
       const finalPayment = terminalCashFlow;
       const finalInterest = isAdvance ? (openingBalance * r) : 0;
       const finalPrincipal = finalPayment - finalInterest;
@@ -265,13 +268,25 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
       const dd = String(periodEnd.getDate()).padStart(2, '0');
       jDateStr = `${yyyy}-${mm}-${dd}`;
 
-      periodDates.push({ date: dateStr, journalDate: jDateStr });
+      let rowDateStr = dateStr;
+      if (!isAdvance) {
+          const nextStart = new Date(commDateStr + 'T00:00:00');
+          nextStart.setMonth(nextStart.getMonth() + ((p + 1) * stepMonths));
+          const pEnd = new Date(nextStart);
+          pEnd.setDate(pEnd.getDate() - 1);
+          const pY = pEnd.getFullYear();
+          const pM = String(pEnd.getMonth() + 1).padStart(2, '0');
+          const pD = String(pEnd.getDate()).padStart(2, '0');
+          rowDateStr = `${pY}-${pM}-${pD}`;
+      }
+
+      periodDates.push({ date: rowDateStr, journalDate: jDateStr });
       if (p < n) {
-          liabilityRows[p].date = dateStr;
+          liabilityRows[p].date = rowDateStr;
           (liabilityRows[p] as any).journalDate = jDateStr;
       }
       if (p < depPeriods) {
-          rouRows[p].date = dateStr;
+          rouRows[p].date = rowDateStr;
       }
   }
 
@@ -732,7 +747,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
               pushSpacerRow();
           }
       }
-      if (purchaseOption > 0 || grv > 0) {
+      if ((purchaseOption > 0 || grv > 0) && !(!isAdvance && purchaseOption > 0)) {
           pushSpacerRow();
           const finalRow = liabilityRows[n];
           pushJRow(finalRow.date, 'Interest Expense', finalRow.interest!, null, false);

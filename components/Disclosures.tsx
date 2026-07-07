@@ -135,35 +135,33 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
         }
 
-        const proratedInterest = calculateProratedActiveInterest(reportingDate, selLiabRows, data.commencementDate || data.commencement || '');
-        const totalInterest = proratedInterest;
+        const periodStart = new Date(reportingDate);
+        periodStart.setFullYear(periodStart.getFullYear() - 1);
+        
+        const interestForYear = selLiabRows
+            .filter((row: any) => {
+                const d = new Date(row.date);
+                return d > periodStart && d <= new Date(reportingDate);
+            })
+            .reduce((sum: number, row: any) => sum + (row.interest || 0), 0);
+        
+        const totalInterest = interestForYear;
 
         // Balance Sheet Liability
         let previousRowClosingPrincipal = previousRow ? (previousRow.closingBalance ?? previousRow.closing ?? 0) : (data.PV || 0);
         if (isSLB && !previousRow) {
             previousRowClosingPrincipal = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
         }
-        const totalLeaseLiability = previousRowClosingPrincipal + proratedInterest;
-
-        let principalDueWithin12Months = 0;
-        const repPlus365Str = addDays(reportingDate, 365);
-        for (let r of selLiabRows) {
-            if (r.date > reportingDate && r.date <= repPlus365Str) {
-                if (data.isAdvance) {
-                    principalDueWithin12Months += (r.payment || 0);
-                } else {
-                    principalDueWithin12Months += ((r.payment || 0) - (r.interest || 0));
-                }
-            }
+        
+        const closingBalance = previousRowClosingPrincipal;
+        let currentLiab = 0;
+        if (activeRow) {
+            currentLiab = (activeRow.payment || 0) - (activeRow.interest || 0);
         }
-
-        let currentLiab = principalDueWithin12Months + proratedInterest;
-        if (currentLiab > totalLeaseLiability) {
-            currentLiab = totalLeaseLiability;
-        }
-
-        let nonCurrentLiab = previousRowClosingPrincipal + proratedInterest - currentLiab;
+        let nonCurrentLiab = closingBalance - currentLiab;
         if (nonCurrentLiab < 0) nonCurrentLiab = 0;
+
+        const totalLeaseLiability = closingBalance;
 
         let totalCashOutflow = 0;
         for (let r of selLiabRows) {
@@ -179,12 +177,9 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             }
         }
 
-        const d0 = reportingDate;
-        const d1 = addDays(d0, 365);
-        const d2 = addDays(d1, 365);
-        const d3 = addDays(d2, 365);
-        const d4 = addDays(d3, 365);
-        const d5 = addDays(d4, 365);
+        const futureRows = selLiabRows.filter(
+            (row: any) => new Date(row.date) > new Date(reportingDate)
+        );
 
         let band1_new = 0; // Not later than 1 year
         let band2_new = 0; // 1 to 2 years
@@ -193,27 +188,34 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         let band5_new = 0; // 4 to 5 years
         let band6_new = 0; // Later than 5 years
 
-        for (let r of selLiabRows) {
-            if (r.date > d0) {
-                const val = parseFloat(r.payment || r.leasePayment) || 0;
-                if (r.date <= d1) {
-                    band1_new += val;
-                } else if (r.date <= d2) {
-                    band2_new += val;
-                } else if (r.date <= d3) {
-                    band3_new += val;
-                } else if (r.date <= d4) {
-                    band4_new += val;
-                } else if (r.date <= d5) {
-                    band5_new += val;
-                } else {
-                    band6_new += val;
-                }
+        futureRows.forEach((row: any, index: number) => {
+            const bandNumber = index + 1;
+            const amount = row.payment || 0;
+            if (bandNumber === 1) {
+                band1_new += amount;
+            } else if (bandNumber === 2) {
+                band2_new += amount;
+            } else if (bandNumber === 3) {
+                band3_new += amount;
+            } else if (bandNumber === 4) {
+                band4_new += amount;
+            } else if (bandNumber === 5) {
+                band5_new += amount;
+            } else {
+                band6_new += amount;
             }
-        }
+        });
 
-        const totalUndiscounted = band1_new + band2_new + band3_new + band4_new + band5_new + band6_new;
-        const futureFinance = Math.max(0, totalUndiscounted - totalLeaseLiability);
+        const totalUndiscounted = futureRows.reduce((sum: number, r: any) => sum + (r.payment || 0), 0);
+        
+        const lastRowBeforeOrOn = [...selLiabRows]
+            .reverse()
+            .find((row: any) => new Date(row.date) <= new Date(reportingDate));
+        const closingBalanceValue = lastRowBeforeOrOn 
+            ? (lastRowBeforeOrOn.closingBalance ?? lastRowBeforeOrOn.closing ?? 0) 
+            : (data.PV || 0);
+
+        const futureFinance = Math.max(0, totalUndiscounted - closingBalanceValue);
 
         html += `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
