@@ -217,11 +217,11 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
       periodDates.push({ date: dateStr, journalDate: jDateStr });
       if (p < n) {
-          liabilityRows[p].date = dateStr;
+          liabilityRows[p].date = jDateStr;
           (liabilityRows[p] as any).journalDate = jDateStr;
       }
       if (p < depPeriods) {
-          rouRows[p].date = dateStr;
+          rouRows[p].date = jDateStr;
       }
   }
 
@@ -291,7 +291,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               addLiabilityRows.push({
                   period: i,
-                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
+                  date: jDate,
                   openingBalance: openBal,
                   opening: openBal,
                   interest: interest,
@@ -326,7 +326,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               addRouRows.push({
                   period: i,
-                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
+                  date: jDate,
                   opening: openROU,
                   depreciation: dep,
                   closing: closingROU,
@@ -549,7 +549,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               postLiabilityRows.push({
                   period: i,
-                  date: rDate,
+                  date: jDate,
                   openingBalance: openBal,
                   opening: openBal,
                   interest: interest,
@@ -587,7 +587,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               postRouRows.push({
                   period: i,
-                  date: rDate,
+                  date: jDate,
                   opening: openROU,
                   depreciation: dep,
                   closing: closingROU,
@@ -1562,10 +1562,18 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   const stepMonths = freq === 12 ? 1 : (freq === 4 ? 3 : 12);
   for (let p = 0; p < periods; p++) {
       const dateStr = getClampedDate(transDate, p * stepMonths);
-      const jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
-      slbLiabilityRows[p].date = dateStr;
+      let jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
+      
+      const periodEnd = new Date(jDateStr);
+      periodEnd.setDate(periodEnd.getDate() - 1);
+      const yyyy = periodEnd.getFullYear();
+      const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+      const dd = String(periodEnd.getDate()).padStart(2, '0');
+      jDateStr = `${yyyy}-${mm}-${dd}`;
+
+      slbLiabilityRows[p].date = jDateStr;
       (slbLiabilityRows[p] as any).journalDate = jDateStr;
-      slbRouRows[p].date = dateStr;
+      slbRouRows[p].date = jDateStr;
   }
 
   const journalEntries: JournalEntry[] = [];
