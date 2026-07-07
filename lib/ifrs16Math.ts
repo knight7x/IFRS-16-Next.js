@@ -206,7 +206,15 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
   const maxPeriods = Math.max(n, depPeriods);
   for (let p = 0; p < maxPeriods; p++) {
       const dateStr = getClampedDate(commDateStr, p * stepMonths);
-      const jDateStr = getClampedDate(commDateStr, (p + 1) * stepMonths);
+      let jDateStr = getClampedDate(commDateStr, (p + 1) * stepMonths);
+      
+      const periodEnd = new Date(jDateStr);
+      periodEnd.setDate(periodEnd.getDate() - 1);
+      const yyyy = periodEnd.getFullYear();
+      const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+      const dd = String(periodEnd.getDate()).padStart(2, '0');
+      jDateStr = `${yyyy}-${mm}-${dd}`;
+
       periodDates.push({ date: dateStr, journalDate: jDateStr });
       if (p < n) {
           liabilityRows[p].date = dateStr;
@@ -273,6 +281,14 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
               if (Math.abs(openBal) < 0.0001) openBal = 0.00;
 
               addInterestTotal += interest;
+              let jDate = getClampedDate(modDateStr, i * stepMonths);
+              const periodEnd = new Date(jDate);
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              jDate = `${yyyy}-${mm}-${dd}`;
+
               addLiabilityRows.push({
                   period: i,
                   date: getClampedDate(modDateStr, (i - 1) * stepMonths),
@@ -283,7 +299,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
                   closingBalance: closing,
                   closing: closing,
                   // @ts-ignore
-                  journalDate: getClampedDate(modDateStr, i * stepMonths)
+                  journalDate: jDate
               });
               openBal = closing;
           }
@@ -300,6 +316,14 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
                   dep = openROU;
                   closingROU = 0;
               }
+              let jDate = getClampedDate(modDateStr, i * stepMonths);
+              const periodEnd = new Date(jDate);
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              jDate = `${yyyy}-${mm}-${dd}`;
+
               addRouRows.push({
                   period: i,
                   date: getClampedDate(modDateStr, (i - 1) * stepMonths),
@@ -307,7 +331,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
                   depreciation: dep,
                   closing: closingROU,
                   // @ts-ignore
-                  journalDate: getClampedDate(modDateStr, i * stepMonths)
+                  journalDate: jDate
               });
               openROU = closingROU;
           }
@@ -515,7 +539,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               postInterestTotal += interest;
               const rDate = getClampedDate(modDateStr, (i - 1) * stepMonths);
-              const jDate = getClampedDate(modDateStr, i * stepMonths);
+              let jDate = getClampedDate(modDateStr, i * stepMonths);
+              const periodEnd = new Date(jDate);
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              jDate = `${yyyy}-${mm}-${dd}`;
 
               postLiabilityRows.push({
                   period: i,
@@ -547,7 +577,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
               }
 
               const rDate = getClampedDate(modDateStr, (i - 1) * stepMonths);
-              const jDate = getClampedDate(modDateStr, i * stepMonths);
+              let jDate = getClampedDate(modDateStr, i * stepMonths);
+              const periodEnd = new Date(jDate);
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              jDate = `${yyyy}-${mm}-${dd}`;
 
               postRouRows.push({
                   period: i,
@@ -622,18 +658,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const lRow = liabilityRows[p];
           const rRow = rouRows[p];
           const periodNum = p + 1;
-          let rowDateStr = (lRow as any).journalDate;
-          if (!isAdvance) {
-              const periodEnd = new Date(commDateStr);
-              periodEnd.setMonth(
-                  periodEnd.getMonth() + (periodNum * stepMonths)
-              );
-              periodEnd.setDate(periodEnd.getDate() - 1);
-              const yyyy = periodEnd.getFullYear();
-              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
-              const dd = String(periodEnd.getDate()).padStart(2, '0');
-              rowDateStr = `${yyyy}-${mm}-${dd}`;
-          }
+          const rowDateStr = (lRow as any).journalDate;
 
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
@@ -644,7 +669,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           }
 
           if (rRow) {
-              pushJRow(!isAdvance ? rowDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
@@ -664,18 +689,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const rRow = rouRows[p];
           if (!lRow || lRow.date >= modData.modDate) break;
           const periodNum = p + 1;
-          let rowDateStr = (lRow as any).journalDate;
-          if (!isAdvance) {
-              const periodEnd = new Date(commDateStr);
-              periodEnd.setMonth(
-                  periodEnd.getMonth() + (periodNum * stepMonths)
-              );
-              periodEnd.setDate(periodEnd.getDate() - 1);
-              const yyyy = periodEnd.getFullYear();
-              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
-              const dd = String(periodEnd.getDate()).padStart(2, '0');
-              rowDateStr = `${yyyy}-${mm}-${dd}`;
-          }
+          const rowDateStr = (lRow as any).journalDate;
 
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
@@ -687,7 +701,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           }
 
           if (rRow) {
-              pushJRow(!isAdvance ? rowDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
@@ -756,24 +770,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const lRow = modData.postLiabilityRows[p];
           const rRow = modData.postRouRows[p];
           const isLastPeriod = (p === modData.postLiabilityRows.length - 1);
-          let entryDateStr = isAdvance ? lRow.date : (lRow as any).journalDate;
-          if (!isAdvance) {
-              const periodEnd = new Date(modData.modDate);
-              periodEnd.setMonth(
-                  periodEnd.getMonth() + (lRow.period * stepMonths)
-              );
-              periodEnd.setDate(periodEnd.getDate() - 1);
-              const yyyy = periodEnd.getFullYear();
-              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
-              const dd = String(periodEnd.getDate()).padStart(2, '0');
-              entryDateStr = `${yyyy}-${mm}-${dd}`;
-          }
+          const entryDateStr = (lRow as any).journalDate;
 
           pushJRow(entryDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           if (rRow) {
-              pushJRow(!isAdvance ? entryDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(entryDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
@@ -1622,3 +1625,14 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
       journalEntries
   };
 }
+
+export function calculateCurrentLiability(timing: string, nextPeriodPayment: number, nextPeriodInterest: number): number {
+  let currentLiability = 0;
+  if (timing === 'Advance') {
+    currentLiability = nextPeriodPayment;
+  } else {
+    currentLiability = nextPeriodPayment - nextPeriodInterest;
+  }
+  return currentLiability;
+}
+

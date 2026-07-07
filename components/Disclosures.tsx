@@ -79,7 +79,11 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         const repPlus365Str = addDays(reportingDate, 365);
         for (let r of selLiabRows) {
             if (r.date > reportingDate && r.date <= repPlus365Str) {
-                currentLiab += (r.payment - r.interest);
+                if (data.isAdvance) {
+                    currentLiab += r.payment;
+                } else {
+                    currentLiab += (r.payment - r.interest);
+                }
             }
         }
 
