@@ -68,27 +68,12 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         const selIBR = modIsActive ? (lesseeModData.newIBR !== undefined ? lesseeModData.newIBR : data.ibr) : data.ibr;
         const selTerm = modIsActive ? (lesseeModData.newTerm !== undefined ? lesseeModData.newTerm : data.term) : data.term;
 
-        let liabAtRep = modIsActive ? (lesseeModData.NewPV !== undefined ? lesseeModData.NewPV : (lesseeModData.PV !== undefined ? lesseeModData.PV : data.PV)) : data.PV;
-        let lastRow = null;
-        for (let r of selLiabRows) {
-            if (r.date <= reportingDate) lastRow = r;
-        }
-        if (lastRow) liabAtRep = lastRow.closingBalance ?? lastRow.closing;
-
-        let currentLiab = 0;
-        const repPlus365Str = addDays(reportingDate, 365);
-        for (let r of selLiabRows) {
-            if (r.date > reportingDate && r.date <= repPlus365Str) {
-                if (data.isAdvance) {
-                    currentLiab += r.payment;
-                } else {
-                    currentLiab += (r.payment - r.interest);
-                }
-            }
-        }
-
         let initialROU = modIsActive ? (lesseeModData.adjustedROU !== undefined ? lesseeModData.adjustedROU : (lesseeModData.ROUAsset !== undefined ? lesseeModData.ROUAsset : data.ROUAsset)) : (data.rouRows.length > 0 ? data.rouRows[0].opening : data.ROUAsset);
-        
+        if (isSLB) {
+            const rouAsset = data.rouAsset !== undefined ? data.rouAsset : (data.ROUAsset !== undefined ? data.ROUAsset : 0);
+            initialROU = rouAsset;
+        }
+
         let accDep = 0;
         let accDepPrior = 0;
         let depForYear = 0;
@@ -97,102 +82,158 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             if (r.date <= repDateMinus365) accDepPrior += r.depreciation;
             if (r.date > repDateMinus365 && r.date <= reportingDate) depForYear += r.depreciation;
         }
+        if (isSLB) {
+            const accumulatedDepreciation = data.accumulatedDepreciation !== undefined ? data.accumulatedDepreciation : accDep;
+            accDep = accumulatedDepreciation;
+        }
 
-        let totalInterest = 0;
-        let totalCashOutflow = 0;
-        let exemptExpense = 0;
-        for (let r of selLiabRows) {
-            if (data.isAdvance) {
-                const accrualDate = new Date(r.date);
-                accrualDate.setDate(accrualDate.getDate() - 1);
-                const periodStart = new Date(repDateMinus365);
-                const repDateObj = new Date(reportingDate);
-                if (accrualDate >= periodStart && accrualDate <= repDateObj) {
-                    totalInterest += (r.interest || 0);
-                    exemptExpense += (r.rentExp || 0);
+        let rouCarrying = initialROU - accDep;
+
+        let previousRow = null;
+        let activeRow = null;
+        let activeIdx = -1;
+
+        for (let i = 0; i < selLiabRows.length; i++) {
+            const r = selLiabRows[i];
+            if (r.date > reportingDate) {
+                activeIdx = i;
+                break;
+            }
+        }
+
+        if (activeIdx !== -1) {
+            activeRow = selLiabRows[activeIdx];
+            previousRow = activeIdx > 0 ? selLiabRows[activeIdx - 1] : null;
+        } else {
+            if (selLiabRows.length > 0) {
+                previousRow = selLiabRows[selLiabRows.length - 1];
+                activeRow = null;
+            }
+        }
+
+        let prorationFactor = 0;
+        let totalDays = 1;
+        let elapsedDays = 0;
+        if (previousRow) {
+            const periodStart = previousRow.date;
+            const periodEnd = activeRow ? activeRow.date : (previousRow.journalDate || addDays(previousRow.date, 365));
+            const dStart = new Date(periodStart + 'T00:00:00Z');
+            const dEnd = new Date(periodEnd + 'T00:00:00Z');
+            const dRep = new Date(reportingDate + 'T00:00:00Z');
+
+            totalDays = Math.max(1, (dEnd.getTime() - dStart.getTime()) / (1000 * 3600 * 24));
+            elapsedDays = Math.max(0, (dRep.getTime() - dStart.getTime()) / (1000 * 3600 * 24));
+            prorationFactor = Math.min(1, elapsedDays / totalDays);
+        }
+
+        let activePeriodInterest = 0;
+        if (data.isAdvance) {
+            if (activeRow) {
+                activePeriodInterest = activeRow.interest || 0;
+            } else if (previousRow) {
+                activePeriodInterest = previousRow.interest || 0;
+            }
+        } else {
+            if (previousRow) {
+                activePeriodInterest = previousRow.interest || 0;
+            }
+        }
+
+        const proratedActiveInterest = activePeriodInterest * prorationFactor;
+
+        let interestRealizedEarlier = 0;
+        for (let i = 0; i < selLiabRows.length; i++) {
+            const r = selLiabRows[i];
+            const pEnd = (i + 1 < selLiabRows.length) ? selLiabRows[i + 1].date : (r.journalDate || addDays(r.date, 365));
+            if (pEnd <= reportingDate && pEnd > repDateMinus365) {
+                let pInterest = 0;
+                if (data.isAdvance) {
+                    pInterest = (i + 1 < selLiabRows.length) ? (selLiabRows[i + 1].interest || 0) : (r.interest || 0);
+                } else {
+                    pInterest = r.interest || 0;
                 }
-            } else {
-                if (r.date > repDateMinus365 && r.date <= reportingDate) {
-                    totalInterest += (r.interest || 0);
-                    exemptExpense += (r.rentExp || 0);
+                interestRealizedEarlier += pInterest;
+            }
+        }
+
+        let totalInterest = interestRealizedEarlier + proratedActiveInterest;
+
+        // Balance Sheet Liability
+        let previousRowClosingPrincipal = previousRow ? (previousRow.closingBalance ?? previousRow.closing ?? 0) : (data.PV || 0);
+        if (isSLB && !previousRow) {
+            previousRowClosingPrincipal = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
+        }
+        let totalLeaseLiability = previousRowClosingPrincipal + proratedActiveInterest;
+
+        let principalDueWithin12Months = 0;
+        const repPlus365Str = addDays(reportingDate, 365);
+        for (let r of selLiabRows) {
+            if (r.date > reportingDate && r.date <= repPlus365Str) {
+                if (data.isAdvance) {
+                    principalDueWithin12Months += (r.payment || 0);
+                } else {
+                    principalDueWithin12Months += ((r.payment || 0) - (r.interest || 0));
                 }
             }
         }
 
-        const freqMulti = data.frequency === 12 ? 12 : data.frequency === 4 ? 4 : data.frequency === 2 ? 2 : 1;
-        const liabilitySchedule = selLiabRows || [];
-        const year1CashOutflow = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.leasePayment) || parseFloat(row.payment) || 0), 0);
-        totalCashOutflow = year1CashOutflow;
-
-        const year1Interest = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.interestExpense || row.interest || 0)), 0);
-        totalInterest = year1Interest;
-
-        let band1 = 0, band2 = 0, band3 = 0;
-        let totalUndiscounted = 0;
-        let futureFinance = 0;
-
-        if (isSLB) {
-            const rouAsset = data.rouAsset !== undefined ? data.rouAsset : (data.ROUAsset !== undefined ? data.ROUAsset : 0);
-            initialROU = rouAsset;
-
-            const accumulatedDepreciation = data.accumulatedDepreciation !== undefined ? data.accumulatedDepreciation : accDep;
-            accDep = accumulatedDepreciation;
-
-            const savedSlbInputsStr = typeof window !== 'undefined' ? sessionStorage.getItem('slb-inputs') : null;
-            const inputs = savedSlbInputsStr ? JSON.parse(savedSlbInputsStr) : {
-                frequency: data.frequency === 12 ? 'Monthly' : data.frequency === 4 ? 'Quarterly' : data.frequency === 2 ? 'Semi-Annually' : 'Annually'
-            };
-
-            const liabilitySchedule = data.liabilityRows || [];
-            const freqMulti = inputs.frequency === 'Monthly' ? 12 : inputs.frequency === 'Quarterly' ? 4 : inputs.frequency === 'Semi-Annually' ? 2 : 1;
-
-            const year1Interest = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (row.interestExpense !== undefined ? row.interestExpense : (row.interest || 0)), 0);
-
-            totalInterest = year1Interest;
-
-            const year1CashOutflow = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.leasePayment) || parseFloat(row.payment) || 0), 0);
-            totalCashOutflow = year1CashOutflow;
-
-            const rawPv = data.rawPv !== undefined ? data.rawPv : (data.PV + (data.financialLiability || 0));
-            liabAtRep = rawPv;
-
-            const pmt = parseFloat(inputs.paymentAmount || inputs.payment) || 0;
-            const years = parseInt(inputs.leaseTerm || inputs.term) || 0;
-            const totalPeriods = years * freqMulti;
-
-            band1 = pmt * Math.min(freqMulti, totalPeriods);
-            band2 = pmt * Math.max(0, Math.min(totalPeriods - freqMulti, 4 * freqMulti));
-            band3 = pmt * Math.max(0, totalPeriods - 5 * freqMulti);
-            totalUndiscounted = pmt * totalPeriods;
-            futureFinance = (pmt * totalPeriods) - rawPv;
+        let currentLiab = principalDueWithin12Months + proratedActiveInterest;
+        if (currentLiab > totalLeaseLiability) {
+            currentLiab = totalLeaseLiability;
         }
 
-        let nonCurrentLiab = liabAtRep - currentLiab;
+        let nonCurrentLiab = totalLeaseLiability - currentLiab;
         if (nonCurrentLiab < 0) nonCurrentLiab = 0;
 
-        let rouCarrying = initialROU - accDep;
-
-        if (!isSLB) {
-            const remainingSchedule = liabilitySchedule.slice(freqMulti);
-            let b1 = 0;
-            let b2 = 0;
-            let b3 = 0;
-            remainingSchedule.forEach((r: any, index: number) => {
-                const val = parseFloat(r.leasePayment) || parseFloat(r.payment) || 0;
-                if (index < freqMulti) {
-                    b1 += val;
-                } else if (index < 5 * freqMulti) {
-                    b2 += val;
-                } else {
-                    b3 += val;
-                }
-            });
-            band1 = b1;
-            band2 = b2;
-            band3 = b3;
-            totalUndiscounted = band1 + band2 + band3;
-            futureFinance = totalUndiscounted - liabAtRep;
+        let totalCashOutflow = 0;
+        for (let r of selLiabRows) {
+            if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                totalCashOutflow += (r.payment || 0);
+            }
         }
+
+        let exemptExpense = 0;
+        for (let r of selLiabRows) {
+            if (r.date > repDateMinus365 && r.date <= reportingDate) {
+                exemptExpense += (r.rentExp || 0);
+            }
+        }
+
+        const d0 = reportingDate;
+        const d1 = addDays(d0, 365);
+        const d2 = addDays(d1, 365);
+        const d3 = addDays(d2, 365);
+        const d4 = addDays(d3, 365);
+        const d5 = addDays(d4, 365);
+
+        let band1_new = 0; // Not later than 1 year
+        let band2_new = 0; // 1 to 2 years
+        let band3_new = 0; // 2 to 3 years
+        let band4_new = 0; // 3 to 4 years
+        let band5_new = 0; // 4 to 5 years
+        let band6_new = 0; // Later than 5 years
+
+        for (let r of selLiabRows) {
+            if (r.date > d0) {
+                const val = parseFloat(r.payment || r.leasePayment) || 0;
+                if (r.date <= d1) {
+                    band1_new += val;
+                } else if (r.date <= d2) {
+                    band2_new += val;
+                } else if (r.date <= d3) {
+                    band3_new += val;
+                } else if (r.date <= d4) {
+                    band4_new += val;
+                } else if (r.date <= d5) {
+                    band5_new += val;
+                } else {
+                    band6_new += val;
+                }
+            }
+        }
+
+        const totalUndiscounted = band1_new + band2_new + band3_new + band4_new + band5_new + band6_new;
+        const futureFinance = Math.max(0, totalUndiscounted - totalLeaseLiability);
 
         html += `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
@@ -353,12 +394,15 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             <table class="w-full text-sm font-tabular-nums">
                 <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                 <tbody>
-                    <tr><td class="py-1">Not later than one year</td><td class="text-right">${formatNumber(band1)}</td></tr>
-                    <tr><td class="py-1">Later than 1 year, not later than 5 years</td><td class="text-right">${formatNumber(band2)}</td></tr>
-                    <tr><td class="py-1">Later than five years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(band3)}</td></tr>
+                    <tr><td class="py-1">Not later than 1 year</td><td class="text-right">${formatNumber(band1_new)}</td></tr>
+                    <tr><td class="py-1">1 to 2 years</td><td class="text-right">${formatNumber(band2_new)}</td></tr>
+                    <tr><td class="py-1">2 to 3 years</td><td class="text-right">${formatNumber(band3_new)}</td></tr>
+                    <tr><td class="py-1">3 to 4 years</td><td class="text-right">${formatNumber(band4_new)}</td></tr>
+                    <tr><td class="py-1">4 to 5 years</td><td class="text-right">${formatNumber(band5_new)}</td></tr>
+                    <tr><td class="py-1">Later than 5 years</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(band6_new)}</td></tr>
                     <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium">${formatNumber(totalUndiscounted)}</td></tr>
                     <tr><td class="py-1">Less: Future finance charges</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">(${formatNumber(futureFinance)})</td></tr>
-                    <tr><td class="py-1 font-medium">Present value of lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(liabAtRep)}</td></tr>
+                    <tr><td class="py-1 font-medium">Present value of lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalLeaseLiability)}</td></tr>
                 </tbody>
             </table>
         </div>`;
