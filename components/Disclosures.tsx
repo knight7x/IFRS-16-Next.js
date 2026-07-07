@@ -113,11 +113,12 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                     exemptExpense += (r.rentExp || 0);
                 }
             }
-            const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
-            if (pDate > repDateMinus365 && pDate <= reportingDate) {
-                totalCashOutflow += r.payment;
-            }
         }
+
+        const freqMulti = data.frequency === 12 ? 12 : data.frequency === 4 ? 4 : data.frequency === 2 ? 2 : 1;
+        const liabilitySchedule = selLiabRows || [];
+        const year1CashOutflow = liabilitySchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.leasePayment) || parseFloat(row.payment) || 0), 0);
+        totalCashOutflow = year1CashOutflow;
 
         let band1 = 0, band2 = 0, band3 = 0;
         let totalUndiscounted = 0;
@@ -165,15 +166,23 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
         let rouCarrying = initialROU - accDep;
 
         if (!isSLB) {
-            const repPlus1825Str = addDays(reportingDate, 1825);
-            for (let r of selLiabRows) {
-                const pDate = data.isAdvance ? r.date : (r.journalDate ?? r.date);
-                if (pDate > reportingDate) {
-                    if (pDate <= repPlus365Str) band1 += r.payment;
-                    else if (pDate <= repPlus1825Str) band2 += r.payment;
-                    else band3 += r.payment;
+            const remainingSchedule = liabilitySchedule.slice(freqMulti);
+            let b1 = 0;
+            let b2 = 0;
+            let b3 = 0;
+            remainingSchedule.forEach((r: any, index: number) => {
+                const val = parseFloat(r.leasePayment) || parseFloat(r.payment) || 0;
+                if (index < freqMulti) {
+                    b1 += val;
+                } else if (index < 5 * freqMulti) {
+                    b2 += val;
+                } else {
+                    b3 += val;
                 }
-            }
+            });
+            band1 = b1;
+            band2 = b2;
+            band3 = b3;
             totalUndiscounted = band1 + band2 + band3;
             futureFinance = totalUndiscounted - liabAtRep;
         }
