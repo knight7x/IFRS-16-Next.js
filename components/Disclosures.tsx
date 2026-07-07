@@ -337,28 +337,25 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
     } else {
         // LESSOR DISCLOSURES
         if (data.classification === 'operating') {
-            let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
+            const savedLessorInputsStr = typeof window !== 'undefined' ? sessionStorage.getItem('lessor-inputs') : null;
+            const inputs = savedLessorInputsStr ? JSON.parse(savedLessorInputsStr) : { frequency: 'Annually' };
 
-            for (let r of data.lessorRows) {
-                const pDate = r.date;
-                if (pDate > reportingDate) {
-                    if (pDate <= r1) y1 += r.cash;
-                    else if (pDate <= r2) y2 += r.cash;
-                    else if (pDate <= r3) y3 += r.cash;
-                    else if (pDate <= r4) y4 += r.cash;
-                    else if (pDate <= r5) y5 += r.cash;
-                    else y6 += r.cash;
-                }
-            }
-            let totalUndiscounted = y1+y2+y3+y4+y5+y6;
+            const freqMulti = inputs.frequency === 'Monthly' ? 12 : inputs.frequency === 'Quarterly' ? 4 : inputs.frequency === 'Semi-Annually' ? 2 : 1;
 
-            let totalIncome = data.sociLeaseIncome !== undefined ? data.sociLeaseIncome : (data.periodicIncome || 0);
-            let totalAssetDep = data.sociAssetDep !== undefined ? data.sociAssetDep : (data.periodicDepreciation || 0);
+            const pmt = parseFloat(inputs.paymentAmount) || 0;
+            const years = parseInt(inputs.leaseTerm) || parseInt(inputs.term) || 0;
+            const annualPayment = pmt * freqMulti;
+            const totalUndiscounted = annualPayment * years;
+
+            const operatingSchedule = data.lessorRows || [];
+            const depreciationSchedule = data.depRows || [];
+
+            const year1Income = operatingSchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.rentalIncomeRecognized || row.rentalIncome || row.income || 0)), 0);
+
+            const year1Dep = depreciationSchedule.slice(0, freqMulti).reduce((sum: number, row: any) => sum + (parseFloat(row.depreciationExpense || row.depreciation || 0)), 0);
+
+            let totalIncome = year1Income;
+            let totalAssetDep = year1Dep;
             let totalIdcAmort = data.sociIdcAmort !== undefined ? data.sociIdcAmort : (data.idcAmortPerYear || 0);
             
             let accDep = data.accumulatedDepreciation !== undefined 
@@ -377,9 +374,6 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             let capitalizedIDC = data.capitalizedIDC || 0;
             let nbv = assetCost + capitalizedIDC - accDep;
 
-            const futureRows = data.lessorRows.filter((row: any) => new Date(row.date) > new Date(reportingDate));
-            const opTotal = futureRows.reduce((sum: number, row: any) => sum + (row.payment || row.cash || 0), 0);
-
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note — Operating Lease Assets & Income</h3>
@@ -390,10 +384,10 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <table class="w-full text-sm mb-6 font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
                     <tbody>
-                        ${futureRows.map((row: any, index: number, arr: any[]) => 
-                            `<tr><td class="py-1">Year ${index + 1}</td><td class="text-right${index === arr.length - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(row.payment || row.cash || 0)}</td></tr>`
+                        ${Array.from({ length: years }).map((_, index) => 
+                            `<tr><td class="py-1">Year ${index + 1}</td><td class="text-right${index === years - 1 ? ' border-b border-slate-300 dark:border-[#343536]' : ''}">${formatNumber(annualPayment)}</td></tr>`
                         ).join('')}
-                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(opTotal)}</td></tr>
+                        <tr><td class="py-1 font-medium">Total undiscounted lease payments</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(totalUndiscounted)}</td></tr>
                     </tbody>
                 </table>
             </div>
