@@ -622,18 +622,29 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const lRow = liabilityRows[p];
           const rRow = rouRows[p];
           const periodNum = p + 1;
-          const rowDateStr = (lRow as any).journalDate;
+          let rowDateStr = (lRow as any).journalDate;
+          if (!isAdvance) {
+              const periodEnd = new Date(commDateStr);
+              periodEnd.setMonth(
+                  periodEnd.getMonth() + (periodNum * stepMonths)
+              );
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              rowDateStr = `${yyyy}-${mm}-${dd}`;
+          }
 
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           if (!(isAdvance && periodNum === 1)) {
-              pushJRow(null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(!isAdvance ? rowDateStr : null, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           }
 
           if (rRow) {
-              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(!isAdvance ? rowDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
@@ -653,19 +664,30 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const rRow = rouRows[p];
           if (!lRow || lRow.date >= modData.modDate) break;
           const periodNum = p + 1;
-          const rowDateStr = (lRow as any).journalDate;
+          let rowDateStr = (lRow as any).journalDate;
+          if (!isAdvance) {
+              const periodEnd = new Date(commDateStr);
+              periodEnd.setMonth(
+                  periodEnd.getMonth() + (periodNum * stepMonths)
+              );
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              rowDateStr = `${yyyy}-${mm}-${dd}`;
+          }
 
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           const isModReplacedPayment = modData && isAdvance && (lRow as any).journalDate >= modData.modDate;
           if (!(isAdvance && periodNum === 1) && !isModReplacedPayment) {
-              pushJRow(null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(!isAdvance ? rowDateStr : null, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           }
 
           if (rRow) {
-              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(!isAdvance ? rowDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
@@ -734,23 +756,34 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const lRow = modData.postLiabilityRows[p];
           const rRow = modData.postRouRows[p];
           const isLastPeriod = (p === modData.postLiabilityRows.length - 1);
-          const entryDateStr = isAdvance ? lRow.date : (lRow as any).journalDate;
+          let entryDateStr = isAdvance ? lRow.date : (lRow as any).journalDate;
+          if (!isAdvance) {
+              const periodEnd = new Date(modData.modDate);
+              periodEnd.setMonth(
+                  periodEnd.getMonth() + (lRow.period * stepMonths)
+              );
+              periodEnd.setDate(periodEnd.getDate() - 1);
+              const yyyy = periodEnd.getFullYear();
+              const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
+              const dd = String(periodEnd.getDate()).padStart(2, '0');
+              entryDateStr = `${yyyy}-${mm}-${dd}`;
+          }
 
           pushJRow(entryDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           if (rRow) {
-              pushJRow(null, 'Depreciation Expense', rRow.depreciation, null, false);
+              pushJRow(!isAdvance ? entryDateStr : null, 'Depreciation Expense', rRow.depreciation, null, false);
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
           if (!isLastPeriod) {
               const nextPmtDate = isAdvance ? modData.postLiabilityRows[p+1].date : entryDateStr;
-              pushJRow(isAdvance ? nextPmtDate : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(isAdvance ? nextPmtDate : entryDateStr, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           } else {
               const finalPmtDate = isAdvance ? lRow.date : entryDateStr;
-              pushJRow(isAdvance ? finalPmtDate : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(isAdvance ? finalPmtDate : entryDateStr, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           }
 
