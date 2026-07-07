@@ -1575,12 +1575,27 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   const profit_loss = gainLossOnSale;
 
   const slbLiabilityRows: AmortizationRow[] = [];
+  const isAdvance = (inputs.timing as string) === 'Advance' || inputs.timing === 'advance';
+
+  slbLiabilityRows.push({
+      period: 0,
+      openingBalance: currentLiability,
+      opening: currentLiability,
+      interest: 0,
+      payment: 0,
+      closingBalance: currentLiability,
+      closing: currentLiability,
+      date: transDate,
+      // @ts-ignore
+      journalDate: transDate
+  });
+
   let openingBalance = currentLiability;
 
   for (let i = 1; i <= periods; i++) {
       let interest, principal, closing;
       if (i < periods) {
-          if ((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') {
+          if (isAdvance) {
               interest = (openingBalance - pmt) * effectiveRate;
           } else {
               interest = openingBalance * effectiveRate;
@@ -1588,7 +1603,7 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
           principal = pmt - interest;
           closing = openingBalance - principal;
       } else {
-          if ((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') {
+          if (isAdvance) {
               interest = (openingBalance - pmt) * effectiveRate;
           } else {
               interest = openingBalance * effectiveRate;
@@ -1613,6 +1628,16 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   let openingROU = rouAsset;
   const depPerPeriod = rouAsset / periods;
 
+  slbRouRows.push({
+      period: 0,
+      opening: openingROU,
+      depreciation: 0,
+      closing: openingROU,
+      date: transDate,
+      // @ts-ignore
+      journalDate: transDate
+  });
+
   for (let i = 1; i <= periods; i++) {
       let dep, closingROU;
       if (i < periods) {
@@ -1633,12 +1658,16 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   }
 
   const stepMonths = freq === 12 ? 1 : (freq === 4 ? 3 : 12);
-  for (let p = 0; p < periods; p++) {
-      const dateStr = getClampedDate(transDate, p * stepMonths);
-      const jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
-      slbLiabilityRows[p].date = dateStr;
+  for (let p = 1; p <= periods; p++) {
+      const rowDateStr = isAdvance 
+          ? getClampedDate(transDate, (p - 1) * stepMonths)
+          : getClampedDate(transDate, p * stepMonths);
+      const jDateStr = getClampedDate(transDate, p * stepMonths);
+      
+      slbLiabilityRows[p].date = rowDateStr;
       (slbLiabilityRows[p] as any).journalDate = jDateStr;
-      slbRouRows[p].date = dateStr;
+      slbRouRows[p].date = rowDateStr;
+      (slbRouRows[p] as any).journalDate = jDateStr;
   }
 
   const journalEntries: JournalEntry[] = [];
@@ -1656,28 +1685,27 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   if (classification === 'ABOVE' && excessProceeds > 0.005) pushJRow(null, 'Financial Liability', null, excessProceeds, true);
   if (profit_loss > 0.005) pushJRow(null, 'Profit on Disposal (P&L)', null, profit_loss, true);
 
-  if ((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') {
+  if (isAdvance) {
       pushSpacerRow();
       pushJRow(transDate, 'Lease Liability', pmt, null, false);
       pushJRow(null, 'Cash / Bank', null, pmt, true);
   }
   pushSpacerRow();
 
-  for (let p = 0; p < periods; p++) {
+  for (let p = 1; p <= periods; p++) {
       const lRow = slbLiabilityRows[p];
       const rRow = slbRouRows[p];
-      const periodNum = p + 1;
+      const periodNum = p;
       const rowDateStr = (lRow as any).journalDate;
 
       const periodStartDate = lRow.date;
       const periodEndDate = rowDateStr;
-      const timing = ((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') ? 'Advance' : 'Arrears';
-      let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+      let paymentDate = isAdvance ? periodStartDate : periodEndDate;
 
       pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
       pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
-      if (!(timing === 'Advance' && periodNum === 1)) {
+      if (!(isAdvance && periodNum === 1)) {
           pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
           pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
       }
@@ -1685,7 +1713,7 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
       pushJRow(rowDateStr, 'Depreciation Expense', rRow.depreciation, null, false);
       pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
 
-      if (p < periods - 1) pushSpacerRow();
+      if (p < periods) pushSpacerRow();
   }
 
   return {
