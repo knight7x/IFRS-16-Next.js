@@ -540,7 +540,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <div class="text-center mb-6">
-                    <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                    <h3 class="font-bold text-lg text-navy uppercase">${inputs.classification === 'Finance Lease' || inputs.classification === 'finance' ? 'FINANCE LEASE' : 'OPERATING LEASE'} - ${inputs.frequency.toUpperCase()}</h3>
                     <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Financial Position (Extract)</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">As at ${repDateStr}</p>
                 </div>
@@ -559,7 +559,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             html += `
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <div class="text-center mb-6">
-                    <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
+                    <h3 class="font-bold text-lg text-navy uppercase">${inputs.classification === 'Finance Lease' || inputs.classification === 'finance' ? 'FINANCE LEASE' : 'OPERATING LEASE'} - ${inputs.frequency.toUpperCase()}</h3>
                     <p class="font-semibold text-slate-700 dark:text-slate-300">Statement of Comprehensive Income (Extract)</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">For the year ended ${repDateStr}</p>
                 </div>
