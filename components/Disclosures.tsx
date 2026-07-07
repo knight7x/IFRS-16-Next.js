@@ -292,8 +292,21 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             </table>
         </div>`;
         } else {
-            let costOpening = initialROU;
-            let accDepAtYearStart = accDep - depForYear;
+            let openingBalanceCost = initialROU;
+            let additionsCost = 0.00;
+            let openingAccDep = accDep - depForYear;
+            let priorYearComparativeNBV = rouCarrying + depForYear;
+
+            const commencementDate = new Date(data.commencementDate);
+            const startOfReportingPeriod = new Date(repDateMinus365);
+
+            if (commencementDate >= startOfReportingPeriod) {
+                openingBalanceCost = 0.00;
+                additionsCost = initialROU;
+                openingAccDep = 0.00;
+                priorYearComparativeNBV = 0.00;
+            }
+
             rouNoteHtml = `
         <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
             <h3 class="font-bold text-md text-navy mb-4 border-b pb-2">Note 1 — Right-of-Use Asset</h3>
@@ -301,18 +314,18 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
                 <thead><tr><th class="text-left pb-2"></th><th class="text-right pb-2 w-32">${currSym}</th></tr></thead>
                 <tbody>
                     <tr><td class="font-semibold text-navy pt-2" colspan="2">COST</td></tr>
-                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(costOpening)}</td></tr>
-                    <tr><td class="pl-4 py-1">Additions</td><td class="text-right">0.00</td></tr>
-                    <tr><td class="pl-4 py-1 font-medium border-t border-slate-200 dark:border-[#343536]">Closing Balance</td><td class="text-right font-medium border-t border-slate-200 dark:border-[#343536]">${formatNumber(costOpening)}</td></tr>
+                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(openingBalanceCost)}</td></tr>
+                    <tr><td class="pl-4 py-1">Additions</td><td class="text-right">${formatNumber(additionsCost)}</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium border-t border-slate-200 dark:border-[#343536]">Closing Balance</td><td class="text-right font-medium border-t border-slate-200 dark:border-[#343536]">${formatNumber(openingBalanceCost + additionsCost)}</td></tr>
                     
                     <tr><td class="font-semibold text-navy pt-6" colspan="2">ACCUMULATED DEPRECIATION</td></tr>
-                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(accDepAtYearStart)}</td></tr>
+                    <tr><td class="pl-4 py-1">Opening Balance</td><td class="text-right">${formatNumber(openingAccDep)}</td></tr>
                     <tr><td class="pl-4 py-1">Charge for the year</td><td class="text-right border-b border-slate-300 dark:border-[#343536]">${formatNumber(depForYear)}</td></tr>
-                    <tr><td class="pl-4 py-1 font-medium">Closing Balance</td><td class="text-right font-medium">${formatNumber(accDep)}</td></tr>
+                    <tr><td class="pl-4 py-1 font-medium">Closing Balance</td><td class="text-right font-medium">${formatNumber(openingAccDep + depForYear)}</td></tr>
                     
                     <tr><td class="font-semibold text-navy pt-6" colspan="2">NET BOOK VALUE</td></tr>
                     <tr><td class="pl-4 py-1 font-medium">As at ${repDateStr}</td><td class="text-right font-medium border-b-4 border-double border-slate-400">${formatNumber(rouCarrying)}</td></tr>
-                    <tr><td class="pl-4 py-1 text-slate-500 dark:text-slate-400">As at ${formatDisplayDate(repDateMinus365)}</td><td class="text-right text-slate-500 dark:text-slate-400">${formatNumber(rouCarrying + depForYear)}</td></tr>
+                    <tr><td class="pl-4 py-1 text-slate-500 dark:text-slate-400">As at ${formatDisplayDate(repDateMinus365)}</td><td class="text-right text-slate-500 dark:text-slate-400">${formatNumber(priorYearComparativeNBV)}</td></tr>
                 </tbody>
             </table>
         </div>`;

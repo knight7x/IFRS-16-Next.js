@@ -660,11 +660,16 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const periodNum = p + 1;
           const rowDateStr = (lRow as any).journalDate;
 
+          const periodStartDate = lRow.date;
+          const periodEndDate = rowDateStr;
+          const timing = isAdvance ? 'Advance' : 'Arrears';
+          let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           if (!(isAdvance && periodNum === 1)) {
-              pushJRow(!isAdvance ? rowDateStr : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           }
 
@@ -691,12 +696,17 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
           const periodNum = p + 1;
           const rowDateStr = (lRow as any).journalDate;
 
+          const periodStartDate = lRow.date;
+          const periodEndDate = rowDateStr;
+          const timing = isAdvance ? 'Advance' : 'Arrears';
+          let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+
           pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
           pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
           const isModReplacedPayment = modData && isAdvance && (lRow as any).journalDate >= modData.modDate;
           if (!(isAdvance && periodNum === 1) && !isModReplacedPayment) {
-              pushJRow(!isAdvance ? rowDateStr : null, 'Lease Liability', lRow.payment!, null, false);
+              pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
               pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
           }
 
@@ -780,15 +790,13 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
               pushJRow(null, 'Accumulated Depreciation — ROU Asset', null, rRow.depreciation, true);
           }
 
-          if (!isLastPeriod) {
-              const nextPmtDate = isAdvance ? modData.postLiabilityRows[p+1].date : entryDateStr;
-              pushJRow(isAdvance ? nextPmtDate : entryDateStr, 'Lease Liability', lRow.payment!, null, false);
-              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
-          } else {
-              const finalPmtDate = isAdvance ? lRow.date : entryDateStr;
-              pushJRow(isAdvance ? finalPmtDate : entryDateStr, 'Lease Liability', lRow.payment!, null, false);
-              pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
-          }
+          const periodStartDate = lRow.date;
+          const periodEndDate = entryDateStr;
+          const timing = isAdvance ? 'Advance' : 'Arrears';
+          let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+
+          pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
+          pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
 
           if (p < modData.postLiabilityRows.length - 1) {
               pushSpacerRow();
@@ -1588,11 +1596,16 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
       const periodNum = p + 1;
       const rowDateStr = (lRow as any).journalDate;
 
+      const periodStartDate = lRow.date;
+      const periodEndDate = rowDateStr;
+      const timing = ((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') ? 'Advance' : 'Arrears';
+      let paymentDate = timing === 'Advance' ? periodStartDate : periodEndDate;
+
       pushJRow(rowDateStr, 'Interest Expense', lRow.interest!, null, false);
       pushJRow(null, 'Lease Liability', null, lRow.interest!, true);
 
-      if (!(((inputs.timing as string) === 'Advance' || inputs.timing === 'advance') && periodNum === 1)) {
-          pushJRow(rowDateStr, 'Lease Liability', lRow.payment!, null, false);
+      if (!(timing === 'Advance' && periodNum === 1)) {
+          pushJRow(paymentDate, 'Lease Liability', lRow.payment!, null, false);
           pushJRow(null, 'Cash / Bank', null, lRow.payment!, true);
       }
 
