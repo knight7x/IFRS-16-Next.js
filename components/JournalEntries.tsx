@@ -22,44 +22,34 @@ export default function JournalEntries({ entries, currency }: Props) {
           </tr>
         </thead>
         <tbody className="bg-white dark:bg-[#1A1A1B]">
-          {(() => {
-            let lastDate = "";
-            return entries.map((entry, i) => {
-              if (entry.isHeader) {
-                return (
-                  <tr key={i} className="bg-slate-50 dark:bg-[#030303] border-b border-slate-200 dark:border-[#343536]">
-                    <td colSpan={4} className="h-4"></td>
-                  </tr>
-                );
-              }
-              
-              let displayDate = "";
-              if (entry.date) {
-                lastDate = formatDisplayDate(entry.date);
-                displayDate = lastDate;
-              } else if (!entry.isCredit && entry.debit !== null && entry.debit !== undefined) {
-                // It's a new debit row (e.g. start of a new pair), so show the rolling date
-                displayDate = lastDate;
-              }
-              
+          {entries.map((entry, i, array) => {
+            if (entry.isHeader) {
               return (
-                <tr key={i} className="hover:bg-slate-50 dark:hover:bg-[#272729]">
-                  <td className="px-4 py-2 text-left font-semibold text-[#0B2545] dark:text-[#D7DADC] whitespace-nowrap">
-                    {displayDate}
-                  </td>
-                  <td className={`px-4 py-2 text-left ${entry.isCredit ? 'pl-9 text-slate-600 dark:text-slate-300' : 'font-medium text-slate-800 dark:text-[#D7DADC]'}`}>
-                    {entry.account}
-                  </td>
-                  <td className="px-4 py-2 text-slate-700 dark:text-slate-300">
-                    {entry.debit !== null && entry.debit !== undefined ? formatAccounting(entry.debit, currSym) : ''}
-                  </td>
-                  <td className="px-4 py-2 text-slate-700 dark:text-slate-300">
-                    {entry.credit !== null && entry.credit !== undefined ? formatAccounting(entry.credit, currSym) : ''}
-                  </td>
+                <tr key={i} className="bg-slate-50 dark:bg-[#030303] border-b border-slate-200 dark:border-[#343536]">
+                  <td colSpan={4} className="h-4"></td>
                 </tr>
               );
-            });
-          })()}
+            }
+            
+            const displayDate = entry.date ? formatDisplayDate(entry.date) : "";
+            
+            return (
+              <tr key={i} className="hover:bg-slate-50 dark:hover:bg-[#272729]">
+                <td className="px-4 py-2 text-left font-semibold text-[#0B2545] dark:text-[#D7DADC] whitespace-nowrap">
+                  {i > 0 && entry.date === array[i - 1].date ? "" : displayDate}
+                </td>
+                <td className={`px-4 py-2 text-left ${entry.isCredit ? 'pl-9 text-slate-600 dark:text-slate-300' : 'font-medium text-slate-800 dark:text-[#D7DADC]'}`}>
+                  {entry.account}
+                </td>
+                <td className="px-4 py-2 text-slate-700 dark:text-slate-300">
+                  {entry.debit !== null && entry.debit !== undefined ? formatAccounting(entry.debit, currSym) : ''}
+                </td>
+                <td className="px-4 py-2 text-slate-700 dark:text-slate-300">
+                  {entry.credit !== null && entry.credit !== undefined ? formatAccounting(entry.credit, currSym) : ''}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
