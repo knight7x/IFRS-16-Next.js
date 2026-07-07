@@ -1633,9 +1633,22 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   }
 
   const stepMonths = freq === 12 ? 1 : (freq === 4 ? 3 : 12);
+  const isAdvanceSLB = (inputs.timing as string) === 'Advance' || inputs.timing === 'advance';
   for (let p = 0; p < periods; p++) {
-      const dateStr = getClampedDate(transDate, p * stepMonths);
-      const jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
+      let dateStr = getClampedDate(transDate, (isAdvanceSLB ? p : p + 1) * stepMonths);
+      let jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
+
+      if (!isAdvanceSLB) {
+          const parts = dateStr.split('-');
+          const rowDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          rowDate.setDate(rowDate.getDate() - 1);
+          const yyyy = rowDate.getFullYear();
+          const mm = String(rowDate.getMonth() + 1).padStart(2, '0');
+          const dd = String(rowDate.getDate()).padStart(2, '0');
+          dateStr = `${yyyy}-${mm}-${dd}`;
+          jDateStr = dateStr;
+      }
+
       slbLiabilityRows[p].date = dateStr;
       (slbLiabilityRows[p] as any).journalDate = jDateStr;
       slbRouRows[p].date = dateStr;
