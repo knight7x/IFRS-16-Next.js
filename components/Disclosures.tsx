@@ -336,12 +336,15 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
 
     } else {
         // LESSOR DISCLOSURES
+        const savedLessorInputsStr = typeof window !== 'undefined' ? sessionStorage.getItem('lessor-inputs') : null;
+        const inputs = savedLessorInputsStr ? JSON.parse(savedLessorInputsStr) : { frequency: 'Annually', classification: data.classification === 'operating' ? 'operating' : 'finance', paymentAmount: '0' };
+        const freqMulti = inputs.frequency === 'Monthly' ? 12 : inputs.frequency === 'Quarterly' ? 4 : inputs.frequency === 'Semi-Annually' ? 2 : 1;
+
+        const isFinanceLease = inputs.classification === 'Finance Lease' || inputs.classification === 'finance';
+        const classificationLabel = isFinanceLease ? 'FINANCE LEASE' : 'OPERATING LEASE';
+        const frequencyLabel = (inputs.frequency || '').toUpperCase();
+
         if (data.classification === 'operating') {
-            const savedLessorInputsStr = typeof window !== 'undefined' ? sessionStorage.getItem('lessor-inputs') : null;
-            const inputs = savedLessorInputsStr ? JSON.parse(savedLessorInputsStr) : { frequency: 'Annually' };
-
-            const freqMulti = inputs.frequency === 'Monthly' ? 12 : inputs.frequency === 'Quarterly' ? 4 : inputs.frequency === 'Semi-Annually' ? 2 : 1;
-
             const pmt = parseFloat(inputs.paymentAmount) || 0;
             const years = parseInt(inputs.leaseTerm) || parseInt(inputs.term) || 0;
             const annualPayment = pmt * freqMulti;
@@ -394,7 +397,7 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             <div class="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] rounded-xl p-6 shadow-sm mb-6 print-card">
                 <div class="text-center mb-6">
                     <h3 class="font-bold text-lg text-navy uppercase">${entityName}</h3>
-                    <p class="font-semibold text-slate-700 dark:text-slate-300">Financial Statements Extract (Operating Lease)</p>
+                    <p class="font-semibold text-slate-700 dark:text-slate-300">Financial Statements Extract (${classificationLabel} - ${frequencyLabel})</p>
                 </div>
                 <table class="w-full text-sm font-tabular-nums">
                     <thead><tr><th class="text-left pb-2 border-b"></th><th class="text-right pb-2 border-b w-32">${currSym}</th></tr></thead>
@@ -433,20 +436,16 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const remainingRows = data.lessorRows.filter((r: any) => r.date > reportingDate);
             const remainingTerm = remainingRows.length > 0 ? (remainingRows.length / (data.frequency as number)) : 0;
 
-            let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
-            const r1 = addDays(reportingDate, 365);
-            const r2 = addDays(reportingDate, 730);
-            const r3 = addDays(reportingDate, 1095);
-            const r4 = addDays(reportingDate, 1460);
-            const r5 = addDays(reportingDate, 1825);
+            const annualPayment = (parseFloat(inputs.paymentAmount) || 0) * freqMulti;
 
+            let y1=0, y2=0, y3=0, y4=0, y5=0, y6=0;
             remainingRows.forEach((r: any, index: number) => {
-                const bandNumber = index + 1;
-                if (bandNumber === 1) y1 += r.payment;
-                else if (bandNumber === 2) y2 += r.payment;
-                else if (bandNumber === 3) y3 += r.payment;
-                else if (bandNumber === 4) y4 += r.payment;
-                else if (bandNumber === 5) y5 += r.payment;
+                const yearIndex = Math.floor(index / freqMulti);
+                if (yearIndex === 0) y1 += r.payment;
+                else if (yearIndex === 1) y2 += r.payment;
+                else if (yearIndex === 2) y3 += r.payment;
+                else if (yearIndex === 3) y4 += r.payment;
+                else if (yearIndex === 4) y5 += r.payment;
                 else y6 += r.payment;
             });
 
@@ -480,11 +479,11 @@ export default function Disclosures({ entityName, reportingDate, setEntityName, 
             const freqText = freqMap[data.frequency as number] || 'periodic';
 
             const maturityBands = [
-                { label: '1 year', amount: y1 },
-                { label: '2 years', amount: y2 },
-                { label: '3 years', amount: y3 },
-                { label: '4 years', amount: y4 },
-                { label: '5 years', amount: y5 },
+                { label: 'Year 1', amount: y1 },
+                { label: 'Year 2', amount: y2 },
+                { label: 'Year 3', amount: y3 },
+                { label: 'Year 4', amount: y4 },
+                { label: 'Year 5', amount: y5 },
                 { label: 'More than 5 years', amount: y6 }
             ].filter(b => b.amount > 0);
 
