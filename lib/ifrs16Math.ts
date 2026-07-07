@@ -141,40 +141,63 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
   let openingBalance = PV;
   let totalInterest = 0;
 
-  for (let i = 1; i <= n; i++) {
-      let interest, principal, closing;
-      let currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
-
-      if (i < n) {
-          if (isAdvance) {
-              interest = (openingBalance - PMT) * r;
-          } else {
-              interest = openingBalance * r;
-          }
-          principal = currentPMT - interest;
-          closing = openingBalance - principal;
-      } else {
-          if (isAdvance) {
-              interest = (openingBalance - PMT) * r;
-          } else {
-              interest = openingBalance * r;
-          }
-          closing = 0;
-          principal = openingBalance;
-      }
-
-      totalInterest += interest;
-
+  if (isAdvance) {
+      const firstPayment = PMT;
+      const day1Closing = PV - firstPayment;
       liabilityRows.push({
           date: '',
-          period: i,
-          openingBalance: openingBalance,
-          interest: interest,
-          payment: currentPMT,
-          closingBalance: closing
+          period: 1,
+          openingBalance: PV,
+          interest: 0,
+          payment: firstPayment,
+          closingBalance: day1Closing
       });
+      openingBalance = day1Closing;
 
-      openingBalance = closing;
+      for (let i = 2; i <= n; i++) {
+          const interest = openingBalance * r;
+          const currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
+          const closing = (i === n) ? 0 : (openingBalance + interest - currentPMT);
+          totalInterest += interest;
+
+          liabilityRows.push({
+              date: '',
+              period: i,
+              openingBalance: openingBalance,
+              interest: interest,
+              payment: currentPMT,
+              closingBalance: closing
+          });
+          openingBalance = closing;
+      }
+  } else {
+      for (let i = 1; i <= n; i++) {
+          let interest, principal, closing;
+          let currentPMT = (i === n) ? PMT + terminalCashFlow : PMT;
+
+          if (i < n) {
+              interest = openingBalance * r;
+              principal = currentPMT - interest;
+              closing = openingBalance - principal;
+          } else {
+              interest = openingBalance * r;
+              closing = 0;
+              principal = openingBalance;
+          }
+
+          totalInterest += interest;
+
+          liabilityRows.push({
+              date: '',
+              period: i,
+              openingBalance: openingBalance,
+              interest: interest,
+              payment: currentPMT,
+              closingBalance: closing
+          });
+
+          openingBalance = closing;
+      }
   }
 
   const rouRows: ROURow[] = [];
@@ -217,11 +240,11 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
       periodDates.push({ date: dateStr, journalDate: jDateStr });
       if (p < n) {
-          liabilityRows[p].date = jDateStr;
+          liabilityRows[p].date = dateStr;
           (liabilityRows[p] as any).journalDate = jDateStr;
       }
       if (p < depPeriods) {
-          rouRows[p].date = jDateStr;
+          rouRows[p].date = dateStr;
       }
   }
 
@@ -291,7 +314,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               addLiabilityRows.push({
                   period: i,
-                  date: jDate,
+                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
                   openingBalance: openBal,
                   opening: openBal,
                   interest: interest,
@@ -326,7 +349,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               addRouRows.push({
                   period: i,
-                  date: jDate,
+                  date: getClampedDate(modDateStr, (i - 1) * stepMonths),
                   opening: openROU,
                   depreciation: dep,
                   closing: closingROU,
@@ -549,7 +572,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               postLiabilityRows.push({
                   period: i,
-                  date: jDate,
+                  date: rDate,
                   openingBalance: openBal,
                   opening: openBal,
                   interest: interest,
@@ -587,7 +610,7 @@ export function calculateLessee(inputs: LesseeInputs): LesseeResult {
 
               postRouRows.push({
                   period: i,
-                  date: jDate,
+                  date: rDate,
                   opening: openROU,
                   depreciation: dep,
                   closing: closingROU,
@@ -1562,18 +1585,10 @@ export function calculateSaleAndLeaseback(inputs: SLBInputs): SLBResult {
   const stepMonths = freq === 12 ? 1 : (freq === 4 ? 3 : 12);
   for (let p = 0; p < periods; p++) {
       const dateStr = getClampedDate(transDate, p * stepMonths);
-      let jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
-      
-      const periodEnd = new Date(jDateStr);
-      periodEnd.setDate(periodEnd.getDate() - 1);
-      const yyyy = periodEnd.getFullYear();
-      const mm = String(periodEnd.getMonth() + 1).padStart(2, '0');
-      const dd = String(periodEnd.getDate()).padStart(2, '0');
-      jDateStr = `${yyyy}-${mm}-${dd}`;
-
-      slbLiabilityRows[p].date = jDateStr;
+      const jDateStr = getClampedDate(transDate, (p + 1) * stepMonths);
+      slbLiabilityRows[p].date = dateStr;
       (slbLiabilityRows[p] as any).journalDate = jDateStr;
-      slbRouRows[p].date = jDateStr;
+      slbRouRows[p].date = dateStr;
   }
 
   const journalEntries: JournalEntry[] = [];
