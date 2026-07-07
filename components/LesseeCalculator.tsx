@@ -60,6 +60,8 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
   });
 
   const [displayValues, setDisplayValues] = useState<Record<string, string>>({});
+  const [revisedPaymentAmount, setRevisedPaymentAmount] = useState<number | ''>('');
+  const [revisedDiscountRate, setRevisedDiscountRate] = useState<number | ''>('');
 
   useEffect(() => {
     const savedInputs = sessionStorage.getItem('lessee-inputs');
@@ -395,6 +397,19 @@ export default function LesseeCalculator({ entityName, setEntityName, reportingD
                       <input type="text" value={displayValues.penalty ?? (modInputs.penalty || '')} onChange={(e) => handleNumericChange(e, 'penalty', true)} onFocus={(e) => handleNumericFocus(e, 'penalty', modInputs.penalty)} onBlur={(e) => handleNumericBlur(e, 'penalty', modInputs.penalty)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
                     </div>
                 )}
+                </>
+            )}
+            
+            {(modInputs.modType === 'standard' || modInputs.modType === 'mixed_modification' || modInputs.modType === 'termination') && (
+                <>
+                <div className="flex flex-col justify-end gap-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Revised Payment Amount</label>
+                  <input type="number" placeholder="e.g., 120000" value={revisedPaymentAmount} onChange={(e) => setRevisedPaymentAmount(e.target.value === '' ? '' : Number(e.target.value))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+                </div>
+                <div className="flex flex-col justify-end gap-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Revised Discount Rate%</label>
+                  <input type="number" placeholder="e.g., 7" value={revisedDiscountRate} onChange={(e) => setRevisedDiscountRate(e.target.value === '' ? '' : Number(e.target.value))} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm dark:placeholder-slate-400 bg-white dark:bg-[#272729] dark:border-[#343536] dark:text-white" />
+                </div>
                 </>
             )}
             
