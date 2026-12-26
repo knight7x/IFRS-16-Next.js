@@ -15,8 +15,8 @@ export function amount(n: number, label: string, positive = false) {
 
 export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 export const periodsPerYear = (f: Frequency) => {
-  const value = { Monthly: 12, Quarterly: 4, Annually: 1 }[f];
-  check([1, 4, 12].includes(value), 'Select a payment frequency.');
+  const value = { Monthly: 12, Quarterly: 4, 'Semi-annually': 2, Annually: 1 }[f];
+  check([1, 2, 4, 12].includes(value), 'Select a payment frequency.');
   return value;
 };
 

@@ -10,11 +10,15 @@ export default function Disclosures({
   s,
   entity,
   date,
+  from,
+  problem,
   onEdit,
 }: {
   s?: Schedule;
   entity: string;
   date: string;
+  from: string;
+  problem: string;
   onEdit: (key: string, value: string) => void;
 }) {
   const { isSignedIn } = useUser();
@@ -39,6 +43,12 @@ export default function Disclosures({
   };
   function render(data: Schedule) {
     if (!generated) return null;
+    if (problem)
+      return (
+        <p className="error-msg" role="alert">
+          {problem}
+        </p>
+      );
     if (!date || date < data.commencementDate)
       return (
         <p className="notice mt-5" role="alert">
@@ -54,7 +64,7 @@ export default function Disclosures({
             {r.title} · {data.currency.slice(0, 3)}
           </p>
           <p className="hint mt-1">
-            {formatDisplayDate(r.from)} – {formatDisplayDate(r.date)} · Year ended {formatDisplayDate(date)}
+            {formatDisplayDate(r.from)} – {formatDisplayDate(r.date)}
           </p>
           <div className="grid lg:grid-cols-2 gap-6 mt-7">
             {r.sections.map((section) => (
@@ -114,9 +124,20 @@ export default function Disclosures({
               onChange={(e) => edit('reportingDate', e.target.value)}
             />
           </label>
+          {s.work && (
+            <label className="field">
+              Reporting period start (optional)
+              <input
+                type="date"
+                value={from}
+                max={date || undefined}
+                onChange={(e) => edit('reportFrom', e.target.value)}
+              />
+            </label>
+          )}
           <div className="flex flex-wrap items-center gap-3 col-span-full">
             <button className="primary">Generate extracts</button>
-            {generated && date >= s.commencementDate && (
+            {generated && !problem && date >= s.commencementDate && (
               <button type="button" className="secondary" onClick={() => window.print()}>
                 <Printer size={16} />
                 Print / save PDF
@@ -126,7 +147,9 @@ export default function Disclosures({
         </form>
       </section>
       {render(s)}
-      {s.additionalLeaseData && render(s.additionalLeaseData)}
+      {s.separateLeases?.map((item) => (
+        <div key={item.title}>{render(item)}</div>
+      ))}
     </div>
   );
 }

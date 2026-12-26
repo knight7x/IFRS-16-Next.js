@@ -1,5 +1,5 @@
 export type Mode = 'lessee' | 'lessor' | 'saleandleaseback';
-export type Frequency = 'Monthly' | 'Quarterly' | 'Annually';
+export type Frequency = 'Monthly' | 'Quarterly' | 'Semi-annually' | 'Annually';
 export type Timing = 'advance' | 'arrears';
 export type RateBasis = 'nominal' | 'effective';
 
@@ -24,6 +24,32 @@ export interface LesseeInputs extends CommonInputs {
   ownershipTransfer: boolean;
   exemptionType: 'none' | 'shortterm' | 'lowvalue';
   modification?: ModificationInputs;
+  events?: ModificationInputs[];
+  rent?: number[];
+  rentCredits?: number[];
+  upfrontExtra?: number;
+  prepaymentDate?: string;
+  terminalPenalty?: number;
+  otherOption?: boolean;
+  rateSource?: string;
+  implicitData?: { fairValue: number; lessorCosts: number; guaranteed: number; unguaranteed: number };
+  assetClass?: string;
+  leasePrice?: number;
+  servicePrice?: number;
+  combine?: boolean;
+  variable?: number[];
+  variablePayable?: boolean;
+  sublet?: number[];
+  model?: 'cost' | 'revaluation' | 'fair';
+  remainingValue?: number;
+  valuations?: { period: number; amount: number; reversal?: boolean }[];
+  provisionRate?: number;
+  settlement?: number;
+  reportDate?: string;
+  reportFrom?: string;
+  termNote?: string;
+  testNote?: string;
+  contractNote?: string;
 }
 
 export interface ModificationInputs {
@@ -35,6 +61,16 @@ export interface ModificationInputs {
   scopePct: number;
   penalty: number;
   revisedOption?: number;
+  availableDate?: string;
+  separateFrequency?: Frequency;
+  separateTiming?: Timing;
+  revisedGuarantee?: number;
+  revisedPenalty?: number;
+  rent?: number[];
+  indexFactor?: number;
+  revisedLife?: number;
+  leasePrice?: number;
+  servicePrice?: number;
 }
 
 export interface LessorInputs extends CommonInputs {
@@ -92,6 +128,9 @@ export interface AmortizationRow extends Period {
   upfront: number;
   terminal: number;
   principal: number;
+  periodicRate?: number;
+  service?: number;
+  credit?: number;
   closingBalance: number;
 }
 
@@ -99,11 +138,17 @@ export interface ROURow extends Period {
   opening: number;
   depreciation: number;
   idcExpense: number;
+  adjustment?: number;
+  assessed?: boolean;
+  pnl?: number;
+  oci?: number;
+  postPurchase?: boolean;
   closing: number;
 }
 
 export interface RentalRow extends Period {
   paymentDate: string;
+  credit?: number;
   opening: number;
   income: number;
   cash: number;
@@ -117,6 +162,7 @@ export interface JournalEntry {
   debit: number | null;
   credit: number | null;
   group: number;
+  description?: string;
 }
 
 export interface Change {
@@ -131,9 +177,40 @@ export interface Change {
   rate: number;
   originalRows: AmortizationRow[];
   originalROU: ROURow[];
+  kind?: string;
+  beforeRent?: number;
+  advance?: number;
+  removedLiability?: number;
+  removedAsset?: number;
+  remeasurement?: number;
+  termLost?: number;
+  additionalScope?: number;
 }
 
+export interface LeaseWork {
+  changes: Change[];
+  initial: [string, number][];
+  upfrontExtra: number;
+  prepaymentDate: string;
+  assetClass: string;
+  model: 'cost' | 'revaluation' | 'fair';
+  purchases: boolean;
+  variables: number[];
+  payable: boolean;
+  sublet: number[];
+  services: number[];
+  provision: (Period & { opening: number; interest: number; settled: number; closing: number })[];
+  basis: string[];
+  reportDate?: string;
+  reportFrom?: string;
+  option: number;
+  guarantee: number;
+  penalty: number;
+  exemption?: string;
+}
 export interface Schedule {
+  work?: LeaseWork;
+  separateLeases?: Schedule[];
   title: string;
   commencementDate: string;
   frequency: number;

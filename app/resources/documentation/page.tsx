@@ -26,7 +26,7 @@ export default function Page() {
         ],
         [
           'Dates, payments and rates',
-          'Enter the term in years. For 18 monthly payments, use 1.5 years and Monthly. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
+          'For 18 monthly payments, enter 1.5 years and Monthly. The lessee tab also accepts 18 months or 18 payment periods. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
           'lessee-parameters',
         ],
         [
@@ -36,7 +36,7 @@ export default function Page() {
         ],
         [
           'Lessee changes',
-          'Choose a date at the start of a later payment period. Enter the revised term remaining from that date. A CPI change uses the original rate. A floating rate reset uses the revised rate. Both keep the remaining term.\nFor a partial surrender, enter the percentage of scope lost and the revised remaining terms. Enter 100% for a full termination. A separately priced additional right can be measured independently if the paragraph 44 conditions are met. The model accepts one change per calculation.',
+          'Choose a date at the start of a later payment period. Enter the revised term remaining from that date. A CPI change uses the original rate. A floating rate reset uses the revised rate. Both keep the remaining term.\nFor a partial surrender, enter only the physical share given up. A shorter contractual term is measured separately. Enter 100% for full termination. A separately priced additional right is measured independently if the paragraph 44 conditions are met. Add changes in date order, one per payment boundary. Open the Changes table to see the liability before and after each advance.',
           'modification-types',
         ],
         [
@@ -46,7 +46,7 @@ export default function Page() {
         ],
         [
           'Reports and Excel',
-          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The year starts one day after the previous calendar anniversary. Interest and depreciation are prorated by actual days for part periods.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
+          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. For lessees you may also enter an interim period start. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
           'excel-export',
         ],
         [

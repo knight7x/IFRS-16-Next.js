@@ -26,6 +26,8 @@ import { useUser } from '@/components/Account';
 import { Field, FormContext } from '@/components/Fields';
 import { blank, restore, run, isMode, modes, example, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
+import { examples, lesseeExample } from '@/lib/lesseeExamples';
+import { eventPatch } from '@/lib/lesseeInputs';
 import { saveCalculation } from './actions';
 
 const tabs = { ...modes, disclosures: 'Disclosures', history: 'History' };
@@ -85,7 +87,10 @@ export default function Home() {
   const s = state.confirmed[mode] ? preview.result : undefined;
   const active = state.current;
   const activeDraft = state.drafts[active];
-  const reportSource = tab === 'disclosures' && state.confirmed[active] ? preview.result : undefined;
+  const reportSource =
+    tab === 'disclosures' && state.confirmed[active]
+      ? (preview.result ?? attempt(active, { ...activeDraft, reportingDate: '', reportFrom: '' }).result)
+      : undefined;
 
   useEffect(() => {
     const saved = read(accountKey);
@@ -151,24 +156,42 @@ export default function Home() {
   }
   function update(name: string, value: string) {
     editedInTab.current = true;
-    const info = ['reportingDate', 'entityName'].includes(name);
-    const patch: Draft = { [name]: value };
+    const info = ['reportingDate', 'entityName', 'reportFrom'].includes(name);
+    const patch: Draft = mode === 'lessee' ? eventPatch(d, name, value) : { [name]: value };
+    if (
+      name === 'assetModel' &&
+      d.valueSeries &&
+      !window.confirm('Clear entered valuation amounts when changing the measurement model?')
+    )
+      return;
+    if (name === 'assetModel') Object.assign(patch, { valueSeries: '', valueOn: 'false' });
     if (name === 'depreciationMethod') patch.usefulLife = '';
     if (name === 'exemptionType' && value !== 'none') {
       if (
         (d.purchaseOption ||
           d.grv ||
+          d.endPenalty ||
+          d.assetModel !== 'cost' ||
+          d.valueOn === 'true' ||
           d.lesseeIdc ||
           d.lesseeDismantling ||
           d.ownershipTransfer === 'true' ||
           d.modified === 'true') &&
-        !window.confirm(
-          'Clear purchase, guarantee, restoration, direct cost and change terms for the exemption?',
-        )
+        !window.confirm('Clear asset, end payment and modification terms to use the exemption?')
       )
         return;
       Object.assign(patch, {
         purchaseOption: '',
+        endPenalty: '',
+        hasOption: String(d.hasOption === 'true' || Number(d.purchaseOption?.replaceAll(',', '')) > 0),
+        trackProvision: 'false',
+        valueOn: 'false',
+        assetModel: 'cost',
+        residualAsset: '',
+        usefulLife: '',
+        valueSeries: '',
+        restoreCash: '',
+        provisionRate: '',
         grv: '',
         lesseeIdc: '',
         lesseeDismantling: '',
@@ -257,13 +280,15 @@ export default function Home() {
         for (const tag of ['inputs', 'result']) sessionStorage.removeItem(k + '-' + tag);
     } catch {}
   }
-  function loadSample() {
+  function loadSample(sample = 'basic') {
     if (
       (d.commencementDate || d.transDate || d.leasePayment || d.paymentAmount || d.payment) &&
       !window.confirm('Replace this calculator’s current inputs with the example?')
     )
       return;
-    replace(mode, example(mode, d), true);
+    const draft = example(mode, d);
+    if (mode === 'lessee') Object.assign(draft, lesseeExample(sample));
+    replace(mode, draft, true);
     setStatus('Example loaded. Edit the terms to use your own figures.');
   }
   return (
@@ -306,6 +331,8 @@ export default function Home() {
           key={active}
           s={reportSource}
           date={activeDraft.reportingDate}
+          from={activeDraft.reportFrom || ''}
+          problem={preview.error}
           entity={activeDraft.entityName}
           onEdit={update}
         />
@@ -327,10 +354,33 @@ export default function Home() {
                     {mode === 'saleandleaseback' ? 'Transaction details' : 'Lease details'}
                   </h2>
                   <div className="flex items-center gap-3 sm:gap-5">
-                    <button type="button" className="guide-link" onClick={loadSample}>
-                      <Files size={15} />
-                      Load example
-                    </button>
+                    {mode === 'lessee' ? (
+                      <label className="example-picker guide-link">
+                        <Files size={16} />
+                        Load example
+                        <select
+                          aria-label="Load lessee example"
+                          value=""
+                          onChange={(e) => {
+                            if (e.target.value) loadSample(e.target.value);
+                          }}
+                        >
+                          <option value="" disabled>
+                            Choose a worked example
+                          </option>
+                          {Object.entries(examples).map(([key, label]) => (
+                            <option value={key} key={key}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : (
+                      <button type="button" className="guide-link" onClick={() => loadSample()}>
+                        <Files size={15} />
+                        Load example
+                      </button>
+                    )}
                     <button type="button" className="plain-button" onClick={reset}>
                       <RotateCcw size={15} />
                       Clear all
@@ -388,9 +438,9 @@ export default function Home() {
                 date={d.reportingDate}
                 onDownload={() => void excel(s, d)}
               />
-              {s.additionalLeaseData && (
-                <ScheduleTable s={s.additionalLeaseData} entity={d.entityName} date={d.reportingDate} />
-              )}
+              {s.separateLeases?.map((item) => (
+                <ScheduleTable key={item.title} s={item} entity={d.entityName} date={d.reportingDate} />
+              ))}
             </div>
           )}
         </>

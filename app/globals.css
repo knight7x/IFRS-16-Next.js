@@ -630,3 +630,98 @@ summary::-webkit-details-marker {
     margin: 12mm;
   }
 }
+.example-picker {
+  position: relative;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.example-picker:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.example-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.term-field {
+  position: relative;
+  min-width: 0;
+}
+.term-field .field input {
+  padding-right: 112px;
+}
+.term-field > select {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  border-left: 1px solid var(--input-border);
+  font-size: 0.875rem;
+  height: 32px;
+  width: 96px;
+  color: var(--brand);
+  padding: 0 6px;
+  background: var(--bg-primary);
+  font-weight: 550;
+}
+.lease-dates {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 0.835rem;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 9px;
+}
+.lease-dates svg {
+  flex-shrink: 0;
+}
+.field textarea {
+  display: block;
+  margin-top: 7px;
+  background: var(--bg-primary);
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  font-weight: 450;
+  resize: vertical;
+}
+.field small {
+  font-weight: 430;
+}
+.change-card {
+  padding: 16px;
+  min-width: 0;
+  margin-top: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+.change-card legend {
+  color: var(--accent);
+  font-size: 0.875rem;
+  padding: 0 6px;
+  font-weight: 650;
+}
+@media (max-width: 540px) {
+  .field textarea,
+  .term-field > select {
+    font-size: 1rem;
+  }
+  .change-card {
+    padding: 12px;
+  }
+}
+.sheet.basis-sheet td,
+.sheet.basis-sheet th {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}

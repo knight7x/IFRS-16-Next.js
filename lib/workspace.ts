@@ -1,20 +1,12 @@
-import type { Mode, Frequency, Timing, RateBasis, LesseeInputs, Schedule } from './types';
+import { parseLessee } from './lesseeInputs';
+import type { Mode, Frequency, Timing, RateBasis, Schedule } from './types';
 import { calculateLessee, calculateLessor, calculateSaleAndLeaseback } from './ifrs16Math';
 import { check, validDate } from './schedule';
 
 export type Draft = Record<string, string>;
 export const modes = { lessee: 'Lessee', lessor: 'Lessor', saleandleaseback: 'Sale & leaseback' };
 export const isMode = (key: string): key is Mode => Object.hasOwn(modes, key);
-export const changes = {
-  standard: 'Change in consideration',
-  reassessment_cpi: 'Index or CPI reassessment',
-  reassessment_floating: 'Floating rate reassessment',
-  reassessment_term: 'Term or purchase option reassessment',
-  scope_increase_separate: 'Scope increase as a separate lease',
-  scope_increase_modify: 'Scope increase within this lease',
-  termination: 'Partial or full termination',
-  mixed_modification: 'Scope decrease with other changes',
-};
+export { changes } from './lesseeInputs';
 export const blank = (): Draft => ({
   entityName: '',
   reportingDate: '',
@@ -27,6 +19,20 @@ export const blank = (): Draft => ({
   lessorType: 'financier',
   depreciationMethod: 'Straight-Line',
   modType: 'standard',
+  scopeVersion: '2',
+  inScope: '',
+  identified: '',
+  benefits: '',
+  directs: '',
+  termUnit: 'years',
+  paymentPlan: 'level',
+  allocation: 'lease',
+  discountSource: 'ibr',
+  assetModel: 'cost',
+  variableBasis: 'amount',
+  variableSettlement: 'cash',
+  eventCount: '1',
+  paymentMode: 'level',
   saleStatus: 'sale',
   rateSource: 'ibr',
   rateMode: 'input',
@@ -80,6 +86,14 @@ export function restore(inputs: unknown): Draft {
     draft.modified = 'true';
     if (draft.modType === 'reassessment_term') draft.revisedOption = draft.purchaseOption;
   }
+  if (
+    !('scopeVersion' in inputs) &&
+    draft.modified === 'true' &&
+    ['termination', 'mixed_modification'].includes(draft.modType) &&
+    Number(draft.scopePct) > 0 &&
+    Number(draft.scopePct) < 100
+  )
+    draft.reviewOldScope = 'true';
   if (!('rateSource' in inputs) && Number(draft.implicitRate) > 0) draft.rateSource = 'implicit';
   return draft;
 }
@@ -112,7 +126,15 @@ export function run(mode: Mode, d: Draft): Schedule {
     leasePayment: 'the payment per period',
   };
   const val = (key: string, required = false) =>
-    numeric(d[key], labels[key] ?? key.replace(/([A-Z])/g, ' $1').toLowerCase(), !required);
+    numeric(
+      d[key],
+      labels[key] ??
+        key
+          .replace(/^event(\d+)/, 'change $1 ')
+          .replace(/([A-Z])/g, ' $1')
+          .toLowerCase(),
+      !required,
+    );
   const yes = (key: string) => d[key] === 'true';
   const common = {
     currency: d.currency,
@@ -172,36 +194,5 @@ export function run(mode: Mode, d: Draft): Schedule {
       leaseIncentives: opVal('leaseIncentives'),
     });
   }
-  const exempt = d.exemptionType !== 'none';
-  const x: LesseeInputs = {
-    ...common,
-    leaseTerm: val('leaseTerm', true),
-    leasePayment: val('leasePayment', true),
-    commencementDate: d.commencementDate,
-    ibr: exempt ? 0 : val('ibr', true),
-    grv: val('grv'),
-    purchaseOption: val('purchaseOption'),
-    lesseeIdc: val('lesseeIdc'),
-    lesseeIncentives: val('lesseeIncentives'),
-    lesseeDismantling: val('lesseeDismantling'),
-    usefulLife: val('usefulLife'),
-    ownershipTransfer: yes('ownershipTransfer'),
-    exemptionType: d.exemptionType as LesseeInputs['exemptionType'],
-  };
-  if (yes('modified') && !exempt) {
-    const scope = ['mixed_modification', 'termination'].includes(d.modType) ? val('scopePct', true) : 0;
-    const keepTerm = ['reassessment_cpi', 'reassessment_floating'].includes(d.modType);
-    x.modification = {
-      modType: d.modType,
-      modDate: d.modDate,
-      scopePct: scope,
-      penalty: d.modType === 'termination' ? val('penalty') : 0,
-      newPayment: scope === 100 ? 0 : val('newPayment', true),
-      newTerm: scope === 100 || keepTerm ? 0 : val('newTerm', true),
-      newIBR: scope === 100 || d.modType === 'reassessment_cpi' ? 0 : val('newIBR', true),
-      revisedOption:
-        d.modType === 'reassessment_term' && d.revisedOption?.trim() ? val('revisedOption') : undefined,
-    };
-  }
-  return calculateLessee(x);
+  return calculateLessee(parseLessee(d, val));
 }

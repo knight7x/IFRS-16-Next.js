@@ -74,8 +74,9 @@ export function ScheduleTable({
       ) : (
         s.modData && (
           <p className="hint mt-4">
-            Revised from {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
-            period. The revised opening reflects the change and any advance payment.
+            Last change on {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
+            period. The revised opening reflects the change and any advance payment. Open Changes to trace
+            each event.
           </p>
         )
       )}
@@ -83,6 +84,12 @@ export function ScheduleTable({
         <p className="hint mt-3">
           The opening balance already excludes the first payment. Later advance payments are applied before
           interest.
+        </p>
+      )}
+      {s.work && s.work.changes.length > 1 && (
+        <p className="hint mt-2">
+          Summary figures show the latest of {s.work.changes.length} changes. Earlier movements appear in
+          Changes.
         </p>
       )}
       {s.notes.map((note) => (
@@ -98,8 +105,20 @@ export function ScheduleTable({
         ))}
       </nav>
       <h3 className="hidden print:block font-semibold my-3">{table.title}</h3>
+      {table.title === 'PV workings' && (
+        <p className="hint mb-3">
+          Original lease at commencement. A day-one payment is included in asset cost. Its contribution to the
+          unpaid liability is zero.
+        </p>
+      )}
+      {table.title === 'Cash flows' && (
+        <p className="hint mb-3">
+          Net lease outflows exclude separate services and sublease receipts. Variable rent and end payments
+          fall at period end. Termination penalties are listed separately.
+        </p>
+      )}
       <div className="sheet-wrap" role="region" tabIndex={0} aria-label={table.title} key={table.title}>
-        <table className="sheet">
+        <table className={table.title === 'Basis' ? 'sheet basis-sheet' : 'sheet'}>
           <thead>
             <tr>
               {table.headers.map((h, i) => (
@@ -118,11 +137,11 @@ export function ScheduleTable({
           <tbody>
             {table.rows.map((row, i) => {
               const entry = journal ? s.journalEntries[i] : null;
-              const changed =
-                s.modData &&
-                !journal &&
-                (table.title === 'ROU asset' ? s.rouRows[i]?.start : s.liabilityRows[i]?.start) ===
-                  s.modData.date;
+              const changed = !!s.work?.changes.some((c) =>
+                table.title === 'ROU asset'
+                  ? s.rouRows[i]?.start === c.date
+                  : table.title === 'Lease liability' && s.liabilityRows[i]?.start === c.date,
+              );
               return (
                 <tr
                   key={i}
@@ -153,7 +172,9 @@ export function ScheduleTable({
       </div>
       <p className="hint mt-3">
         {journal
-          ? 'Each journal balances to the cent.'
+          ? s.work
+            ? 'Entries use the net asset method. Interest and depreciation use changes in rounded balances so that the ledger clears to the cent.'
+            : 'Each journal balances to the cent.'
           : 'Figures are shown to two decimal places. Calculations use unrounded amounts.'}
       </p>
     </section>

@@ -27,8 +27,15 @@ Configure these in the hosting environment or an untracked `.env.local`.
 
 - `lib/workspace.ts` validates and converts input strings, including older saved calculations.
 - `lib/schedule.ts` builds calendar periods, discounts cash flows and balances journals. Payment dates use the opening day for advance payments and the closing day for arrears. The month anchor is clamped in shorter months. Nominal and effective annual rates are distinct.
-- `lib/ifrs16Math.ts` measures lessee, lessor and seller-lessee contracts. The lessee model supports one change at a payment boundary. The seller-lessee model accepts a user assessment of the sale, fixed payments and a shared rate for additional financing. Review other arrangements separately.
-- `lib/reporting.ts` produces single-contract extracts for a rolling year, prorating partial periods by days. `lib/tables.ts` supplies both the browser and the Excel export. Calculate in the app to refresh workbook values.
+- `lib/ifrs16Math.ts` measures lessee, lessor and seller-lessee contracts. The lessee engine in `lib/lessee.ts` supports multiple changes at distinct payment boundaries. `lib/lesseeJournal.ts` rounds movements between carrying amounts and splits accruals at reporting cut-offs. `lib/lesseeInputs.ts` parses payment series and assessed options. The seller-lessee model accepts a user assessment of the sale, fixed payments and a shared rate for additional financing. Review other arrangements separately.
+- `lib/reporting.ts` produces single-contract extracts for a rolling year or a specified lessee period, prorating partial periods by days. `lib/tables.ts` supplies both the browser and the Excel export. Calculate in the app to refresh workbook values.
 - `tests/` checks independent present values, contract changes, end balances, debit and credit totals, reporting dates and workbook exports.
 
 Use the [calculator guide](https://www.leaseaccounting.software/resources/documentation) to review assumptions and the [IFRS 16 standard](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/) to assess each contract.
+
+
+## Lessee verification
+
+The lessee tests reference [IFRS 16 Illustrative Examples 13 to 19](https://www.aasb.gov.au/admin/file/content105/c9/IFRS16_IE_01-16.pdf). Calendar dates are illustrative. Example 15 uses illustrative amounts because it demonstrates classification. The papers round intermediate figures to whole currency units. Tests also discount cash flows independently using unrounded rates.
+
+Run `npm test` to check journals, account clearance, successive changes, earlier cut-offs, cost and valuation models, service allocation, initial payments and workbook output. The public [lessee guide](https://www.leaseaccounting.software/solutions/lessee) explains supported assumptions and limits. Use a separate valuation for off-cycle modifications and irregular dates.

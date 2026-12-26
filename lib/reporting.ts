@@ -1,3 +1,4 @@
+import { elapsed, openingDate } from './lesseeJournal';
 import type { AmortizationRow, Period, Schedule } from './types';
 import { check, days, months, sum, validDate } from './schedule';
 
@@ -85,6 +86,7 @@ function maturity(flows: [string, number][], date: string, carrying?: number, re
 export function report(s: Schedule, date: string): Report {
   validDate(date);
   check(date >= s.commencementDate, 'The reporting date is before commencement.');
+  if (s.work) return lesseeReport(s, date);
   const from = days(months(date, -12), 1);
   const prior = days(from, -1);
   const sections: ReportSection[] = [];
@@ -178,5 +180,191 @@ export function report(s: Schedule, date: string): Report {
       ['Closing carrying amount', closing],
     );
   }
+  return { date, from, title: s.title, sections };
+}
+function lesseeReport(s: Schedule, date: string): Report {
+  const w = s.work!;
+  const from = openingDate(s, date);
+  check(from <= date, 'Choose a reporting start on or before the reporting date.');
+  const prior = days(from, -1);
+  const during = (d: string) => inPeriod(d, from, date);
+  const portion = (r: Period) => elapsed(r, date) - elapsed(r, prior);
+  const sections: ReportSection[] = [];
+  const add = (title: string, ...items: [string, number][]) => sections.push({ title, items });
+  const start = during(s.commencementDate);
+  if (w.model === 'fair' && date <= s.rouRows.at(-1)!.date)
+    check(
+      s.rouRows.some((r) => r.date === date && r.assessed),
+      'A reporting-date IAS 40 fair value is required.',
+    );
+  const changes = w.changes.filter((c) => during(c.date));
+  // Use the forecast in force on each cut-off. A future modification must
+  // never enter an earlier maturity analysis or an opening carrying amount.
+  const at = (day: string) => w.changes.find((c) => c.date > day)?.originalRows ?? s.liabilityRows;
+  const extra = during(w.prepaymentDate) ? w.upfrontExtra : 0;
+  const received = start ? s.incentives || 0 : 0;
+  const rows = s.rentalRows ?? s.liabilityRows;
+  const variable = sum(rows.map((r, i) => (during(r.date) ? w.variables[i] || 0 : 0)));
+  const sublet = sum(rows.map((r, i) => (during(r.date) ? w.sublet[i] || 0 : 0)));
+  const fees = sum(rows.map((r, i) => (w.services[i] || 0) * portion(r)));
+  const serviceCash = sum(rows.map((r, i) => (during(r.paymentDate) ? w.services[i] || 0 : 0)));
+  const variableCash = w.payable ? 0 : variable;
+  const penalty = sum(changes.map((c) => c.penalty));
+  let cash = 0,
+    interestPaid = 0,
+    principal = 0;
+  if (s.rentalRows) {
+    const rent = s.rentalRows;
+    const expense = sum(rent.map((r) => portion(r) * r.income));
+    cash = sum(rent.map((r) => (during(r.paymentDate) ? r.cash : 0)));
+    const thisPeriod = rent.find((r) => inPeriod(date, r.start, r.date));
+    const balance = thisPeriod
+      ? thisPeriod.opening +
+        thisPeriod.incentive +
+        thisPeriod.income * elapsed(thisPeriod, date) -
+        (thisPeriod.paymentDate <= date ? thisPeriod.cash : 0)
+      : 0;
+    add(
+      w.exemption + ' exemption',
+      ['Rent expense', expense],
+      ['Rent paid', cash + extra],
+      ['Incentive received', received],
+      ['Accrued rent / (prepayment)', balance],
+      ['Remaining fixed commitments', sum(rent.map((r) => (r.paymentDate > date ? r.cash : 0)))],
+    );
+  } else {
+    const b = balanceAt(at(date), date, from);
+    const open = start ? 0 : balanceAt(at(prior), prior, from).balance;
+    const change = sum(changes.map((c) => c.beforeRent! - c.oldLiability));
+    const payments = b.paid - (start ? s.upfront : 0);
+    cash = b.paid;
+    check(
+      Math.abs(open + (start ? s.PV : 0) + b.expense + change - payments - b.balance) < 0.02,
+      'The liability movement does not reconcile. Check the period.',
+    );
+    add(
+      'Lease liability',
+      ['Current', b.current],
+      ['Non-current', b.nonCurrent],
+      ['Lease liability', b.balance],
+    );
+    add(
+      'Liability movements',
+      ['Opening lease liability', open],
+      ['New liabilities', start ? s.PV : 0],
+      ['Interest expense', b.expense],
+      ['Remeasurements and terminations', change],
+      ['Payments against liability', -payments],
+      ['Closing lease liability', b.balance],
+    );
+    sections.push(maturity(b.flows, date, b.balance));
+    // Allocate cash against accrued finance charges first. Unpaid interest
+    // rolls forward during payment holidays and is reduced on surrender.
+    let unpaid = 0;
+    const settle = (day: string, value: number) => {
+      const paid = Math.min(Math.max(0, value), unpaid);
+      unpaid -= paid;
+      if (during(day)) interestPaid += paid;
+    };
+    for (const r of s.liabilityRows) {
+      if (r.start > date) break;
+      const c = w.changes.find((v) => v.date === r.start);
+      if (c) unpaid = Math.max(0, Math.min(c.beforeRent!, unpaid * (1 - c.scope)));
+      if (r.paymentDate === r.start) settle(r.start, r.payment + (c ? r.upfront : 0));
+      if (r.date > date) break;
+      unpaid += r.interest;
+      if (r.paymentDate !== r.start) settle(r.date, r.payment);
+      settle(r.date, r.terminal);
+    }
+    principal = payments - interestPaid;
+    const asset = s.rouRows.filter((r) => !r.postPurchase);
+    const transfer = w.purchases ? asset.find((r) => r.period === s.n) : undefined;
+    const valueAt = (day: string) => {
+      const r = asset.find((r) => inPeriod(day, r.start, r.date));
+      if (!r || (transfer && day >= transfer.date)) return 0;
+      return day === r.date ? r.closing : r.opening - r.depreciation * elapsed(r, day);
+    };
+    const depreciation = sum(asset.map((r) => r.depreciation * portion(r)));
+    const movements = sum(changes.map((c) => c.newROU - c.oldROU));
+    const recognised = sum(asset.map((r) => (during(r.date) ? r.adjustment || 0 : 0)));
+    const moved = transfer && during(transfer.date) ? transfer.closing : 0;
+    const close = valueAt(date);
+    check(
+      Math.abs(
+        valueAt(prior) + (start ? s.ROUAsset : 0) + movements - depreciation + recognised - moved - close,
+      ) < 0.02,
+      'The asset movement does not reconcile. Check the remaining useful life.',
+    );
+    add(
+      'Right-of-use asset · ' + w.assetClass,
+      ['Opening carrying amount', valueAt(prior)],
+      ['Additions', start ? s.ROUAsset : 0],
+      ['Modification adjustment', movements],
+      ['Depreciation', -depreciation],
+      ['Impairment or valuation change', recognised],
+      ['Transfer to owned asset', -moved],
+      ['Closing carrying amount', close],
+    );
+    if (transfer && date >= transfer.date) {
+      const after = s.rouRows.filter((r) => r.postPurchase);
+      add(
+        'Owned asset',
+        ['Depreciation after transfer', sum(after.map((r) => portion(r) * r.depreciation))],
+        [
+          'Carrying amount of owned asset',
+          transfer.closing +
+            sum(
+              after.map(
+                (r) => (date >= r.date ? (r.adjustment ?? 0) : 0) - elapsed(r, date) * r.depreciation,
+              ),
+            ),
+        ],
+      );
+    }
+    add(
+      'Other income and expenses',
+      ['Change gain / (loss)', sum(changes.map((c) => c.gainLoss))],
+      ['Asset valuation gain / (loss)', sum(s.rouRows.map((r) => (during(r.date) ? r.pnl || 0 : 0)))],
+      ['Revaluation in OCI', sum(s.rouRows.map((r) => (during(r.date) ? r.oci || 0 : 0)))],
+    );
+    if (w.provision.length) {
+      const current = w.provision.find((r) => inPeriod(date, r.start, r.date));
+      const liability = current
+        ? current.date === date
+          ? current.closing
+          : current.opening + elapsed(current, date) * current.interest
+        : w.provision.at(-1)!.closing;
+      add(
+        'Restoration obligation',
+        ['Finance cost', sum(w.provision.map((r) => portion(r) * r.interest))],
+        ['Settlement paid', sum(w.provision.map((r) => (during(r.date) ? r.settled : 0)))],
+        ['Closing provision', liability],
+      );
+    }
+  }
+  const cf: [string, number][] = [];
+  if (!s.rentalRows)
+    cf.push(
+      ['Principal paid · financing', principal],
+      ['Interest paid · apply IAS 7', interestPaid],
+      ['First rent paid at commencement', start ? s.upfront : 0],
+    );
+  else cf.push(['Exempt rent paid · operating', cash]);
+  cf.push(
+    ['Other prepaid rent paid', extra],
+    ['Penalty paid', penalty],
+    ['Variable rent paid · operating', variableCash],
+    ['Lease payments including advances', cash + extra],
+    ['Incentives received', received],
+    ['Net lease cash outflow', cash + extra + penalty + variableCash - received],
+  );
+  add('Cash flows · IFRS 16.50 and 53', ...cf);
+  add(
+    'Additional amounts',
+    ['Variable lease expense', variable],
+    ['Operating sublease income', sublet],
+    ['Separate service expense', fees],
+    ['Service cash paid', serviceCash],
+  );
   return { date, from, title: s.title, sections };
 }

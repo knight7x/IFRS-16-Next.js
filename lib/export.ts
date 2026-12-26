@@ -17,6 +17,11 @@ export function workbook(schedule: Schedule, entity: string, reportingDate: stri
         widths[j] = Math.max(widths[j] || 18, Math.min(80, String(cell ?? '').length + 3));
       }),
     );
+    if (name.endsWith('Basis'))
+      for (let i = 0; i < values.length; i++) {
+        const cell = sheet['A' + (i + 1)];
+        if (cell) cell.s = { alignment: { wrapText: true } };
+      }
     sheet['!cols'] = widths.map((wch) => ({ wch }));
     XLSX.utils.book_append_sheet(wb, sheet, name.slice(0, 31));
   }
@@ -35,7 +40,7 @@ export function workbook(schedule: Schedule, entity: string, reportingDate: stri
     ];
     if (s.modData)
       summary.push(
-        ['Change effective', formatDisplayDate(s.modData.date)],
+        ['Last change effective', formatDisplayDate(s.modData.date)],
         ['Revised periodic rate', (s.modData.rate * 100).toFixed(6) + '%'],
       );
     for (const note of s.notes) summary.push(['Note', note]);
@@ -53,14 +58,15 @@ export function workbook(schedule: Schedule, entity: string, reportingDate: stri
     } else if (reportingDate && reportingDate >= s.commencementDate) {
       const r = report(s, reportingDate);
       put(prefix + 'Extracts', [
-        ['Year ended', formatDisplayDate(r.date)],
+        ['Period from', formatDisplayDate(r.from)],
+        ['Period to', formatDisplayDate(r.date)],
         ['Currency', s.currency],
         ...r.sections.flatMap((section) => [[], [section.title], ...section.items]),
       ]);
     }
   }
   add(schedule);
-  if (schedule.additionalLeaseData) add(schedule.additionalLeaseData, 'Extra ');
+  schedule.separateLeases?.forEach((item, i) => add(item, i === 0 ? 'Extra ' : 'Extra ' + (i + 1) + ' '));
   return wb;
 }
 
