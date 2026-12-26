@@ -484,16 +484,15 @@ export function calculateLessee(x: LesseeInputs): Schedule {
     // cash flows. Time lost and physical rights surrendered are different.
     const retainedPeriods = shortened ? revisedN : oldN;
     const remainingRows = rows.slice(i, i + retainedPeriods);
-    const retainedDebt = full
-      ? 0
-      : !shortened
-        ? oldLiability * (1 - physical)
-        : pv(
-            remainingRows.map((r) => r.payment + r.upfront),
-            rate,
-            x.timing,
-          ) *
-          (1 - physical);
+    const retainedPV = (discount: number) =>
+      pv(
+        remainingRows.map((r) => r.payment + r.upfront),
+        discount,
+        x.timing,
+        remainingRows.at(-1)?.terminal ?? 0,
+      ) *
+      (1 - physical);
+    const retainedDebt = full ? 0 : shortened ? retainedPV(rate) : oldLiability * (1 - physical);
     const keep = ((1 - physical) * retainedPeriods) / oldN;
     const removedAsset = book * (1 - keep);
     const removedLiability = oldLiability - retainedDebt;
@@ -520,6 +519,12 @@ export function calculateLessee(x: LesseeInputs): Schedule {
       advanceDue = revised[0]?.upfront ?? 0;
     const beforeRent = newLiability + advanceDue;
     const delta = beforeRent - retainedDebt;
+    // IE 18 shows the revised discount rate on the retained right before
+    // the increment for new rights. Avoid splitting an adjustment through
+    // a negative interim asset, or creating a gain on the intermediate step.
+    const effect =
+      t === 'mixed_modification' && !full && previousRate !== rate ? retainedPV(rate) - retainedDebt : 0;
+    const retainedRateEffect = effect && book * keep + effect >= 0 && delta > effect ? effect : undefined;
     const excess = Math.max(0, -book * keep - delta);
     book = amount(Math.max(0, book * keep + delta), 'revised asset');
     shadow = Math.max(0, shadow * keep + delta);
@@ -544,6 +549,7 @@ export function calculateLessee(x: LesseeInputs): Schedule {
       removedAsset,
       removedLiability,
       remeasurement: delta,
+      retainedRateEffect,
       termLost: oldN - retainedPeriods,
       additionalScope: physical,
     });

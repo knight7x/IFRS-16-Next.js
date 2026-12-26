@@ -131,11 +131,14 @@ export function lesseeJournal(s: Schedule, asOf = s.work?.reportDate): JournalEn
       const recognised = money(c.beforeRent!);
       const remeasure = recognised - keptDebt;
       const assetChange = money(c.newROU) - keptAsset;
+      const repricing = money(c.retainedRateEffect ?? 0);
+      if (repricing)
+        post(c.date, 'Revised rate on retained rights', [liability, -repricing], [asset, repricing]);
       post(
         c.date,
-        c.kind || 'Remeasurement',
-        [asset, assetChange],
-        [liability, -remeasure],
+        repricing ? 'Increase from revised payments' : c.kind || 'Remeasurement',
+        [asset, assetChange - repricing],
+        [liability, repricing - remeasure],
         ['Remeasurement gain', terminationGain - money(c.gainLoss)],
       );
       post(

@@ -46,7 +46,7 @@ function balanced(s: Schedule) {
 }
 
 // External benchmark: IFRS 16 Illustrative Examples 13–19 (IASB).
-// https://www.aasb.gov.au/admin/file/content105/c9/IFRS16_IE_01-16.pdf
+// https://beta.finance.gov.au/sites/default/files/2026-10/attachment-c-ifrs16-illustrative-examples-ie-01-16.pdf
 // Published figures include whole-unit rounding between steps. Independently
 // discount the payment sequences and check the paper's rounded balances.
 const annuity = (p: number, r: number, n: number) => (p * (1 - (1 + r) ** -n)) / r;
@@ -125,7 +125,13 @@ test('IE 18: lost time uses old discounted tail, physical reduction is a separat
   assert.equal(net(s, 'Termination gain / loss'), -6733.44);
   const entries = s.journalEntries.filter((r) => r.date === c.date && r.account === 'Lease liability');
   assert.equal(entries[0].debit, 153935.18);
-  assert.equal(entries[1].credit, 126346.21);
+  assert.equal(entries.length, 3);
+  near(c.retainedRateEffect!, annuity(100000, 0.07, 3) - annuity(100000, 0.06, 3));
+  assert.equal(entries[1].debit, 4869.59);
+  assert.equal(entries[2].credit, 131215.8);
+  assert.equal(new Set(entries.map((r) => r.group)).size, 3);
+  assert.equal(net(s, 'Lease liability', c.date), -393647.41);
+  assert.equal(net(s, 'Right-of-use asset', c.date), 347148.82);
 });
 test('IE 19: a price-only reduction adjusts ROU without a termination gain', () => {
   const c = lease('discount').modData!;

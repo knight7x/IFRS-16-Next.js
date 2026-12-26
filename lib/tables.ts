@@ -208,7 +208,12 @@ function leaseTables(s: Schedule, list: Table[]) {
           [
             ['Remaining liability before change', c.oldLiability],
             ['Liability removed', -c.removedLiability!],
-            ['Liability remeasurement', c.remeasurement!],
+            ...(c.retainedRateEffect === undefined
+              ? [['Liability remeasurement', c.remeasurement!]]
+              : [
+                  ['Rate effect on retained liability', c.retainedRateEffect],
+                  ['Increase from revised payments', c.remeasurement! - c.retainedRateEffect],
+                ]),
             ['Remeasured before rent', c.beforeRent!],
             ['Paid on change date', -c.advance!],
             ['Liability after rent', c.newLiability],

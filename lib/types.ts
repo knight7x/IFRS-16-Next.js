@@ -183,6 +183,7 @@ export interface Change {
   removedLiability?: number;
   removedAsset?: number;
   remeasurement?: number;
+  retainedRateEffect?: number;
   termLost?: number;
   additionalScope?: number;
 }

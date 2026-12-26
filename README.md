@@ -36,6 +36,6 @@ Use the [calculator guide](https://www.leaseaccounting.software/resources/docume
 
 ## Lessee verification
 
-The lessee tests reference [IFRS 16 Illustrative Examples 13 to 19](https://www.aasb.gov.au/admin/file/content105/c9/IFRS16_IE_01-16.pdf). Calendar dates are illustrative. Example 15 uses illustrative amounts because it demonstrates classification. The papers round intermediate figures to whole currency units. Tests also discount cash flows independently using unrounded rates.
+The lessee tests reference [IFRS 16 Illustrative Examples 13 to 19](https://beta.finance.gov.au/sites/default/files/2026-10/attachment-c-ifrs16-illustrative-examples-ie-01-16.pdf). Calendar dates are illustrative. Example 15 uses illustrative amounts because it demonstrates classification. The papers round intermediate figures to whole currency units. Tests also discount cash flows independently using unrounded rates.
 
 Run `npm test` to check journals, account clearance, successive changes, earlier cut-offs, cost and valuation models, service allocation, initial payments and workbook output. The public [lessee guide](https://www.leaseaccounting.software/solutions/lessee) explains supported assumptions and limits. Use a separate valuation for off-cycle modifications and irregular dates.

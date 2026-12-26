@@ -57,7 +57,7 @@ export default function Page() {
         ],
         [
           'Check a modification',
-          'Load IE 18. At the start of year six the contract shortens from five remaining years to three. The space increases, so the physical surrender is zero. The reduction in the old liability is 153,935.18. The removed asset is 147,201.74. Their difference gives a gain of 6,733.44. The remaining liability is then remeasured at 7%. Published examples may round intermediate figures to whole units.',
+          'Load IE 18. At the start of year six the contract shortens from five remaining years to three. The space increases, so the physical surrender is zero. The reduction in the old liability is 153,935.18. The removed asset is 147,201.74. Their difference gives a gain of 6,733.44. Remeasuring the retained payments at 7% reduces the liability and asset by 4,869.59. The extra space increases both by 131,215.80. Open Journal entries to see the three steps. Published examples may round intermediate figures to whole units.',
         ],
         [
           'Boundaries of this calculation',
