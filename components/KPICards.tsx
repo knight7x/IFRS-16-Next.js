@@ -1,83 +1,134 @@
-import React from 'react';
-import { formatAccounting, getCurrencySymbol } from '@/lib/formatters';
+import type { Schedule, Mode } from '@/lib/types';
+import { labels } from '@/lib/tables';
+import { formatNumber, formatDisplayDate } from '@/lib/formatters';
+import { ChartNoAxesCombined, CircleCheck } from 'lucide-react';
 
-interface Props {
-  kpis: { [key: string]: string | number };
-  currency: string;
-}
-
-export default function KPICards({ kpis, currency }: Props) {
-  const currSym = getCurrencySymbol(currency);
-  
-  const formattedKpis = (() => {
-    if ('label1' in kpis) {
-      const cleanVal = (val: string | number) => {
-        if (typeof val === 'number') {
-          return formatAccounting(val, currSym);
-        }
-        let str = String(val);
-        if (currency) {
-          const escapedCurrency = currency.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-          const regex = new RegExp(escapedCurrency, 'g');
-          str = str.replace(regex, currSym);
-          
-          const normalizedCurrency = currency.replace('—', '-').replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-          const regexNorm = new RegExp(normalizedCurrency, 'g');
-          str = str.replace(regexNorm, currSym);
-        }
-        
-        str = str.replace(/^[A-Z]{3}\s*[-—]\s*/g, currSym + ' ');
-        str = str.replace(/^[A-Z]{3}\s+/g, currSym + ' ');
-        return str;
-      };
-
-      return [
-        { label: kpis.label1 ? String(kpis.label1).toUpperCase() : 'NET INVESTMENT IN LEASE', value: cleanVal(kpis.val1) },
-        { label: kpis.label2 ? String(kpis.label2).toUpperCase() : 'UNEARNED FINANCE INCOME', value: cleanVal(kpis.val2) },
-        { label: kpis.label3 ? String(kpis.label3).toUpperCase() : 'GROSS INVESTMENT', value: cleanVal(kpis.val3) },
-        { label: kpis.label4 ? String(kpis.label4).replace(/\s*\(GRV\s*\+\s*UGRV\)\s*/i, '').toUpperCase() : 'PV OF RESIDUAL VALUE', value: cleanVal(kpis.val4) }
-      ];
-    }
-
-    return Object.entries(kpis).map(([key, val]) => {
-      // If it's a number, format it. If it's a string, leave as is.
-      const formattedVal = typeof val === 'number' ? formatAccounting(val, currSym) : val;
-      
-      // Create a human readable label based on the key
-      const labelMap: Record<string, string> = {
-        initialLiability: 'Initial Lease Liability',
-        initialROU: 'Initial ROU Asset',
-        totalPayments: 'Total Lease Payments',
-        totalInterest: 'Total Interest Expense',
-        exemptExpense: 'Total Rent Expense',
-        consideration: 'Consideration Received',
-        rouRecognized: 'ROU Asset Recognized',
-        leaseLiability: 'Lease Liability',
-        profitLoss: 'Profit/(Loss) on Disposal',
-        financialLiability: 'Financial Liability'
-      };
-      
-      const label = labelMap[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-      
-      return { label, value: formattedVal };
-    });
-  })();
-
+function Curve({ s }: { s: Schedule }) {
+  const main = s.classification === 'financing' ? s.financingRows : s.liabilityRows;
+  const path = main?.length
+    ? [main[0].openingBalance, ...main.map((r) => r.closingBalance)]
+    : s.rouRows.length
+      ? [s.rouRows[0].opening, ...s.rouRows.map((r) => r.closing)]
+      : [];
+  if (s.modData?.scope === 1) path.push(0);
+  const peak = path.reduce((a, b) => Math.max(a, b), 0);
+  if (!peak) return null;
+  const xy = path.map((v, i) => [(i * 320) / (path.length - 1), 78 - (v * 72) / peak].join(',')).join(' ');
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      {formattedKpis.map((kpi, idx) => (
-        <div key={idx} className="bg-white dark:bg-[#1A1A1B] border border-slate-200 dark:border-[#343536] border-t-4 border-t-[#0B2545] dark:border-t-sky-400 rounded-xl p-6 shadow-sm min-w-0 overflow-hidden">
-          <div className="text-[13px] text-slate-500 dark:text-slate-400 font-semibold mb-2 uppercase tracking-wide">
-            {kpi.label}
-          </div>
-          <div 
-            className="text-lg md:text-xl lg:text-2xl font-bold text-[#0B2545] dark:text-[#D7DADC] font-mono break-words whitespace-normal min-w-0"
-            style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}
-          >
-            {kpi.value}
-          </div>
-        </div>
-      ))}
+    <div className="pt-4 mt-4 border-t border-white/15 text-[13px] text-slate-200">
+      <p className="mb-2">
+        {s.classification === 'operating'
+          ? 'Asset carrying amount'
+          : s.classification === 'finance'
+            ? 'Net investment'
+            : s.classification === 'financing'
+              ? 'Financing balance'
+              : 'Lease liability'}{' '}
+        by period
+      </p>
+      <svg
+        viewBox="0 0 320 82"
+        preserveAspectRatio="none"
+        className="w-full h-24"
+        role="img"
+        aria-label="Closing balances over the term"
+      >
+        <defs>
+          <linearGradient id="balanceFill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#58e3cb" stopOpacity=".34" />
+            <stop offset="1" stopColor="#58e3cb" stopOpacity=".025" />
+          </linearGradient>
+        </defs>
+        {[6, 42, 78].map((y) => (
+          <line
+            key={y}
+            x1="0"
+            x2="320"
+            y1={y}
+            y2={y}
+            stroke="#ffffff"
+            strokeOpacity=".16"
+            strokeDasharray="4 4"
+          />
+        ))}
+        <polygon points={'0,78 ' + xy + ' 320,78'} fill="url(#balanceFill)" />
+        <polyline points={xy} fill="none" stroke="#64e4d0" strokeWidth="2.7" strokeLinejoin="round" />
+      </svg>
+      <div className="flex justify-between">
+        <span>{formatDisplayDate(s.commencementDate)}</span>
+        <span>
+          {formatDisplayDate(
+            s.modData?.scope === 1 ? s.modData.date : (main?.length ? main : s.rouRows).at(-1)?.date,
+          )}
+        </span>
+      </div>
     </div>
+  );
+}
+export default function KPICards({
+  s,
+  mode,
+  currency,
+  confirmed,
+}: {
+  s?: Schedule;
+  mode: Mode;
+  currency: string;
+  confirmed: boolean;
+}) {
+  const guidance = {
+    lessee: [
+      'Initial lease liability',
+      'Discount payments still due at commencement.',
+      'Right-of-use asset',
+      'Add rent paid at the start, direct costs and restoration obligations. Deduct incentives received.',
+    ],
+    lessor: [
+      'Finance lease',
+      'Discount future receipts and the residual value to find the net investment.',
+      'Operating lease',
+      'Spread net rent over the term and continue depreciating the asset.',
+    ],
+    saleandleaseback: [
+      'Transfer of control',
+      'Assess the sale under IFRS 15 before entering the terms.',
+      'Rights retained',
+      'For a sale, recognise only the gain or loss on the rights transferred.',
+    ],
+  }[mode];
+  return (
+    <section aria-label="Lease overview" className="summary">
+      <div className="flex items-center gap-2 text-base font-semibold">
+        {confirmed ? (
+          <CircleCheck size={20} className="text-[#6fe8d2]" />
+        ) : (
+          <ChartNoAxesCombined size={21} className="text-[#6fe8d2]" />
+        )}
+        {confirmed ? 'Schedule summary' : s ? 'Live preview' : 'Measurement guide'}
+        <span className="ml-auto rounded-md px-2 py-1 bg-white/10 text-xs tracking-wider">
+          {currency.slice(0, 3)}
+        </span>
+      </div>
+      {s ? (
+        <>
+          {Object.entries(s.kpis).map(([key, val], i) => (
+            <div key={key} className={i === 0 ? 'main-metric' : 'metric'}>
+              <span>{labels[key] ?? key}</span>
+              <strong>{formatNumber(val)}</strong>
+            </div>
+          ))}
+          <Curve s={s} />
+        </>
+      ) : (
+        <div className="mt-6">
+          {[0, 2].map((i) => (
+            <div key={i} className="pt-4 mt-4 border-t border-white/15">
+              <h3 className="text-[#70e9d4] font-semibold text-base">{guidance[i]}</h3>
+              <p className="text-[15px] text-slate-200 mt-1.5 leading-relaxed">{guidance[i + 1]}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

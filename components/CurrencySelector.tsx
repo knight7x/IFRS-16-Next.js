@@ -1,76 +1,93 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Search, ChevronDown, Check } from 'lucide-react';
-import { CURRENCY_LIST } from '@/lib/formatters';
+'use client';
+import { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Search, Check } from 'lucide-react';
+import { CURRENCY_LIST, getCurrencySymbol } from '@/lib/formatters';
+import { useFormData } from './Fields';
 
-interface CurrencySelectorProps {
-  value: string;
-  onChange: (value: string) => void;
-}
-
-export default function CurrencySelector({ value, onChange }: CurrencySelectorProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
+export default function CurrencySelector() {
+  const { data, set } = useFormData();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrap = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    const outside = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
   }, []);
-
-  const filteredCurrencies = CURRENCY_LIST.filter(c => 
-    c.toLowerCase().includes(search.toLowerCase())
-  );
-
+  const options = CURRENCY_LIST.filter((c) => c.toLowerCase().includes(query.trim().toLowerCase()));
+  const code = data.currency.slice(0, 3);
+  const symbol = getCurrencySymbol(data.currency);
+  const choose = (value: string) => {
+    set('currency', value);
+    setOpen(false);
+    trigger.current?.focus();
+  };
   return (
-    <div className="relative" ref={wrapperRef}>
-      <div 
-        className="w-full flex items-center justify-between border border-slate-300 dark:border-[#343536] rounded-lg px-3 py-2 text-sm bg-white dark:bg-[#272729] cursor-pointer text-slate-900 dark:text-white"
-        onClick={() => setIsOpen(!isOpen)}
+    <div
+      ref={wrap}
+      className="relative field"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <label htmlFor="currency">Currency</label>
+      <button
+        id="currency"
+        ref={trigger}
+        type="button"
+        className="currency-button"
+        aria-expanded={open}
+        onClick={() => {
+          setQuery('');
+          setOpen(!open);
+        }}
       >
-        <span className="truncate">{value || 'Select Currency'}</span>
-        <ChevronDown className="w-4 h-4 text-slate-500" />
-      </div>
-
-      {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#272729] border border-slate-200 dark:border-[#343536] rounded-lg shadow-xl max-h-64 flex flex-col overflow-hidden">
-          <div className="p-2 border-b border-slate-100 dark:border-[#343536] flex items-center gap-2">
-            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+        <span title={data.currency}>
+          {code}
+          {symbol !== code ? ' · ' + symbol : ''}
+        </span>
+        <ChevronDown size={16} className="muted shrink-0" />
+      </button>
+      {open && (
+        <div className="panel absolute z-30 top-full mt-1 left-0 w-full shadow-lg p-2">
+          <div className="flex items-center gap-2">
+            <Search size={17} />
             <input
-              type="text"
-              placeholder="Search currency..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full bg-transparent border-none focus:outline-none text-sm text-slate-900 dark:text-white placeholder:text-slate-400"
               autoFocus
+              aria-label="Find currency"
+              placeholder="Code or name"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (options[0]) choose(options[0]);
+                }
+              }}
             />
           </div>
-          <div className="overflow-y-auto flex-1 p-1">
-            {filteredCurrencies.length > 0 ? (
-              filteredCurrencies.map(currency => (
-                <div
-                  key={currency}
-                  className={`flex items-center justify-between px-3 py-2 text-sm rounded-md cursor-pointer ${value === currency ? 'bg-[#00C2D4]/10 text-[#00C2D4] dark:bg-sky-400/10 dark:text-sky-400 font-medium' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1A1A1B]'}`}
-                  onClick={() => {
-                    onChange(currency);
-                    setIsOpen(false);
-                    setSearch('');
-                  }}
-                >
-                  {currency}
-                  {value === currency && <Check className="w-4 h-4" />}
-                </div>
-              ))
-            ) : (
-              <div className="px-3 py-4 text-sm text-center text-slate-500">
-                No currencies found.
-              </div>
-            )}
+          <div className="max-h-56 overflow-y-auto mt-2">
+            {!options.length && <p className="hint p-2">No matching currency</p>}
+            {options.map((c) => (
+              <button
+                type="button"
+                key={c}
+                onClick={() => choose(c)}
+                className="text-left flex items-center gap-1 w-full hover:bg-slate-100 dark:hover:bg-slate-800 p-2 text-sm rounded-md"
+              >
+                {c}
+                {c === data.currency && <Check size={15} />}
+              </button>
+            ))}
           </div>
         </div>
       )}

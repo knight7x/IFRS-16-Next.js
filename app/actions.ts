@@ -1,21 +1,30 @@
-"use server";
+'use server';
 
-import { db } from "@/db";
-import { calculations } from "@/db/schema";
-import { desc, eq, notInArray, and } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
-import { auth } from "@clerk/nextjs/server";
+import { getDb } from '@/db';
+import { calculations } from '@/db/schema';
+import { desc, eq, notInArray, and } from 'drizzle-orm';
+
+import { accountId } from '@/lib/serverAccount';
 
 export async function saveCalculation(data: {
   entityName: string;
   calcType: string;
   currency?: string;
-  inputs: any;
-  results: any;
+  inputs: object;
+  results?: unknown;
 }) {
-  const { userId } = await auth();
-  const uid = userId || "anonymous";
-  console.log("Saving calculation for user:", uid);
+  const userId = await accountId();
+  if (!userId) return false;
+  if (
+    !['lessee', 'lessor', 'saleandleaseback'].includes(data.calcType) ||
+    typeof data.entityName !== 'string' ||
+    data.entityName.length > 255 ||
+    !data.inputs ||
+    typeof data.inputs !== 'object'
+  )
+    throw new Error('Invalid calculation.');
+  const db = getDb();
+  const uid = userId;
 
   await db.insert(calculations).values({
     userId: uid,
@@ -23,39 +32,43 @@ export async function saveCalculation(data: {
     calcType: data.calcType,
     currency: data.currency,
     inputs: data.inputs,
-    results: data.results,
+    results: null, // Recompute from inputs so older schedules receive calculation fixes.
   });
 
   // Keep only the last 10 calculations for this user
-  const latestCalcs = await db
+  const latestCalcs = db
     .select({ id: calculations.id })
     .from(calculations)
     .where(eq(calculations.userId, uid))
-    .orderBy(desc(calculations.createdAt))
+    .orderBy(desc(calculations.createdAt), desc(calculations.id))
     .limit(10);
 
-  if (latestCalcs.length === 10) {
-    const idsToKeep = latestCalcs.map(c => c.id);
-    await db.delete(calculations).where(
-      and(
-        eq(calculations.userId, uid),
-        notInArray(calculations.id, idsToKeep)
-      )
-    );
-  }
+  // The subquery shares the delete's snapshot, including concurrent saves.
+  await db
+    .delete(calculations)
+    .where(and(eq(calculations.userId, uid), notInArray(calculations.id, latestCalcs)));
 
-  revalidatePath("/");
+  return true;
 }
 
 export async function getCalculations() {
-  const { userId } = await auth();
-  const uid = userId || "anonymous";
+  const userId = await accountId();
+  if (!userId) return [];
+  const db = getDb();
+  const uid = userId;
 
   const data = await db
-    .select()
+    .select({
+      id: calculations.id,
+      entityName: calculations.entityName,
+      currency: calculations.currency,
+      inputs: calculations.inputs,
+      calcType: calculations.calcType,
+      createdAt: calculations.createdAt,
+    })
     .from(calculations)
     .where(eq(calculations.userId, uid))
-    .orderBy(desc(calculations.createdAt))
+    .orderBy(desc(calculations.createdAt), desc(calculations.id))
     .limit(10);
   return data;
 }

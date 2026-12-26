@@ -1,9 +1,18 @@
-export interface LesseeInputs {
+export type Mode = 'lessee' | 'lessor' | 'saleandleaseback';
+export type Frequency = 'Monthly' | 'Quarterly' | 'Annually';
+export type Timing = 'advance' | 'arrears';
+export type RateBasis = 'nominal' | 'effective';
+
+interface CommonInputs {
   currency?: string;
+  frequency: Frequency;
+  timing: Timing;
+  rateBasis?: RateBasis;
+}
+
+export interface LesseeInputs extends CommonInputs {
   leaseTerm: number;
   leasePayment: number;
-  frequency: 'Monthly' | 'Quarterly' | 'Annually';
-  timing: 'advance' | 'arrears';
   ibr: number;
   commencementDate: string;
   grv: number;
@@ -25,18 +34,17 @@ export interface ModificationInputs {
   newTerm: number;
   scopePct: number;
   penalty: number;
+  revisedOption?: number;
 }
 
-export interface LessorInputs {
-  currency?: string;
+export interface LessorInputs extends CommonInputs {
   classification: 'finance' | 'operating';
   lessorType: 'financier' | 'dealer';
   term: number;
   paymentAmount: number;
-  frequency: 'Monthly' | 'Quarterly' | 'Annually';
-  timing: 'advance' | 'arrears';
   commencementDate: string;
   implicitRate: number;
+  solveRate?: boolean;
   fairValue: number;
   grv: number;
   urv: number;
@@ -50,20 +58,14 @@ export interface LessorInputs {
   depreciationMethod?: 'Straight-Line' | 'Reducing Balance';
   rentEscalation?: number;
   leaseIncentives?: number;
-  fvLand: number;
-  fvBuilding: number;
+  fvLand?: number;
+  fvBuilding?: number;
   useCustomSchedule?: boolean;
   customPayments?: string;
-  modification?: {
-    modDate: string;
-    modType: string;
-    newPayment: number;
-    newTerm: number;
-  };
+  modification?: { modDate: string; modType: string; newPayment: number; newTerm: number };
 }
 
-export interface SLBInputs {
-  currency?: string;
+export interface SLBInputs extends CommonInputs {
   nbv: number;
   salePrice: number;
   fairValue: number;
@@ -71,34 +73,42 @@ export interface SLBInputs {
   transDate: string;
   term: number;
   payment: number;
-  frequency: 'Monthly' | 'Quarterly' | 'Annually';
-  timing: 'advance' | 'arrears';
   implicitRate: number;
+  useImplicit?: boolean;
+  qualifiesAsSale?: boolean;
 }
 
-export interface AmortizationRow {
-  date: string;
+export interface Period {
   period: number;
-  openingBalance?: number;
-  opening?: number;
-  interest?: number;
-  payment?: number;
-  principal?: number;
-  closingBalance?: number;
-  closing?: number;
-  income?: number;
-  cash?: number;
-  netChange?: number;
+  start: string;
+  date: string;
+}
+export interface AmortizationRow extends Period {
+  paymentDate: string;
+  openingBalance: number;
+  interest: number;
+  // Cash applied against the opening balance, excluding any commencement payment.
+  payment: number;
+  upfront: number;
+  terminal: number;
+  principal: number;
+  closingBalance: number;
 }
 
-export interface ROURow {
-  date: string;
-  period: number;
-  openingROU?: number;
-  opening?: number;
+export interface ROURow extends Period {
+  opening: number;
   depreciation: number;
-  closingROU?: number;
-  closing?: number;
+  idcExpense: number;
+  closing: number;
+}
+
+export interface RentalRow extends Period {
+  paymentDate: string;
+  opening: number;
+  income: number;
+  cash: number;
+  incentive: number;
+  closing: number;
 }
 
 export interface JournalEntry {
@@ -106,128 +116,58 @@ export interface JournalEntry {
   account: string;
   debit: number | null;
   credit: number | null;
-  isHeader?: boolean;
-  headerText?: string;
-  isCredit?: boolean;
+  group: number;
 }
 
-export interface ModificationResult {
-  modType: string;
-  modDate: string;
-  lastIdx: number;
-  rouLastIdx: number;
-  BalanceAtMod: number;
-  NewPV: number;
-  LiabilityAdjustment: number;
-  CarryingValue: number;
-  AdjustedROU: number;
-  adjustedROU?: number;
-  newPMT: number;
-  newIBR: number;
-  newR: number;
-  newTerm: number;
-  new_n: number;
-  postLiabilityRows: AmortizationRow[];
-  postModRows: AmortizationRow[];
-  postRouRows: ROURow[];
-  postModROURows: ROURow[];
-  postInterestTotal: number;
+export interface Change {
+  date: string;
   scope: number;
   penalty: number;
-  Liab_reduction: number;
-  rouDecrease: number;
-  ROU_reduction: number;
-  GainLoss: number;
-  RemeasurementAdj: number;
-  step2Adjustment: number;
+  oldLiability: number;
+  oldROU: number;
+  newLiability: number;
+  newROU: number;
+  gainLoss: number;
+  rate: number;
+  originalRows: AmortizationRow[];
+  originalROU: ROURow[];
 }
 
-export interface LesseeResult {
+export interface Schedule {
+  title: string;
   commencementDate: string;
-  periodDates: any[];
-  PV: number;
-  PMT: number;
+  frequency: number;
+  timing: Timing;
+  currency: string;
   n: number;
-  isAdvance: boolean;
+  PV: number;
+  ROUAsset: number;
+  upfront: number;
+  rate: number;
   liabilityRows: AmortizationRow[];
   rouRows: ROURow[];
-  modData?: ModificationResult | null;
-  additionalLeaseData?: any;
-  currency: string;
-  ibr: number;
-  frequency: number;
-  timing: string;
-  term: number;
-  lesseeIdc: number;
-  lesseeIncentives: number;
-  lesseeDismantling: number;
-  ROUAsset: number;
-  isExempt?: boolean;
   journalEntries: JournalEntry[];
-  kpis: {
-    initialLiability: number;
-    initialROU: number;
-    totalPayments: number;
-    totalInterest: number;
-    exemptExpense?: number;
-  };
-}
-
-export interface LessorResult {
-  classification: string;
-  commencementDate: string;
+  kpis: Record<string, number>;
+  notes: string[];
+  classification: 'lessee' | 'exempt' | 'finance' | 'operating' | 'FAIR' | 'ABOVE' | 'BELOW' | 'financing';
+  rentalRows?: RentalRow[];
+  modData?: Change;
+  additionalLeaseData?: Schedule;
+  financingRows?: AmortizationRow[];
+  financialLiability?: number;
+  profitLoss?: number;
+  retainedRatio?: number;
+  salePrice?: number;
+  prepayment?: number;
   NetInvestment?: number;
-  fairValue?: number;
-  GRV?: number;
   URV?: number;
-  PMT: number;
-  n: number;
-  isAdvance: boolean;
-  currency: string;
-  lessorRows: AmortizationRow[];
-  depRows?: ROURow[];
-  term?: number;
-  implicitRate?: number;
-  frequency?: number;
-  landSplit?: any;
-  lessorModData?: any;
-  totalRentalIncome?: number;
-  periodicIncome?: number;
-  initialAssetCarrying?: number;
-  periodicDepreciation?: number;
+  GRV?: number;
+  dealerProfit?: number;
+  incentives?: number;
   assetCost?: number;
   capitalizedIDC?: number;
-  assetDepPerYear?: number;
-  idcAmortPerYear?: number;
-  sociLeaseIncome?: number;
-  sociAssetDep?: number;
-  sociIdcAmort?: number;
-  sofpAccDep?: number;
-  sofpNbv?: number;
-  deferredIncomeLiability?: number;
-  journalEntries: JournalEntry[];
-  kpis: any;
 }
 
-export interface SLBResult {
-  commencementDate: string;
-  liabilityRows: AmortizationRow[];
-  rouRows: ROURow[];
-  PV: number;
-  ROUAsset: number;
-  PMT: number;
-  n: number;
-  isAdvance: boolean;
-  currency: string;
-  ibr: number;
-  frequency: number;
-  timing: string;
-  term: number;
-  classification: string;
-  financialLiability: number;
-  profitLoss: number;
-  gainLossOnSale?: number;
-  salePrice: number;
-  nbv: number;
-  journalEntries: JournalEntry[];
-}
+export type LesseeResult = Schedule;
+export type LessorResult = Schedule;
+export type SLBResult = Schedule;

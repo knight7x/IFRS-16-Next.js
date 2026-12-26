@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { useUser, SignInButton } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@/components/Account';
 import { useRouter } from 'next/navigation';
 
 interface Post {
+  canDelete: boolean;
   id: string;
-  userId: string;
   userName: string;
   title: string;
   content: string;
@@ -17,7 +17,6 @@ interface Post {
 interface Reply {
   id: string;
   postId: string;
-  userId: string;
   userName: string;
   content: string;
   createdAt: string;
@@ -63,10 +62,10 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
       try {
         const [postRes, repliesRes] = await Promise.all([
           fetch(`/api/community/posts/${postId}`),
-          fetch(`/api/community/posts/${postId}/replies`)
+          fetch(`/api/community/posts/${postId}/replies`),
         ]);
 
-        if (!postRes.ok) {
+        if (!postRes.ok || !repliesRes.ok) {
           throw new Error('Post not found');
         }
 
@@ -83,17 +82,17 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
     };
 
     fetchData();
-  }, [postId]);
+  }, [postId, user?.id]);
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this post? This cannot be undone.")) {
+    if (!window.confirm('Are you sure you want to delete this post? This cannot be undone.')) {
       return;
     }
     setDeleting(true);
     setDeleteError('');
     try {
       const res = await fetch(`/api/community/posts/${postId}`, {
-        method: 'DELETE'
+        method: 'DELETE',
       });
       if (res.ok) {
         router.push('/community/discussions');
@@ -123,8 +122,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
         },
         body: JSON.stringify({
           content: replyContent,
-          userName: user?.fullName || user?.username || 'Anonymous'
-        })
+        }),
       });
 
       const data = await res.json();
@@ -145,9 +143,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
   if (loading) {
     return (
       <div className="w-full px-4 py-8 md:p-8">
-        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
-          Loading...
-        </div>
+        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">Loading...</div>
       </div>
     );
   }
@@ -170,7 +166,17 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
       <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
         <div className="text-slate-500 dark:text-[#8b949e] mb-8 text-sm">
-          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › {post.title}
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
+            Home
+          </Link>{' '}
+          ›{' '}
+          <Link
+            href="/community/discussions"
+            className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
+          >
+            Community
+          </Link>{' '}
+          › {post.title}
         </div>
 
         {/* Post Display */}
@@ -187,23 +193,21 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
               <span className="text-slate-300 dark:text-[#21262d]">•</span>
               <span>{new Date(post.createdAt).toLocaleString()}</span>
             </div>
-            
-            {isLoaded && isSignedIn && user?.id === post.userId && (
+
+            {isLoaded && isSignedIn && post.canDelete && (
               <div className="flex flex-col items-end">
-                <button 
+                <button
                   onClick={handleDelete}
                   disabled={deleting}
                   className={`bg-transparent text-[#f87171] border border-[#f87171] px-4 py-2 rounded-md text-sm transition-colors ${
-                    deleting ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/30'
+                    deleting
+                      ? 'cursor-not-allowed opacity-50'
+                      : 'cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/30'
                   }`}
                 >
                   {deleting ? 'Deleting...' : 'Delete Post'}
                 </button>
-                {deleteError && (
-                  <div className="text-[#f87171] text-xs mt-2">
-                    {deleteError}
-                  </div>
-                )}
+                {deleteError && <div className="text-[#f87171] text-xs mt-2">{deleteError}</div>}
               </div>
             )}
           </div>
@@ -221,12 +225,17 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
             </p>
           ) : (
             <div className="flex flex-col gap-4 mb-8">
-              {replies.map(reply => (
-                <div key={reply.id} className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
+              {replies.map((reply) => (
+                <div
+                  key={reply.id}
+                  className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6"
+                >
                   <div className="flex items-center gap-2 text-sm mb-3">
                     <span className="text-slate-900 dark:text-[#c9d1d9] font-bold">{reply.userName}</span>
                     <span className="text-slate-300 dark:text-[#21262d]">•</span>
-                    <span className="text-slate-500 dark:text-[#8b949e]">{getRelativeTime(reply.createdAt)}</span>
+                    <span className="text-slate-500 dark:text-[#8b949e]">
+                      {getRelativeTime(reply.createdAt)}
+                    </span>
                   </div>
                   <div className="text-slate-700 dark:text-white leading-relaxed whitespace-pre-wrap">
                     {reply.content}
@@ -273,11 +282,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
                   >
                     {replySubmitting ? 'Posting...' : 'Reply'}
                   </button>
-                  {replyError && (
-                    <div className="text-[#f87171] text-sm mt-2">
-                      {replyError}
-                    </div>
-                  )}
+                  {replyError && <div className="text-[#f87171] text-sm mt-2">{replyError}</div>}
                 </div>
               </div>
             </form>

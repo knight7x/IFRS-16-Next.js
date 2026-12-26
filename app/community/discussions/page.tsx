@@ -2,12 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useUser, SignInButton } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@/components/Account';
 import { MessageCircle } from 'lucide-react';
 
 interface Post {
   id: string;
-  userId: string;
   userName: string;
   title: string;
   content: string;
@@ -38,45 +37,46 @@ export default function CommunityDiscussionsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  const fetchPosts = async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      const res = await fetch('/api/community/posts');
-      if (!res.ok) throw new Error('Failed to fetch');
-      const data = await res.json();
-      setPosts(data);
-    } catch (err) {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    fetchPosts();
-  }, []);
+    const controller = new AbortController();
+    async function fetchPosts() {
+      try {
+        const res = await fetch('/api/community/posts', { signal: controller.signal });
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+        if (!controller.signal.aborted) setPosts(data);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void fetchPosts();
+    return () => controller.abort();
+  }, [attempt]);
 
   return (
     <div className="w-full px-4 py-8 md:p-8">
       <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
         <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
-          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › Community
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
+            Home
+          </Link>{' '}
+          › Community
         </div>
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2 text-slate-900 dark:text-white">
-            Community Discussions
-          </h1>
+          <h1 className="text-3xl font-bold mb-2 text-slate-900 dark:text-white">Community Discussions</h1>
           <p className="text-slate-500 dark:text-[#8b949e] mb-4">
             Connect with IFRS 16 practitioners, share scenarios, and ask questions.
           </p>
 
           {!isLoaded ? null : isSignedIn ? (
-            <Link 
-              href="/community/discussions/new" 
+            <Link
+              href="/community/discussions/new"
               className="bg-[#00C2D4] text-white px-4 py-2 rounded-md font-bold inline-block hover:opacity-90 transition-opacity"
             >
               Create Post +
@@ -92,14 +92,16 @@ export default function CommunityDiscussionsPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="text-center p-12 text-slate-500 dark:text-[#8b949e]">
-            Loading...
-          </div>
+          <div className="text-center p-12 text-slate-500 dark:text-[#8b949e]">Loading...</div>
         ) : error ? (
           <div className="text-center p-12 text-slate-500 dark:text-[#8b949e]">
             <p className="mb-4">Failed to load posts.</p>
-            <button 
-              onClick={fetchPosts}
+            <button
+              onClick={() => {
+                setLoading(true);
+                setError(false);
+                setAttempt((i) => i + 1);
+              }}
               className="bg-transparent border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white px-4 py-2 rounded-md cursor-pointer hover:bg-slate-100 dark:hover:bg-[#161b22] transition-colors"
             >
               Retry
@@ -124,7 +126,9 @@ export default function CommunityDiscussionsPage() {
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-slate-500 dark:text-[#8b949e]">{post.userName}</span>
                     <span className="text-slate-300 dark:text-[#21262d]">•</span>
-                    <span className="text-slate-400 dark:text-[#8b949e]">{getRelativeTime(post.createdAt)}</span>
+                    <span className="text-slate-400 dark:text-[#8b949e]">
+                      {getRelativeTime(post.createdAt)}
+                    </span>
                   </div>
                 </div>
               </Link>

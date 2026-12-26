@@ -1,49 +1,47 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { ClerkProvider } from '@clerk/nextjs';
+import '@fontsource-variable/inter/index.css';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CookieBanner from '@/components/CookieBanner';
-
-const inter = Inter({ subsets: ['latin'] });
+import { ConnectedAccount } from '@/components/Account';
 
 export const metadata: Metadata = {
-  title: 'IFRS 16 Lease Accountant Hub',
-  description: 'Compliant lease liability schedules for lessees and lessors',
+  title: 'IFRS 16 Lease Calculator | LeaseAccounting',
+  description:
+    'Calculate lease liabilities, right-of-use assets, lessor income and sale and leaseback entries. Review dated schedules and reporting extracts.',
 };
 
-import { ClerkProvider } from '@clerk/nextjs';
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const shell = (
+    <>
+      <Header />
+      <main className="min-h-[70vh]">{children}</main>
+      <Footer />
+      <CookieBanner />
+    </>
+  );
+  const connected = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !!process.env.CLERK_SECRET_KEY;
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
-        <head>
-          <script dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                if (localStorage.theme === 'dark') {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
-            `
-          }} />
-        </head>
-        <body className={`${inter.className} overflow-x-hidden`}>
-          <Header />
-          <main className="flex-grow min-h-screen bg-slate-50 dark:bg-[#030303] w-full overflow-x-hidden">
-            {children}
-          </main>
-          <Footer />
-          <CookieBanner />
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}",
+          }}
+        />
+      </head>
+      <body>
+        {connected ? (
+          <ClerkProvider>
+            <ConnectedAccount>{shell}</ConnectedAccount>
+          </ClerkProvider>
+        ) : (
+          shell
+        )}
+      </body>
+    </html>
   );
 }

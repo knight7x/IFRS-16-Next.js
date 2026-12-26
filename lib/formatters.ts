@@ -3,9 +3,9 @@ export function formatAccounting(value: number | null | undefined, currencySymbo
   const absVal = Math.abs(value);
   const formatted = absVal.toLocaleString('en-US', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   });
-  if (value < 0) {
+  if (value <= -0.005) {
     return currencySymbol + ' (' + formatted + ')';
   }
   return currencySymbol + ' ' + formatted;
@@ -16,16 +16,16 @@ export function formatNumber(value: number | null | undefined): string {
   const absVal = Math.abs(value);
   const formatted = absVal.toLocaleString('en-US', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   });
-  if (value < 0) return '(' + formatted + ')';
+  if (value <= -0.005) return '(' + formatted + ')';
   return formatted;
 }
 
 export function formatDisplayDate(dateStr: string | Date | null | undefined): string {
   if (!dateStr) return '';
   let dateObj: Date;
-  
+
   if (dateStr instanceof Date) {
     dateObj = dateStr;
   } else {
@@ -33,9 +33,15 @@ export function formatDisplayDate(dateStr: string | Date | null | undefined): st
     if (parts.length !== 3) return dateStr;
     dateObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
   }
-  
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return String(dateObj.getDate()).padStart(2,'0') + '-' + months[dateObj.getMonth()] + '-' + dateObj.getFullYear();
+
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return (
+    String(dateObj.getDate()).padStart(2, '0') +
+    '-' +
+    months[dateObj.getMonth()] +
+    '-' +
+    dateObj.getFullYear()
+  );
 }
 
 export const CURRENCY_LIST = [
@@ -193,7 +199,7 @@ export const CURRENCY_LIST = [
   'YER — Yemeni Rial',
   'ZAR — South African Rand',
   'ZMW — Zambian Kwacha',
-  'ZWL — Zimbabwean Dollar'
+  'ZWL — Zimbabwean Dollar',
 ];
 
 export const getCurrencySymbol = (currency: string): string => {

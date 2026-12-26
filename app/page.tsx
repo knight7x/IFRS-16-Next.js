@@ -1,83 +1,400 @@
 'use client';
-import { useState } from 'react';
-import { useAuth, useClerk } from '@clerk/nextjs';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Building2,
+  Landmark,
+  ArrowLeftRight,
+  FileText,
+  History,
+  SlidersHorizontal,
+  BookOpen,
+  RotateCcw,
+  Calculator,
+  Files,
+} from 'lucide-react';
+import Link from 'next/link';
 import LesseeCalculator from '@/components/LesseeCalculator';
 import LessorCalculator from '@/components/LessorCalculator';
 import SaleAndLeaseback from '@/components/SaleAndLeaseback';
+import HistoryTab, { type Action } from '@/components/HistoryTab';
 import Disclosures from '@/components/Disclosures';
-import HistoryTab from '@/components/HistoryTab';
-import { scheduleStore } from '@/lib/store';
+import CurrencySelector from '@/components/CurrencySelector';
+import KPICards from '@/components/KPICards';
+import { ScheduleTable } from '@/components/AmortizationTable';
+import { useUser } from '@/components/Account';
+import { Field, FormContext } from '@/components/Fields';
+import { blank, restore, run, isMode, modes, example, type Draft } from '@/lib/workspace';
+import type { Mode, Schedule } from '@/lib/types';
+import { saveCalculation } from './actions';
 
-type Tab = 'lessee' | 'lessor' | 'saleandleaseback' | 'disclosures' | 'history';
+const tabs = { ...modes, disclosures: 'Disclosures', history: 'History' };
+const icons = {
+  lessee: Building2,
+  lessor: Landmark,
+  saleandleaseback: ArrowLeftRight,
+  disclosures: FileText,
+  history: History,
+};
+type Tab = keyof typeof tabs;
+type State = { current: Mode; drafts: Record<Mode, Draft>; confirmed: Partial<Record<Mode, boolean>> };
+const fresh = (): State => ({
+  current: 'lessee',
+  drafts: { lessee: blank(), lessor: blank(), saleandleaseback: blank() },
+  confirmed: {},
+});
+function read(id: string) {
+  const initial = fresh();
+  try {
+    const raw = sessionStorage.getItem(id);
+    if (!raw) return initial;
+    const saved = JSON.parse(raw);
+    if (isMode(saved.current)) initial.current = saved.current;
+    for (const mode of Object.keys(modes) as Mode[]) {
+      initial.drafts[mode] = restore(saved.drafts?.[mode]);
+      initial.confirmed[mode] = saved.confirmed?.[mode] === true;
+    }
+  } catch {}
+  return initial;
+}
+
+function attempt(mode: Mode, d: Draft) {
+  try {
+    return { result: run(mode, d), error: '' };
+  } catch (e) {
+    return { result: undefined, error: e instanceof Error ? e.message : 'Check your lease terms.' };
+  }
+}
 
 export default function Home() {
-  const { isSignedIn } = useAuth();
-  const clerk = useClerk();
-  const [activeTab, setActiveTab] = useState<Tab>('lessee');
-  const [entityName, setEntityName] = useState('');
-  const [reportingDate, setReportingDate] = useState('');
-  const [currency, setCurrency] = useState('USD — United States Dollar');
-  const [resetKey, setResetKey] = useState(0);
+  const { user, isSignedIn } = useUser();
+  const accountKey = 'ifrs16-workspace-v2-' + (user?.id ?? 'guest');
+  const editedInTab = useRef(false);
+  const previousAccount = useRef('');
+  const [ready, setReady] = useState('');
+  const [state, setState] = useState<State>(fresh);
+  const [tab, setTab] = useState<Tab>('lessee');
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const results = useRef<HTMLDivElement>(null);
+  const mode = isMode(tab) ? tab : state.current;
+  const d = state.drafts[mode];
+  const preview = useMemo(() => attempt(mode, d), [mode, d]);
+  const s = state.confirmed[mode] ? preview.result : undefined;
+  const active = state.current;
+  const activeDraft = state.drafts[active];
+  const reportSource = tab === 'disclosures' && state.confirmed[active] ? preview.result : undefined;
 
-  const handleClearAll = () => {
-    setEntityName('');
-    setReportingDate('');
-    setCurrency('USD — United States Dollar');
-    setResetKey(prev => prev + 1);
-    
-    scheduleStore.lastCalcMode = null;
-    scheduleStore.lesseeData = null;
-    scheduleStore.lessorData = null;
-    scheduleStore.slbData = null;
-    scheduleStore.globalEntityName = 'Company Limited';
-    scheduleStore.globalReportingDate = '';
+  useEffect(() => {
+    const saved = read(accountKey);
+    const frame = requestAnimationFrame(() => {
+      const ready = previousAccount.current;
+      previousAccount.current = accountKey;
+      if (ready && ready !== accountKey) {
+        if (editedInTab.current && isSignedIn && ready.endsWith('-guest')) {
+          const guest = read(ready);
+          const currentDraft = guest.drafts[guest.current];
+          const returning = saved.drafts[guest.current];
+          if (
+            (currentDraft.commencementDate || currentDraft.transDate) &&
+            !returning.commencementDate &&
+            !returning.transDate
+          ) {
+            saved.drafts[guest.current] = guest.drafts[guest.current];
+            saved.confirmed[guest.current] = guest.confirmed[guest.current];
+            saved.current = guest.current;
+          }
+        }
+        try {
+          sessionStorage.removeItem(ready);
+        } catch {}
+      }
+      editedInTab.current = false;
+      setReady(accountKey);
+      setState(saved);
+      setError('');
+      setStatus('');
+      route();
+    });
+    function route() {
+      const t = new URLSearchParams(window.location.search).get('tab');
+      setTab(t && Object.hasOwn(tabs, t) ? (t as Tab) : saved.current);
+      setError('');
+      setStatus('');
+    }
+    window.addEventListener('popstate', route);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('popstate', route);
+    };
+    // Only rehydrate on identity changes. Never restore another signed-in user's drafts.
+  }, [accountKey, isSignedIn]);
 
-    sessionStorage.removeItem('lessee-inputs');
-    sessionStorage.removeItem('lessee-result');
-    sessionStorage.removeItem('lessor-inputs');
-    sessionStorage.removeItem('lessor-result');
-    sessionStorage.removeItem('slb-inputs');
-    sessionStorage.removeItem('slb-result');
-  };
+  useEffect(() => {
+    if (ready === accountKey) {
+      try {
+        sessionStorage.setItem(accountKey, JSON.stringify(state));
+      } catch {}
+    }
+  }, [state, ready, accountKey]);
 
-  const handleTabClick = (tab: Tab) => {
-    setActiveTab(tab);
-  };
-
+  function navigate(next: Tab) {
+    const url = new URL(location.href);
+    url.searchParams.set('tab', next);
+    window.history.pushState(null, '', url);
+    setTab(next);
+    setError('');
+    setStatus('');
+    if (isMode(next) && state.confirmed[next]) setState((prev) => ({ ...prev, current: next }));
+  }
+  function update(name: string, value: string) {
+    editedInTab.current = true;
+    const info = ['reportingDate', 'entityName'].includes(name);
+    const patch: Draft = { [name]: value };
+    if (name === 'depreciationMethod') patch.usefulLife = '';
+    if (name === 'exemptionType' && value !== 'none') {
+      if (
+        (d.purchaseOption ||
+          d.grv ||
+          d.lesseeIdc ||
+          d.lesseeDismantling ||
+          d.ownershipTransfer === 'true' ||
+          d.modified === 'true') &&
+        !window.confirm(
+          'Clear purchase, guarantee, restoration, direct cost and change terms for the exemption?',
+        )
+      )
+        return;
+      Object.assign(patch, {
+        purchaseOption: '',
+        grv: '',
+        lesseeIdc: '',
+        lesseeDismantling: '',
+        ownershipTransfer: 'false',
+        modified: 'false',
+      });
+    }
+    setState((prev) => ({
+      ...prev,
+      drafts: { ...prev.drafts, [mode]: { ...prev.drafts[mode], ...patch } },
+      confirmed: info ? prev.confirmed : { ...prev.confirmed, [mode]: false },
+    }));
+    setError('');
+    setStatus('');
+  }
+  function replace(which: Mode, draft: Draft, confirmed: boolean) {
+    editedInTab.current = true;
+    setState((prev) => ({
+      ...prev,
+      current: which,
+      drafts: { ...prev.drafts, [which]: draft },
+      confirmed: { ...prev.confirmed, [which]: confirmed },
+    }));
+    setRefresh((r) => r + 1);
+    setError('');
+    setStatus('');
+  }
+  async function calculate() {
+    const check = attempt(mode, d);
+    if (!check.result) {
+      setError(check.error);
+      requestAnimationFrame(() => document.querySelector('.error-msg')?.scrollIntoView({ block: 'nearest' }));
+      return;
+    }
+    replace(mode, d, true);
+    requestAnimationFrame(() => results.current?.scrollIntoView({ block: 'start' }));
+    if (!isSignedIn) return;
+    setSaving(true);
+    try {
+      const saved = await saveCalculation({
+        entityName: d.entityName.trim() || 'Company Limited',
+        calcType: mode,
+        currency: d.currency,
+        inputs: d,
+      });
+      if (!saved) throw Error();
+      setStatus('Calculation saved to your history.');
+    } catch {
+      setStatus('The schedule is ready. History could not be saved.');
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function excel(schedule: Schedule, draft: Draft) {
+    if (!isSignedIn) return;
+    try {
+      const { download } = await import('@/lib/export');
+      download(schedule, draft.entityName, draft.reportingDate);
+    } catch {
+      setError('Excel could not be generated. Check the reporting date and try again.');
+    }
+  }
+  function fromHistory(which: Mode, draft: Draft, action: Action) {
+    const check = attempt(which, draft);
+    if (action === 'excel' && check.result) {
+      void excel(check.result, draft);
+      return;
+    }
+    navigate(action === 'disclosures' && check.result ? 'disclosures' : which);
+    replace(which, draft, !!check.result);
+    if (check.error) setError('Review the saved inputs. ' + check.error);
+  }
+  function reset() {
+    if (
+      !window.confirm(
+        'Clear drafts and results for all three calculators in this tab? Saved history will remain.',
+      )
+    )
+      return;
+    setState({ ...fresh(), current: mode });
+    setRefresh((n) => n + 1);
+    setStatus('');
+    setError('');
+    try {
+      for (const k of ['lessee', 'lessor', 'slb', 'saleandleaseback'])
+        for (const tag of ['inputs', 'result']) sessionStorage.removeItem(k + '-' + tag);
+    } catch {}
+  }
+  function loadSample() {
+    if (
+      (d.commencementDate || d.transDate || d.leasePayment || d.paymentAmount || d.payment) &&
+      !window.confirm('Replace this calculator’s current inputs with the example?')
+    )
+      return;
+    replace(mode, example(mode, d), true);
+    setStatus('Example loaded. Edit the terms to use your own figures.');
+  }
   return (
-    <div className="flex flex-col min-w-0">
-      <header className="bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] px-4 sm:px-8 py-5 flex flex-col md:flex-row items-start md:items-center justify-between sticky top-0 z-20 shadow-sm gap-4">
-          <div>
-              <h2 className="text-xl font-bold text-[#0B2545] dark:text-[#D7DADC] tracking-tight">Financial Reporting Workspace</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Manage lease liabilities, right-of-use assets, and generate audit-ready journal schedules</p>
-          </div>
-      </header>
-
-      <nav className="flex space-x-4 bg-white dark:bg-[#1A1A1B] border-b border-slate-200 dark:border-[#343536] shadow-sm px-4 sm:px-6 pt-2 pb-1 overflow-x-auto nav-scrollbar">
-          <button onClick={() => handleTabClick('lessee')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'lessee' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              Lessee Accounting
-          </button>
-          <button onClick={() => handleTabClick('lessor')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'lessor' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              Lessor Accounting
-          </button>
-          <button onClick={() => handleTabClick('saleandleaseback')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'saleandleaseback' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              Sale & Leaseback
-          </button>
-          <button onClick={() => handleTabClick('disclosures')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'disclosures' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              Disclosures
-          </button>
-          <button onClick={() => handleTabClick('history')} className={`whitespace-nowrap px-4 py-3 text-sm transition-all duration-200 ${activeTab === 'history' ? 'border-b-2 border-[#134074] dark:border-sky-400 text-[#134074] dark:text-sky-400 font-semibold bg-white dark:bg-[#1A1A1B] rounded-t-md' : 'font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-[#134074] dark:hover:text-sky-400 hover:bg-slate-50 dark:hover:bg-[#272729] rounded-t-md'}`}>
-              History
-          </button>
-      </nav>
-
-      <div className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full">
-        {activeTab === 'lessee' && <LesseeCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
-        {activeTab === 'lessor' && <LessorCalculator key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
-        {activeTab === 'saleandleaseback' && <SaleAndLeaseback key={resetKey} entityName={entityName} setEntityName={setEntityName} reportingDate={reportingDate} setReportingDate={setReportingDate} currency={currency} setCurrency={setCurrency} onClearAll={handleClearAll} />}
-        {activeTab === 'disclosures' && <Disclosures key={resetKey} entityName={entityName} reportingDate={reportingDate} setEntityName={setEntityName} setReportingDate={setReportingDate} />}
-        {activeTab === 'history' && <HistoryTab setActiveTab={setActiveTab} setEntityName={setEntityName} setReportingDate={setReportingDate} setCurrency={setCurrency} />}
+    <div className="workspace">
+      <div className="non-printable">
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <h1>IFRS 16 lease calculator</h1>
+          <Link className="guide-link" href="/resources/documentation">
+            <BookOpen size={17} />
+            Calculator guide
+          </Link>
+        </div>
+        <nav className="workspace-tabs" aria-label="Accounting workspace">
+          {(Object.keys(tabs) as Tab[]).map((t) => {
+            const Icon = icons[t];
+            return (
+              <button key={t} aria-pressed={tab === t} onClick={() => navigate(t)}>
+                <Icon size={17} />
+                {tabs[t]}
+              </button>
+            );
+          })}
+        </nav>
       </div>
+      {ready !== accountKey ? (
+        <p className="muted" role="status">
+          Loading workspace…
+        </p>
+      ) : tab === 'history' ? (
+        <>
+          <HistoryTab key={accountKey} onLoad={fromHistory} />
+          {error && (
+            <p role="alert" className="notice">
+              {error}
+            </p>
+          )}
+        </>
+      ) : tab === 'disclosures' ? (
+        <Disclosures
+          key={active}
+          s={reportSource}
+          date={activeDraft.reportingDate}
+          entity={activeDraft.entityName}
+          onEdit={update}
+        />
+      ) : (
+        <>
+          <FormContext.Provider value={{ data: d, set: update }}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void calculate();
+              }}
+              className="work-grid non-printable"
+              key={mode}
+            >
+              <div className="panel min-w-0">
+                <div className="form-top">
+                  <h2>
+                    <SlidersHorizontal size={18} />
+                    {mode === 'saleandleaseback' ? 'Transaction details' : 'Lease details'}
+                  </h2>
+                  <div className="flex items-center gap-3 sm:gap-5">
+                    <button type="button" className="guide-link" onClick={loadSample}>
+                      <Files size={15} />
+                      Load example
+                    </button>
+                    <button type="button" className="plain-button" onClick={reset}>
+                      <RotateCcw size={15} />
+                      Clear all
+                    </button>
+                  </div>
+                </div>
+                <div className="form-body">
+                  <div className="fields entity-fields">
+                    <Field name="entityName" label="Entity name" type="text" placeholder="Optional" />
+                    <Field name="reportingDate" label="Reporting date" type="date" />
+                    <CurrencySelector />
+                  </div>
+                  {mode === 'lessee' ? (
+                    <LesseeCalculator />
+                  ) : mode === 'lessor' ? (
+                    <LessorCalculator />
+                  ) : (
+                    <SaleAndLeaseback />
+                  )}
+                </div>
+              </div>
+              <aside className="min-w-0">
+                <KPICards s={preview.result} mode={mode} currency={d.currency} confirmed={!!s} />
+                <div className="submit-area">
+                  {error && (
+                    <p role="alert" className="error-msg">
+                      {error}
+                    </p>
+                  )}
+                  {status && (
+                    <p role="status" className="notice mt-4">
+                      {status}
+                    </p>
+                  )}
+                  <div className="form-bottom">
+                    <p className="hint">
+                      {isSignedIn
+                        ? 'Calculating saves your inputs to your private history.'
+                        : 'Guest drafts stay in this browser tab.'}
+                    </p>
+                    <button type="submit" className="primary" disabled={saving}>
+                      <Calculator size={18} />
+                      {saving ? 'Saving…' : 'Calculate schedule'}
+                    </button>
+                  </div>
+                </div>
+              </aside>
+            </form>
+          </FormContext.Provider>
+          {s && (
+            <div ref={results} key={mode + refresh} className="scroll-mt-5">
+              <ScheduleTable
+                s={s}
+                entity={d.entityName}
+                date={d.reportingDate}
+                onDownload={() => void excel(s, d)}
+              />
+              {s.additionalLeaseData && (
+                <ScheduleTable s={s.additionalLeaseData} entity={d.entityName} date={d.reportingDate} />
+              )}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

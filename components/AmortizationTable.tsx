@@ -1,64 +1,161 @@
-import React from 'react';
-import { AmortizationRow } from '@/lib/types';
-import { formatAccounting, formatDisplayDate, getCurrencySymbol } from '@/lib/formatters';
+'use client';
+import type { Schedule } from '@/lib/types';
+import { useMemo, useState } from 'react';
+import { tables, details } from '@/lib/tables';
+import { formatNumber, formatDisplayDate } from '@/lib/formatters';
+import { Download, LockKeyhole, Printer } from 'lucide-react';
+import { useUser, SignInButton } from './Account';
 
-interface Props {
-  rows: AmortizationRow[];
-  currency: string;
-  modDate?: string;
-  type?: 'liability' | 'lessor';
-}
-
-export default function AmortizationTable({ rows, currency, modDate, type = 'liability' }: Props) {
-  const currSym = getCurrencySymbol(currency);
-
+export function ScheduleTable({
+  s,
+  entity,
+  date,
+  onDownload,
+}: {
+  s: Schedule;
+  entity: string;
+  date: string;
+  onDownload?: () => void;
+}) {
+  const { isSignedIn } = useUser();
+  const grid = useMemo(() => tables(s), [s]);
+  const [index, setIndex] = useState(0);
+  const table = grid[index] ?? grid[0];
+  const journal = table.title === 'Journal entries';
+  const extra = details(s);
   return (
-    <div className="max-h-[520px] overflow-auto border border-slate-200 dark:border-[#343536] rounded-lg shadow-sm">
-      <table className="w-full text-sm font-tabular-nums text-right">
-        <thead className="bg-[#0B2545] text-white sticky top-0 z-10">
-          <tr>
-            <th className="px-4 py-3 text-left font-semibold text-xs uppercase tracking-wider">Date</th>
-            <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Period</th>
-            <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Opening Balance</th>
-            <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">
-              {type === 'lessor' ? 'Interest Income' : 'Interest Expense'}
-            </th>
-            <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Lease Payment</th>
-            {type === 'lessor' && (
-              <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Principal Recovery</th>
-            )}
-            <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Closing Balance</th>
-          </tr>
-        </thead>
-        <tbody className="bg-white dark:bg-[#1A1A1B] divide-y divide-slate-100">
-          {rows.map((row, i) => {
-            const isModRow = modDate && row.date === modDate;
-            
-            return (
-              <React.Fragment key={i}>
-                {isModRow && (
-                  <tr>
-                    <td colSpan={type === 'lessor' ? 7 : 6} className="text-center font-semibold text-[#134074] dark:text-sky-400 bg-slate-100 dark:bg-slate-700 py-3 border-y-2 border-slate-300 dark:border-[#343536]">
-                      --- Lease Modified: {formatDisplayDate(modDate)} ---
+    <section className="panel result-panel p-4 sm:p-6 mt-6">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold">{s.title} schedule</h2>
+          <p className="hint mt-1">
+            {entity || 'Company Limited'} · {s.currency.slice(0, 3)} · {s.n}{' '}
+            {s.n === 1 ? 'period' : 'periods'}
+            {!s.rentalRows && ' · ' + (s.rate * 100).toFixed(4) + '% per period'}
+            {date && ' · Reporting ' + formatDisplayDate(date)}
+          </p>
+        </div>
+        <div className="flex gap-2 flex-wrap non-printable">
+          <button type="button" className="secondary" onClick={() => window.print()}>
+            <Printer size={16} />
+            Print table
+          </button>
+          {onDownload &&
+            (isSignedIn ? (
+              <button className="primary" type="button" onClick={onDownload}>
+                <Download size={16} />
+                Excel workbook
+              </button>
+            ) : (
+              <SignInButton>
+                <button type="button" className="secondary">
+                  <LockKeyhole size={15} />
+                  Sign in for Excel
+                </button>
+              </SignInButton>
+            ))}
+        </div>
+      </div>
+      {!!extra.length && (
+        <dl className="mt-5 grid gap-4 grid-cols-2 md:grid-cols-4">
+          {extra.map(([label, value]) => (
+            <div className="min-w-0" key={label}>
+              <dt className="hint">{label}</dt>
+              <dd className="font-semibold mt-1 tabular-nums break-words">{formatNumber(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {s.modData?.scope === 1 ? (
+        <p className="notice mt-4">
+          The lease ended on {formatDisplayDate(s.modData.date)}. The final scheduled row shows the balance
+          immediately before termination. The termination journal clears both balances.
+        </p>
+      ) : (
+        s.modData && (
+          <p className="hint mt-4">
+            Revised from {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
+            period. The revised opening reflects the change and any advance payment.
+          </p>
+        )
+      )}
+      {!!s.upfront && (
+        <p className="hint mt-3">
+          The opening balance already excludes the first payment. Later advance payments are applied before
+          interest.
+        </p>
+      )}
+      {s.notes.map((note) => (
+        <p className="notice mt-3" key={note}>
+          {note}
+        </p>
+      ))}
+      <nav className="result-tabs non-printable" aria-label={s.title + ' tables'}>
+        {grid.map((t, i) => (
+          <button type="button" key={t.title} onClick={() => setIndex(i)} aria-pressed={table === t}>
+            {t.title}
+          </button>
+        ))}
+      </nav>
+      <h3 className="hidden print:block font-semibold my-3">{table.title}</h3>
+      <div className="sheet-wrap" role="region" tabIndex={0} aria-label={table.title} key={table.title}>
+        <table className="sheet">
+          <thead>
+            <tr>
+              {table.headers.map((h, i) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className={
+                    i < 1 || h === 'Account' || h === 'Payment date' || h === 'Cash date' ? 'align-start' : ''
+                  }
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, i) => {
+              const entry = journal ? s.journalEntries[i] : null;
+              const changed =
+                s.modData &&
+                !journal &&
+                (table.title === 'ROU asset' ? s.rouRows[i]?.start : s.liabilityRows[i]?.start) ===
+                  s.modData.date;
+              return (
+                <tr
+                  key={i}
+                  className={
+                    changed
+                      ? 'revised'
+                      : entry && entry.group !== s.journalEntries[i - 1]?.group
+                        ? 'group-start'
+                        : ''
+                  }
+                >
+                  {row.map((v, j) => (
+                    <td key={j} className={typeof v === 'string' ? 'align-start' : ''}>
+                      {typeof v === 'number' ? (
+                        formatNumber(v)
+                      ) : entry && j === 1 && entry.credit ? (
+                        <span className="pl-5">{v}</span>
+                      ) : (
+                        v
+                      )}
                     </td>
-                  </tr>
-                )}
-                <tr className={i % 2 === 0 ? 'bg-white dark:bg-[#1A1A1B] hover:bg-slate-50 dark:hover:bg-[#272729]' : 'bg-slate-50 dark:bg-[#030303] hover:bg-slate-100 dark:hover:bg-[#272729]'}>
-                  <td className="px-4 py-3 text-left font-semibold text-slate-700 dark:text-slate-300">{formatDisplayDate(row.date)}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{row.period}</td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatAccounting(row.openingBalance ?? row.opening, currSym)}</td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatAccounting(row.interest, currSym)}</td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatAccounting(row.payment, currSym)}</td>
-                  {type === 'lessor' && (
-                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{formatAccounting(row.principal, currSym)}</td>
-                  )}
-                  <td className="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{formatAccounting(row.closingBalance ?? row.closing, currSym)}</td>
+                  ))}
                 </tr>
-              </React.Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="hint mt-3">
+        {journal
+          ? 'Each journal balances to the cent.'
+          : 'Figures are shown to two decimal places. Calculations use unrounded amounts.'}
+      </p>
+    </section>
   );
 }

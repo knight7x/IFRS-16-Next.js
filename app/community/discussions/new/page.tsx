@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useUser, SignInButton } from '@clerk/nextjs';
+import { useUser, SignInButton } from '@/components/Account';
 import { useRouter } from 'next/navigation';
 
 export default function NewDiscussionPage() {
-  const { user, isSignedIn, isLoaded } = useUser();
+  const { isSignedIn, isLoaded } = useUser();
   const router = useRouter();
 
   const [title, setTitle] = useState('');
@@ -17,9 +17,7 @@ export default function NewDiscussionPage() {
   if (!isLoaded) {
     return (
       <div className="w-full px-4 py-8 md:p-8">
-        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
-          Loading...
-        </div>
+        <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">Loading...</div>
       </div>
     );
   }
@@ -29,7 +27,17 @@ export default function NewDiscussionPage() {
       <div className="w-full px-4 py-8 md:p-8">
         <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
           <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
-            <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › New Post
+            <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
+              Home
+            </Link>{' '}
+            ›{' '}
+            <Link
+              href="/community/discussions"
+              className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
+            >
+              Community
+            </Link>{' '}
+            › New Post
           </div>
           <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 text-center">
             <p className="mb-4 text-slate-500 dark:text-[#8b949e]">You must be signed in to create a post.</p>
@@ -38,7 +46,10 @@ export default function NewDiscussionPage() {
                 Sign in
               </button>
             </SignInButton>
-            <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
+            <Link
+              href="/community/discussions"
+              className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
+            >
               Back to Discussions
             </Link>
           </div>
@@ -61,7 +72,6 @@ export default function NewDiscussionPage() {
         body: JSON.stringify({
           title,
           content,
-          userName: user?.fullName || user?.username || 'Anonymous',
         }),
       });
 
@@ -83,19 +93,26 @@ export default function NewDiscussionPage() {
       <div className="max-w-3xl mx-auto text-slate-900 dark:text-white">
         {/* Breadcrumb */}
         <div className="text-slate-500 dark:text-[#8b949e] mb-4 text-sm">
-          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Home</Link> › <Link href="/community/discussions" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">Community</Link> › New Post
+          <Link href="/" className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline">
+            Home
+          </Link>{' '}
+          ›{' '}
+          <Link
+            href="/community/discussions"
+            className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
+          >
+            Community
+          </Link>{' '}
+          › New Post
         </div>
 
-        <h1 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">
-          Create New Post
-        </h1>
+        <h1 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">Create New Post</h1>
 
         <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-            
             <div>
               <label className="block mb-2 font-bold">Title</label>
-              <input 
+              <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value.substring(0, 200))}
@@ -110,7 +127,7 @@ export default function NewDiscussionPage() {
 
             <div>
               <label className="block mb-2 font-bold">Content</label>
-              <textarea 
+              <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value.substring(0, 3000))}
                 placeholder="Describe your scenario or question in detail..."
@@ -124,18 +141,18 @@ export default function NewDiscussionPage() {
             </div>
 
             <div className="flex items-center gap-4 mt-2">
-              <button 
+              <button
                 type="submit"
                 disabled={submitting}
                 className={`px-6 py-3 rounded-md font-bold transition-colors ${
-                  submitting 
+                  submitting
                     ? 'bg-slate-100 dark:bg-[#0d1117] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[#21262d] cursor-not-allowed'
                     : 'bg-[#00C2D4] text-white hover:opacity-90 cursor-pointer'
                 }`}
               >
                 {submitting ? 'Posting...' : 'Post'}
               </button>
-              <Link 
+              <Link
                 href="/community/discussions"
                 className="text-slate-500 dark:text-[#8b949e] no-underline hover:underline"
               >
@@ -143,11 +160,7 @@ export default function NewDiscussionPage() {
               </Link>
             </div>
 
-            {error && (
-              <div className="text-[#f87171] text-sm mt-2">
-                {error}
-              </div>
-            )}
+            {error && <div className="text-[#f87171] text-sm mt-2">{error}</div>}
           </form>
         </div>
       </div>
