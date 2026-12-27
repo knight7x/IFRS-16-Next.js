@@ -79,6 +79,7 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>('lessee');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [pendingExample, setPendingExample] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [saving, setSaving] = useState(false);
   const results = useRef<HTMLDivElement>(null);
@@ -147,6 +148,7 @@ export default function Home() {
   }, [state, ready, accountKey]);
 
   function navigate(next: Tab) {
+    setPendingExample('');
     const url = new URL(location.href);
     url.searchParams.set('tab', next);
     window.history.pushState(null, '', url);
@@ -156,6 +158,7 @@ export default function Home() {
     if (isMode(next) && state.confirmed[next]) setState((prev) => ({ ...prev, current: next }));
   }
   function update(name: string, value: string) {
+    setPendingExample('');
     editedInTab.current = true;
     const info = ['reportingDate', 'entityName', 'reportFrom'].includes(name);
     const patch: Draft = mode === 'lessee' ? eventPatch(d, name, value) : { [name]: value };
@@ -210,6 +213,7 @@ export default function Home() {
     setStatus('');
   }
   function replace(which: Mode, draft: Draft, confirmed: boolean) {
+    setPendingExample('');
     editedInTab.current = true;
     setState((prev) => ({
       ...prev,
@@ -273,6 +277,7 @@ export default function Home() {
       )
     )
       return;
+    setPendingExample('');
     setState({ ...fresh(), current: mode });
     setRefresh((n) => n + 1);
     setStatus('');
@@ -282,8 +287,18 @@ export default function Home() {
         for (const tag of ['inputs', 'result']) sessionStorage.removeItem(k + '-' + tag);
     } catch {}
   }
-  function loadSample(sample = 'basic') {
-    if (
+  function loadSample(sample = 'basic', confirmed = false) {
+    if (mode === 'lessor') {
+      const defaults = blank();
+      const hasInputs = Object.keys(d).some(
+        (k) => k !== 'entityName' && k !== 'currency' && (d[k] || '') !== (defaults[k] || ''),
+      );
+      if (hasInputs && !confirmed) {
+        setPendingExample(sample);
+        setStatus('');
+        return;
+      }
+    } else if (
       (d.commencementDate || d.transDate || d.leasePayment || d.paymentAmount || d.payment) &&
       !window.confirm('Replace this calculator’s current inputs with the example?')
     )
@@ -393,6 +408,27 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="form-body">
+                  {mode === 'lessor' && pendingExample && (
+                    <div className="notice mb-5" role="group" aria-label="Replace lessor inputs">
+                      <p aria-live="polite">
+                        Replace the current lessor terms and reporting dates with{' '}
+                        <strong>{lessorExamples[pendingExample as keyof typeof lessorExamples]}</strong>? Your
+                        entity and currency will stay the same.
+                      </p>
+                      <div className="mt-3 flex gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          className="primary"
+                          onClick={() => loadSample(pendingExample, true)}
+                        >
+                          Use this example
+                        </button>
+                        <button type="button" className="secondary" onClick={() => setPendingExample('')}>
+                          Keep my inputs
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <div className="fields entity-fields">
                     <Field name="entityName" label="Entity name" type="text" placeholder="Optional" />
                     <Field name="reportingDate" label="Reporting date" type="date" />
