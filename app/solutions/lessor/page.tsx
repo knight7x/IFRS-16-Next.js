@@ -19,7 +19,7 @@ export default function Page() {
       sections={[
         [
           'Classify the contract',
-          'A finance lease transfers substantially all risks and rewards of ownership. Consider the full contract, including options and residual exposure. Select operating lease for other arrangements.',
+          'Assess the transfer of substantially all ownership risks and rewards at inception. Use Classification & reporting to record the indicators and your judgement. Reassess classification on modification. Assess land and building components separately where required.',
         ],
         [
           'Finance leases',
@@ -27,7 +27,7 @@ export default function Page() {
         ],
         [
           'Residual values',
-          'Enter the guaranteed and unguaranteed portions separately. The final residual appears as a settlement in the schedule. The maturity analysis separates the unguaranteed residual from contractual payments.',
+          'For an expected asset return worth 5,000 with a guaranteed floor of 3,000, enter 3,000 guaranteed and 2,000 unguaranteed. If the asset comes back worth 2,000, the guarantor pays 1,000 and the remaining shortfall is 2,000. The maturity reconciliation shows the discounted unguaranteed portion separately.',
         ],
         [
           'Manufacturers and dealers',
@@ -35,11 +35,15 @@ export default function Page() {
         ],
         [
           'Operating leases',
-          'The underlying asset stays on the balance sheet. Choose straight-line or reducing-balance depreciation and enter the residual floor. Direct costs are spread over the lease on the same basis as rental income.',
+          'Keep the underlying asset on the balance sheet. Amortise initial direct costs in line with rental income. Choose straight-line or reducing-balance depreciation for a depreciable asset. Indefinite-life land and IAS 40 investment property measured at fair value have separate options.',
+        ],
+        [
+          'Lease changes',
+          'A qualifying additional asset gets a separate schedule. If a finance lease would have been operating on the modified terms at inception, the new asset starts at the preceding net investment. For a continuing financial asset the revised cash flows use the original effective interest rate. The change is recognised immediately. An operating modification carries forward prepaid or accrued rent.',
         ],
         [
           'Stepped payments',
-          'To model a rent-free first year followed by two annual instalments, select stepped payments and enter 0, 10000, 15000. Income for an operating lease is 8,333.33 per year before incentives.',
+          'Choose Operating · rent-free year under Load example. Fixed receipts of 0, 10,000 and 15,000 give average annual income of 8,333.33 before incentives. The journal allocates the remaining cent so total rent is exactly 25,000.',
         ],
       ]}
     />

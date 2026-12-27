@@ -1,3 +1,4 @@
+import type { LessorWork, LessorOptions } from './lessorTypes';
 export type Mode = 'lessee' | 'lessor' | 'saleandleaseback';
 export type Frequency = 'Monthly' | 'Quarterly' | 'Semi-annually' | 'Annually';
 export type Timing = 'advance' | 'arrears';
@@ -73,7 +74,7 @@ export interface ModificationInputs {
   servicePrice?: number;
 }
 
-export interface LessorInputs extends CommonInputs {
+export interface LessorInputs extends CommonInputs, LessorOptions {
   classification: 'finance' | 'operating';
   lessorType: 'financier' | 'dealer';
   term: number;
@@ -91,7 +92,7 @@ export interface LessorInputs extends CommonInputs {
   usefulLife: number;
   residualValue: number;
   operatingIdc: number;
-  depreciationMethod?: 'Straight-Line' | 'Reducing Balance';
+  depreciationMethod?: 'Straight-Line' | 'Reducing Balance' | 'Land' | 'Fair value';
   rentEscalation?: number;
   leaseIncentives?: number;
   fvLand?: number;
@@ -211,6 +212,7 @@ export interface LeaseWork {
 }
 export interface Schedule {
   work?: LeaseWork;
+  lessor?: LessorWork;
   separateLeases?: Schedule[];
   title: string;
   commencementDate: string;

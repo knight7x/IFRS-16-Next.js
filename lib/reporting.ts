@@ -1,3 +1,4 @@
+import { lessorReport } from './lessorReport';
 import { elapsed, openingDate } from './lesseeJournal';
 import type { AmortizationRow, Period, Schedule } from './types';
 import { check, days, months, sum, validDate } from './schedule';
@@ -87,6 +88,7 @@ export function report(s: Schedule, date: string): Report {
   validDate(date);
   check(date >= s.commencementDate, 'The reporting date is before commencement.');
   if (s.work) return lesseeReport(s, date);
+  if (s.lessor) return lessorReport(s, date);
   const from = days(months(date, -12), 1);
   const prior = days(from, -1);
   const sections: ReportSection[] = [];

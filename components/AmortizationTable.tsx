@@ -105,6 +105,30 @@ export function ScheduleTable({
         ))}
       </nav>
       <h3 className="hidden print:block font-semibold my-3">{table.title}</h3>
+      {s.lessor && (
+        <p className="hint mb-3">
+          {
+            (
+              {
+                'PV of receipts':
+                  'Original terms at commencement. The final column excludes advance rent already collected. Terminal amounts are discounted from expiry.',
+                'Net investment':
+                  'The opening balance follows any change effective that day. End settlement includes the asset returned in kind. Cash movements show bank receipts separately.',
+                'Rental income':
+                  'A positive closing balance is accrued rent. A negative balance is deferred income. Incentives are paid at the start of the applicable lease.',
+                'Investment property':
+                  'Enter fair values excluding accrued and prepaid rent. Periods without an assessment retain the last measurement less any direct costs expensed.',
+                Depreciation:
+                  'Opening balances include direct costs capitalised at the start of each agreement. Impairment reduces the closing amount.',
+                'Cash movements':
+                  'Costs and incentives are paid at commencement or modification. Usage and index changes settle at period end. End cash excludes the value of the asset returned.',
+                'Journal entries':
+                  'Entries cover the whole term, including any reporting cut-offs. Each group balances to the cent.',
+              } as Record<string, string>
+            )[table.title]
+          }
+        </p>
+      )}
       {table.title === 'PV workings' && (
         <p className="hint mb-3">
           Original lease at commencement. A day-one payment is included in asset cost. Its contribution to the
@@ -137,11 +161,17 @@ export function ScheduleTable({
           <tbody>
             {table.rows.map((row, i) => {
               const entry = journal ? s.journalEntries[i] : null;
-              const changed = !!s.work?.changes.some((c) =>
-                table.title === 'ROU asset'
-                  ? s.rouRows[i]?.start === c.date
-                  : table.title === 'Lease liability' && s.liabilityRows[i]?.start === c.date,
-              );
+              const changed =
+                (s.lessor?.change &&
+                  (table.title === 'Net investment' ||
+                    table.title === 'Rental income' ||
+                    table.title === 'Depreciation') &&
+                  s.lessor.change.date === s.lessor.flows[i]?.start) ||
+                !!s.work?.changes.some((c) =>
+                  table.title === 'ROU asset'
+                    ? s.rouRows[i]?.start === c.date
+                    : table.title === 'Lease liability' && s.liabilityRows[i]?.start === c.date,
+                );
               return (
                 <tr
                   key={i}

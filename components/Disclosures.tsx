@@ -69,7 +69,7 @@ export default function Disclosures({
           <div className="grid lg:grid-cols-2 gap-6 mt-7">
             {r.sections.map((section) => (
               <section key={section.title} className="print-card min-w-0">
-                <h3 className="font-semibold text-lg mb-2">{section.title}</h3>
+                <h3 className="font-semibold text-lg mb-2 break-words">{section.title}</h3>
                 <dl>
                   {section.items.map(([key, value]) => (
                     <div key={key} className="report-line">
@@ -81,6 +81,26 @@ export default function Disclosures({
               </section>
             ))}
           </div>
+          {data.lessor && (
+            <section className="mt-6 print-card">
+              <h3 className="font-semibold text-lg">Leasing activities and retained risk</h3>
+              <p className="hint mt-2 break-words">
+                {data.lessor.risk ||
+                  'Complete the description of leasing activities, retained risk and safeguards under IFRS 16.92.'}
+              </p>
+              {!data.rentalRows && (
+                <p className="hint mt-2">
+                  The unguaranteed residual is shown at its discounted value. Current and non-current balances
+                  are before loss allowance.
+                </p>
+              )}
+              {!data.rentalRows && !Object.keys(data.lessor.credit).length && (
+                <p className="hint mt-2">
+                  No IFRS 9 loss allowance was supplied. Assess expected losses before reporting.
+                </p>
+              )}
+            </section>
+          )}
           <p className="hint mt-6">
             Single-contract extract. Partial periods use actual days. Review classifications, cash flows and
             any additional entity disclosures before reporting.
@@ -124,7 +144,7 @@ export default function Disclosures({
               onChange={(e) => edit('reportingDate', e.target.value)}
             />
           </label>
-          {s.work && (
+          {(s.work || s.lessor) && (
             <label className="field">
               Reporting period start (optional)
               <input

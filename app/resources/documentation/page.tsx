@@ -26,7 +26,7 @@ export default function Page() {
         ],
         [
           'Dates, payments and rates',
-          'For 18 monthly payments, enter 1.5 years and Monthly. The lessee tab also accepts 18 months or 18 payment periods. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
+          'For 18 monthly payments, enter 1.5 years and Monthly. The lessee and lessor tabs also accept 18 months or 18 payment periods. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
           'lessee-parameters',
         ],
         [
@@ -40,13 +40,23 @@ export default function Page() {
           'modification-types',
         ],
         [
-          'Lessor and sale transactions',
-          'For stepped lessor payments, enter one amount per period without thousands separators. For operating leases, enter annual escalation or a stepped schedule. Expense and income are spread evenly.\nThe sale and leaseback tab requires your IFRS 15 assessment. It models fixed payments and uses fair value as the benchmark. Separate finance rates and variable payments need further analysis.',
+          'Lessor terms and income',
+          'Use Load example to see a worked finance, manufacturer or dealer, or operating lease. Enter fixed receipts at the commencement index. A schedule such as 0, 10000 x 2 means a rent-free first period followed by two receipts of 10,000. Annual increases apply on each lease anniversary. Separate services using relative stand-alone prices where appropriate. Usage amounts and differences from the initial index are settled at period ends.\nFor a finance lease, enter the full qualifying guarantee and only the excess residual as unguaranteed. Use Settlement to distinguish cash from the returned asset. Enter a price for a purchase option only if exercise is reasonably certain. Use an assessed term consistent with the terminal option.\nFor operating leases, net rent and direct costs use the same income pattern. For investment property under the IAS 40 fair value model, supply a property valuation at each reporting period end excluding accrued or prepaid rent.',
           'lessor-parameters',
         ],
         [
+          'Lessor changes and allowances',
+          'Select one change effective at the beginning of a later payment period. Enter the number of periods remaining from that date, including the effective period. New receipts are level and keep the original frequency and timing. The remaining service split is unchanged. Future changes do not alter earlier maturity reports.\nAssess the modification before entering it. For a separate addition, confirm the extra asset and commensurate stand-alone price. For a continuing finance lease, confirm the IFRS 9 asset remains recognised and the terminal terms are unchanged. A replacement operating lease starts with the preceding net investment. For an operating extension, existing rent accruals and direct costs carry forward.\nFor finance leases, enter IFRS 9 allowance balances such as 0=800, 1=600. This sets the initial allowance at 800 and the first closing allowance at 600. The engine assumes full collection. Model defaults, credit-impaired assets, forgiveness of amounts already due, mid-period modifications and derecognition separately.',
+          'lessor-changes',
+        ],
+        [
+          'Sale and leaseback',
+          'The sale and leaseback tab requires your IFRS 15 assessment. It models fixed payments and uses fair value as the benchmark. Separate finance rates and variable payments need further analysis.',
+          'sale-parameters',
+        ],
+        [
           'Reports and Excel',
-          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. For lessees you may also enter an interim period start. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
+          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. For lessee and lessor schedules you may also enter an interim period start. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
           'excel-export',
         ],
         [

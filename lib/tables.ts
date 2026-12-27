@@ -1,3 +1,4 @@
+import { lessorDetails, lessorTables } from './lessorTables';
 import type { Schedule, AmortizationRow } from './types';
 import { formatDisplayDate as date } from './formatters';
 
@@ -7,6 +8,7 @@ export interface Table {
   rows: (string | number | null)[][];
 }
 export const labels: Record<string, string> = {
+  firstRental: 'First period income',
   initialLiability: 'Initial lease liability',
   initialROU: 'Initial ROU asset',
   totalPayments: 'Total payments',
@@ -29,6 +31,7 @@ export const labels: Record<string, string> = {
 };
 
 export function tables(s: Schedule): Table[] {
+  if (s.lessor) return lessorTables(s);
   const list: Table[] = [];
   const w = s.work;
   const events = !!w?.changes.length;
@@ -128,6 +131,7 @@ export function tables(s: Schedule): Table[] {
 }
 
 export function details(s: Schedule): [string, number][] {
+  if (s.lessor) return lessorDetails(s);
   const lines: [string, number][] = [];
   if (s.upfront && s.classification !== 'financing') lines.push(['Rent settled at commencement', s.upfront]);
   if (s.prepayment) lines.push(['Below-market prepayment', s.prepayment]);

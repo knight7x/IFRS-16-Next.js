@@ -26,6 +26,7 @@ import { useUser } from '@/components/Account';
 import { Field, FormContext } from '@/components/Fields';
 import { blank, restore, run, isMode, modes, example, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
+import { lessorExamples, lessorExample } from '@/lib/lessorExamples';
 import { examples, lesseeExample } from '@/lib/lesseeExamples';
 import { eventPatch } from '@/lib/lesseeInputs';
 import { saveCalculation } from './actions';
@@ -165,6 +166,7 @@ export default function Home() {
     )
       return;
     if (name === 'assetModel') Object.assign(patch, { valueSeries: '', valueOn: 'false' });
+    if (mode === 'lessor' && name === 'classification') patch.lessorChange = 'none';
     if (name === 'depreciationMethod') patch.usefulLife = '';
     if (name === 'exemptionType' && value !== 'none') {
       if (
@@ -288,6 +290,7 @@ export default function Home() {
       return;
     const draft = example(mode, d);
     if (mode === 'lessee') Object.assign(draft, lesseeExample(sample));
+    if (mode === 'lessor') Object.assign(draft, lessorExample(sample));
     replace(mode, draft, true);
     setStatus('Example loaded. Edit the terms to use your own figures.');
   }
@@ -354,12 +357,12 @@ export default function Home() {
                     {mode === 'saleandleaseback' ? 'Transaction details' : 'Lease details'}
                   </h2>
                   <div className="flex items-center gap-3 sm:gap-5">
-                    {mode === 'lessee' ? (
+                    {mode !== 'saleandleaseback' ? (
                       <label className="example-picker guide-link">
                         <Files size={16} />
                         Load example
                         <select
-                          aria-label="Load lessee example"
+                          aria-label={'Load ' + mode + ' example'}
                           value=""
                           onChange={(e) => {
                             if (e.target.value) loadSample(e.target.value);
@@ -368,11 +371,13 @@ export default function Home() {
                           <option value="" disabled>
                             Choose a worked example
                           </option>
-                          {Object.entries(examples).map(([key, label]) => (
-                            <option value={key} key={key}>
-                              {label}
-                            </option>
-                          ))}
+                          {Object.entries(mode === 'lessor' ? lessorExamples : examples).map(
+                            ([key, label]) => (
+                              <option value={key} key={key}>
+                                {label}
+                              </option>
+                            ),
+                          )}
                         </select>
                       </label>
                     ) : (

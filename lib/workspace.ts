@@ -1,3 +1,4 @@
+import { parseLessor } from './lessorInputs';
 import { parseLessee } from './lesseeInputs';
 import type { Mode, Frequency, Timing, RateBasis, Schedule } from './types';
 import { calculateLessee, calculateLessor, calculateSaleAndLeaseback } from './ifrs16Math';
@@ -17,6 +18,11 @@ export const blank = (): Draft => ({
   exemptionType: 'none',
   classification: 'finance',
   lessorType: 'financier',
+  endAction: 'return',
+  lessorChange: 'none',
+  pattern: 'straight',
+  assetClass: '',
+  extraClass: 'finance',
   depreciationMethod: 'Straight-Line',
   modType: 'standard',
   scopeVersion: '2',
@@ -135,7 +141,6 @@ export function run(mode: Mode, d: Draft): Schedule {
           .toLowerCase(),
       !required,
     );
-  const yes = (key: string) => d[key] === 'true';
   const common = {
     currency: d.currency,
     frequency: d.frequency as Frequency,
@@ -162,37 +167,6 @@ export function run(mode: Mode, d: Draft): Schedule {
     });
   }
   if (!d.commencementDate) throw Error('Enter the commencement date.');
-  if (mode === 'lessor') {
-    const operating = d.classification === 'operating',
-      dealer = d.lessorType === 'dealer' && !operating;
-    const solveRate = d.rateMode === 'solve' && !dealer && !operating;
-    const financeVal = (key: string, required = false) => (operating ? 0 : val(key, required));
-    const opVal = (key: string, required = false) => (operating ? val(key, required) : 0);
-    return calculateLessor({
-      ...common,
-      classification: operating ? 'operating' : 'finance',
-      lessorType: dealer ? 'dealer' : 'financier',
-      commencementDate: d.commencementDate,
-      term: val('term', true),
-      paymentAmount: yes('useCustomSchedule') ? 0 : val('paymentAmount', true),
-      useCustomSchedule: yes('useCustomSchedule'),
-      customPayments: d.customPayments,
-      solveRate,
-      implicitRate: solveRate || dealer ? 0 : financeVal('implicitRate', true),
-      fairValue: financeVal('fairValue', dealer || solveRate),
-      grv: financeVal('grv'),
-      urv: financeVal('urv'),
-      idc: financeVal('idc'),
-      dealerCost: dealer ? val('dealerCost', true) : 0,
-      marketRate: dealer ? val('marketRate', true) : 0,
-      assetCost: opVal('assetCost', true),
-      usefulLife: opVal('usefulLife', true),
-      operatingIdc: opVal('operatingIdc'),
-      residualValue: opVal('residualValue'),
-      depreciationMethod: d.depreciationMethod === 'Reducing Balance' ? 'Reducing Balance' : 'Straight-Line',
-      rentEscalation: yes('useCustomSchedule') ? 0 : opVal('rentEscalation'),
-      leaseIncentives: opVal('leaseIncentives'),
-    });
-  }
+  if (mode === 'lessor') return calculateLessor(parseLessor(d, val));
   return calculateLessee(parseLessee(d, val));
 }
