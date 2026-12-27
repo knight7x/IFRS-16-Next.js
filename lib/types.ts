@@ -1,3 +1,4 @@
+import type { SaleOptions, SaleWork } from './saleTypes';
 import type { LessorWork, LessorOptions } from './lessorTypes';
 export type Mode = 'lessee' | 'lessor' | 'saleandleaseback';
 export type Frequency = 'Monthly' | 'Quarterly' | 'Semi-annually' | 'Annually';
@@ -102,7 +103,7 @@ export interface LessorInputs extends CommonInputs, LessorOptions {
   modification?: { modDate: string; modType: string; newPayment: number; newTerm: number };
 }
 
-export interface SLBInputs extends CommonInputs {
+export interface SLBInputs extends CommonInputs, SaleOptions {
   nbv: number;
   salePrice: number;
   fairValue: number;
@@ -112,7 +113,7 @@ export interface SLBInputs extends CommonInputs {
   payment: number;
   implicitRate: number;
   useImplicit?: boolean;
-  qualifiesAsSale?: boolean;
+  qualifiesAsSale: boolean;
 }
 
 export interface Period {
@@ -213,6 +214,7 @@ export interface LeaseWork {
 export interface Schedule {
   work?: LeaseWork;
   lessor?: LessorWork;
+  sale?: SaleWork;
   separateLeases?: Schedule[];
   title: string;
   commencementDate: string;

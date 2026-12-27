@@ -21,11 +21,15 @@ export default function Page() {
       sections={[
         [
           'Does the transfer qualify as a sale?',
-          'Assess the contract, including repurchase rights, before choosing the answer. A failed sale keeps the original asset on the books and recognises a financial liability. The financing schedule assumes the entered repayments settle the full proceeds.',
+          'Assess the contract, including repurchase rights, before choosing the answer. A failed sale keeps the original asset on the books and recognises a financial liability. The buyer recognises a financial asset. The schedule solves for the interest rate using the proceeds, repayments and any final balloon.',
+        ],
+        [
+          'Identify off-market terms',
+          'Use whichever difference is more readily determinable. Compare cash proceeds with asset fair value, or compare the present values of contractual and market rent on the same dates. The rent comparison infers the adjusted sale proceeds.',
         ],
         [
           'Measure the retained right',
-          'For a qualifying sale, the calculator estimates the fraction retained using the present value of fixed leaseback payments adjusted to market terms, divided by asset fair value. Multiply that proportion by the previous carrying amount to measure the right-of-use asset.',
+          'The calculator divides the value of retained use by the adjusted asset value. Retained use includes prepaid rent and the present value of expected leaseback payments after removing extra financing. For variable rent you can supply an independent percentage. Apply the retained share to the old carrying amount to calculate the right-of-use asset. Only the transferred share of the gain or loss enters profit or loss.',
         ],
         [
           'Below-market proceeds',
@@ -33,11 +37,19 @@ export default function Page() {
         ],
         [
           'Above-market proceeds',
-          'The excess over fair value is additional financing. The schedule separates the financing and lease components using the same rate and proportionate fixed repayments. Review the assumed allocation against your financing terms.',
+          'The excess over fair value creates additional financing. A constant share of each fixed payment services that loan. With the asset fair value benchmark you can enter a separate financing rate. Review the payment split against the contract.',
         ],
         [
-          'Limits of the calculation',
-          'Use this model where the sale price difference is the more readily determinable adjustment. Variable payments, independent financing rates and buyer-lessor entries require a separate assessment.',
+          'Variable payments after the sale',
+          'For turnover or usage rent, compare two approaches illustrated by IFRS 16 Example 25. Expected payments follow the estimates at transfer. Equal payments spread the scheduled amount evenly. Both schedules discount to the opening liability. The difference between actual cash and the scheduled payment enters profit or loss. Replace forecasts before posting.',
+        ],
+        [
+          'Buyer and seller records',
+          'Choose the buyer classification independently. An operating lease keeps the asset on the books and spreads fixed rent, including prepaid rent, over the term. A finance lease uses the implicit yield on fixed receipts and the residual. Open Buyer journal to compare cash with the seller entries.',
+        ],
+        [
+          'Leaseback changes and limits',
+          'A fixed, seller-only schedule supports one index reset, change in rent, partial surrender or full termination at the start of a later period. Separate financing continues. Variable rent is payable in arrears. Assess irregular dates, additional costs, taxes, impairment and more complex changes separately.',
         ],
       ]}
     />

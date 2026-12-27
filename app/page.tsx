@@ -26,6 +26,7 @@ import { useUser } from '@/components/Account';
 import { Field, FormContext } from '@/components/Fields';
 import { blank, restore, run, isMode, modes, example, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
+import { saleExamples, saleExample } from '@/lib/saleExamples';
 import { lessorExamples, lessorExample } from '@/lib/lessorExamples';
 import { examples, lesseeExample } from '@/lib/lesseeExamples';
 import { eventPatch } from '@/lib/lesseeInputs';
@@ -85,6 +86,8 @@ export default function Home() {
   const results = useRef<HTMLDivElement>(null);
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
+  const samples: Record<string, string> =
+    mode === 'lessor' ? lessorExamples : mode === 'saleandleaseback' ? saleExamples : examples;
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
   const s = state.confirmed[mode] ? preview.result : undefined;
   const active = state.current;
@@ -288,7 +291,7 @@ export default function Home() {
     } catch {}
   }
   function loadSample(sample = 'basic', confirmed = false) {
-    if (mode === 'lessor') {
+    if (mode !== 'lessee') {
       const defaults = blank();
       const hasInputs = Object.keys(d).some(
         (k) => k !== 'entityName' && k !== 'currency' && (d[k] || '') !== (defaults[k] || ''),
@@ -306,6 +309,7 @@ export default function Home() {
     const draft = example(mode, d);
     if (mode === 'lessee') Object.assign(draft, lesseeExample(sample));
     if (mode === 'lessor') Object.assign(draft, lessorExample(sample));
+    if (mode === 'saleandleaseback') Object.assign(draft, saleExample(sample));
     replace(mode, draft, true);
     setStatus('Example loaded. Edit the terms to use your own figures.');
   }
@@ -372,35 +376,28 @@ export default function Home() {
                     {mode === 'saleandleaseback' ? 'Transaction details' : 'Lease details'}
                   </h2>
                   <div className="flex items-center gap-3 sm:gap-5">
-                    {mode !== 'saleandleaseback' ? (
-                      <label className="example-picker guide-link">
-                        <Files size={16} />
-                        Load example
-                        <select
-                          aria-label={'Load ' + mode + ' example'}
-                          value=""
-                          onChange={(e) => {
-                            if (e.target.value) loadSample(e.target.value);
-                          }}
-                        >
-                          <option value="" disabled>
-                            Choose a worked example
+                    <label className="example-picker guide-link">
+                      <Files size={16} />
+                      Load example
+                      <select
+                        aria-label={
+                          'Load ' + (mode === 'saleandleaseback' ? 'sale and leaseback' : mode) + ' example'
+                        }
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) loadSample(e.target.value);
+                        }}
+                      >
+                        <option value="" disabled>
+                          Choose a worked example
+                        </option>
+                        {Object.entries(samples).map(([key, label]) => (
+                          <option value={key} key={key}>
+                            {label}
                           </option>
-                          {Object.entries(mode === 'lessor' ? lessorExamples : examples).map(
-                            ([key, label]) => (
-                              <option value={key} key={key}>
-                                {label}
-                              </option>
-                            ),
-                          )}
-                        </select>
-                      </label>
-                    ) : (
-                      <button type="button" className="guide-link" onClick={() => loadSample()}>
-                        <Files size={15} />
-                        Load example
-                      </button>
-                    )}
+                        ))}
+                      </select>
+                    </label>
                     <button type="button" className="plain-button" onClick={reset}>
                       <RotateCcw size={15} />
                       Clear all
@@ -408,12 +405,16 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="form-body">
-                  {mode === 'lessor' && pendingExample && (
-                    <div className="notice mb-5" role="group" aria-label="Replace lessor inputs">
+                  {mode !== 'lessee' && pendingExample && (
+                    <div
+                      className="notice mb-5"
+                      role="group"
+                      aria-label={'Replace ' + modes[mode] + ' inputs'}
+                    >
                       <p aria-live="polite">
-                        Replace the current lessor terms and reporting dates with{' '}
-                        <strong>{lessorExamples[pendingExample as keyof typeof lessorExamples]}</strong>? Your
-                        entity and currency will stay the same.
+                        Replace the current {mode === 'lessor' ? 'lessor' : 'sale and leaseback'} terms and
+                        reporting dates with <strong>{samples[pendingExample]}</strong>? Your entity and
+                        currency will stay the same.
                       </p>
                       <div className="mt-3 flex gap-2 flex-wrap">
                         <button

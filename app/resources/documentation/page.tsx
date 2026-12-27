@@ -26,7 +26,7 @@ export default function Page() {
         ],
         [
           'Dates, payments and rates',
-          'For 18 monthly payments, enter 1.5 years and Monthly. The lessee and lessor tabs also accept 18 months or 18 payment periods. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
+          'For 18 monthly payments, enter 1.5 years and Monthly. You can also enter 18 months or 18 payment periods. The term must contain a whole number of periods. Amounts accept commas as thousands separators. Enter 0 for a zero rate.\nAdvance means payment on the first day of each period. Arrears means payment on the last day. The start date anchors each boundary, clamped to the end of a shorter month. Periods end the day before the next boundary.\nA nominal annual rate is divided by the number of periods per year. An effective annual rate is converted by compounding. For instance, 12% nominal gives 1% monthly.',
           'lessee-parameters',
         ],
         [
@@ -51,12 +51,12 @@ export default function Page() {
         ],
         [
           'Sale and leaseback',
-          'The sale and leaseback tab requires your IFRS 15 assessment. It models fixed payments and uses fair value as the benchmark. Separate finance rates and variable payments need further analysis.',
+          'Start with the IFRS 15 control assessment and document repurchase terms. If control stays with the seller, enter the loan repayments and any final balloon. An optional remaining life continues straight-line depreciation on the existing asset.\nFor a sale, select the more readily determinable difference using either asset fair value or the present value of comparable rent. Above-market proceeds create extra financing. The asset value method also accepts a separate loan rate. Below-market proceeds create prepaid rent.\nFor turnover or usage rent, enter the variable part in arrears. Enter initial estimates for every period and actual amounts from period one. Blank future periods use forecasts. Use Example 25 to compare expected and equal payments. The Variable rent table reconciles cash to the liability schedule.\nChoose buyer accounting to see separate entries for a finance or operating lease. For a single index reset, rent change or surrender, use fixed payments and seller-only reporting.',
           'sale-parameters',
         ],
         [
           'Reports and Excel',
-          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. For lessee and lessor schedules you may also enter an interim period start. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
+          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. Enter a different start date for an interim report. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
           'excel-export',
         ],
         [

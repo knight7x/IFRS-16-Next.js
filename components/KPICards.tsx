@@ -10,7 +10,13 @@ function Curve({ s }: { s: Schedule }) {
     : s.rouRows.length
       ? [s.rouRows[0].opening, ...s.rouRows.map((r) => r.closing)]
       : [];
-  if (s.modData?.scope === 1) path.push(0);
+  const terminationDate =
+    s.modData?.scope === 1
+      ? s.modData.date
+      : s.sale?.change?.kind === 'full'
+        ? s.sale.change.date
+        : undefined;
+  if (terminationDate) path.push(0);
   const peak = path.reduce((a, b) => Math.max(a, b), 0);
   if (!peak) return null;
   const xy = path.map((v, i) => [(i * 320) / (path.length - 1), 78 - (v * 72) / peak].join(',')).join(' ');
@@ -56,11 +62,7 @@ function Curve({ s }: { s: Schedule }) {
       </svg>
       <div className="flex justify-between">
         <span>{formatDisplayDate(s.commencementDate)}</span>
-        <span>
-          {formatDisplayDate(
-            s.modData?.scope === 1 ? s.modData.date : (main?.length ? main : s.rouRows).at(-1)?.date,
-          )}
-        </span>
+        <span>{formatDisplayDate(terminationDate ?? (main?.length ? main : s.rouRows).at(-1)?.date)}</span>
       </div>
     </div>
   );

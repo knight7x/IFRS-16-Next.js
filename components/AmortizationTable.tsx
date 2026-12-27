@@ -21,7 +21,8 @@ export function ScheduleTable({
   const grid = useMemo(() => tables(s), [s]);
   const [index, setIndex] = useState(0);
   const table = grid[index] ?? grid[0];
-  const journal = table.title === 'Journal entries';
+  const journal = table.title === 'Journal entries' || table.title === 'Buyer journal';
+  const entries = table.title === 'Buyer journal' ? s.sale!.buyerJournal : s.journalEntries;
   const extra = details(s);
   return (
     <section className="panel result-panel p-4 sm:p-6 mt-6">
@@ -30,7 +31,7 @@ export function ScheduleTable({
           <h2 className="text-xl font-bold">{s.title} schedule</h2>
           <p className="hint mt-1">
             {entity || 'Company Limited'} · {s.currency.slice(0, 3)} · {s.n}{' '}
-            {s.n === 1 ? 'period' : 'periods'}
+            {s.sale?.change?.kind === 'full' ? 'original periods' : s.n === 1 ? 'period' : 'periods'}
             {!s.rentalRows && ' · ' + (s.rate * 100).toFixed(4) + '% per period'}
             {date && ' · Reporting ' + formatDisplayDate(date)}
           </p>
@@ -105,6 +106,32 @@ export function ScheduleTable({
         ))}
       </nav>
       <h3 className="hidden print:block font-semibold my-3">{table.title}</h3>
+      {s.sale && (
+        <p className="hint mb-3">
+          {
+            (
+              {
+                'Lease liability':
+                  'Opening balances exclude advances collected at commencement or on a change date. Later advances are deducted before interest accrues.',
+                'Buyer investment':
+                  'The buyer uses the implicit rate on fixed rent and the unguaranteed residual. Terminal value is received in kind.',
+                Financing:
+                  'Only the financing component is shown here. The first advance is excluded from the opening balance. Any balloon falls at expiry.',
+                Discounting:
+                  'Original payment dates and present values before changes. Advance rent contributes to the retained right, with the paid amount excluded from the opening liability.',
+                'Variable rent':
+                  'A positive difference is an expense. A negative difference is a credit. Forecasts fill periods without actual amounts.',
+                'Payment split':
+                  'Lease payments exclude separate financing. The settlement fee is paid at the start of the change period. A balloon is paid at the final period end.',
+                'Buyer journal':
+                  'Buyer entries are shown independently. Do not combine these entries with the seller’s books.',
+                'Journal entries':
+                  'Seller entries include advances, disposal or financing, period-end movements and any interim reporting cut-offs.',
+              } as Record<string, string>
+            )[table.title]
+          }
+        </p>
+      )}
       {s.lessor && (
         <p className="hint mb-3">
           {
@@ -160,8 +187,11 @@ export function ScheduleTable({
           </thead>
           <tbody>
             {table.rows.map((row, i) => {
-              const entry = journal ? s.journalEntries[i] : null;
+              const entry = journal ? entries[i] : null;
               const changed =
+                (s.sale?.change &&
+                  ['Lease liability', 'ROU asset'].includes(table.title) &&
+                  s.sale.change.period === i + 1) ||
                 (s.lessor?.change &&
                   (table.title === 'Net investment' ||
                     table.title === 'Rental income' ||
@@ -176,11 +206,7 @@ export function ScheduleTable({
                 <tr
                   key={i}
                   className={
-                    changed
-                      ? 'revised'
-                      : entry && entry.group !== s.journalEntries[i - 1]?.group
-                        ? 'group-start'
-                        : ''
+                    changed ? 'revised' : entry && entry.group !== entries[i - 1]?.group ? 'group-start' : ''
                   }
                 >
                   {row.map((v, j) => (

@@ -1,3 +1,4 @@
+import { saleDetails, saleTables } from './saleTables';
 import { lessorDetails, lessorTables } from './lessorTables';
 import type { Schedule, AmortizationRow } from './types';
 import { formatDisplayDate as date } from './formatters';
@@ -31,6 +32,7 @@ export const labels: Record<string, string> = {
 };
 
 export function tables(s: Schedule): Table[] {
+  if (s.sale) return saleTables(s);
   if (s.lessor) return lessorTables(s);
   const list: Table[] = [];
   const w = s.work;
@@ -131,6 +133,7 @@ export function tables(s: Schedule): Table[] {
 }
 
 export function details(s: Schedule): [string, number][] {
+  if (s.sale) return saleDetails(s);
   if (s.lessor) return lessorDetails(s);
   const lines: [string, number][] = [];
   if (s.upfront && s.classification !== 'financing') lines.push(['Rent settled at commencement', s.upfront]);

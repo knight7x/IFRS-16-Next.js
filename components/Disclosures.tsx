@@ -81,6 +81,23 @@ export default function Disclosures({
               </section>
             ))}
           </div>
+          {data.sale && (
+            <section className="mt-6 print-card">
+              <h3 className="font-semibold text-lg">Transaction assumptions</h3>
+              <p className="hint mt-2 break-words">{data.sale.basis[0]}</p>
+              {data.sale.variable && (
+                <p className="hint mt-2">
+                  Actual variable payments cover {data.sale.supplied} of {data.n} periods. Remaining amounts
+                  are estimates. Separate contractual commitments from modelled reductions.
+                </p>
+              )}
+              {data.sale.buyer !== 'none' && (
+                <p className="hint mt-2">
+                  The buyer has a separate set of books. Assess IFRS 9 credit losses independently.
+                </p>
+              )}
+            </section>
+          )}
           {data.lessor && (
             <section className="mt-6 print-card">
               <h3 className="font-semibold text-lg">Leasing activities and retained risk</h3>
@@ -144,7 +161,7 @@ export default function Disclosures({
               onChange={(e) => edit('reportingDate', e.target.value)}
             />
           </label>
-          {(s.work || s.lessor) && (
+          {(s.work || s.lessor || s.sale) && (
             <label className="field">
               Reporting period start (optional)
               <input

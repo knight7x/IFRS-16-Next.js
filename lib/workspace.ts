@@ -1,6 +1,7 @@
 import { parseLessor } from './lessorInputs';
 import { parseLessee } from './lesseeInputs';
-import type { Mode, Frequency, Timing, RateBasis, Schedule } from './types';
+import { parseSale } from './saleInputs';
+import type { Mode, Schedule } from './types';
 import { calculateLessee, calculateLessor, calculateSaleAndLeaseback } from './ifrs16Math';
 import { check, validDate } from './schedule';
 
@@ -39,7 +40,12 @@ export const blank = (): Draft => ({
   variableSettlement: 'cash',
   eventCount: '1',
   paymentMode: 'level',
-  saleStatus: 'sale',
+  saleStatus: '',
+  pricingBasis: 'asset',
+  variableMethod: 'expected',
+  buyerMode: 'none',
+  controlTerms: 'ordinary',
+  saleChange: 'none',
   rateSource: 'ibr',
   rateMode: 'input',
 });
@@ -67,6 +73,7 @@ export function example(mode: Mode, current: Draft): Draft {
   return {
     ...common,
     timing: 'arrears',
+    saleStatus: 'sale',
     transDate: '2026-01-01',
     nbv: '80000',
     salePrice: '90000',
@@ -141,31 +148,8 @@ export function run(mode: Mode, d: Draft): Schedule {
           .toLowerCase(),
       !required,
     );
-  const common = {
-    currency: d.currency,
-    frequency: d.frequency as Frequency,
-    timing: d.timing as Timing,
-    rateBasis: d.rateBasis as RateBasis,
-  };
   if (d.reportingDate) validDate(d.reportingDate);
-  if (mode === 'saleandleaseback') {
-    const sale = d.saleStatus !== 'financing',
-      implicit = d.rateSource === 'implicit';
-    if (!d.transDate) throw Error('Enter the transaction date.');
-    return calculateSaleAndLeaseback({
-      ...common,
-      transDate: d.transDate,
-      term: val('term', true),
-      payment: val('payment', true),
-      nbv: val('nbv', true),
-      salePrice: val('salePrice', true),
-      fairValue: sale ? val('fairValue', true) : 0,
-      marketIbr: sale && !implicit ? val('marketIbr', true) : 0,
-      implicitRate: sale && implicit ? val('implicitRate', true) : 0,
-      useImplicit: implicit,
-      qualifiesAsSale: sale,
-    });
-  }
+  if (mode === 'saleandleaseback') return calculateSaleAndLeaseback(parseSale(d, val));
   if (!d.commencementDate) throw Error('Enter the commencement date.');
   if (mode === 'lessor') return calculateLessor(parseLessor(d, val));
   return calculateLessee(parseLessee(d, val));
