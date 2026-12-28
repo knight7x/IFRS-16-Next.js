@@ -23,7 +23,7 @@ export function disclosureWorkbook(note: Disclosure, narrative: string) {
   summary.push(
     ['Reporting basis', 'Summaries repeat amounts in the detail. Keep buyer books separate.'],
     [],
-    ['Book', 'Section', 'Amount', current.date, ...(prior ? [prior.date] : [])],
+    ['Book', 'Section', 'Item', current.date, ...(prior ? [prior.date] : [])],
   );
   for (const g of comparison(note)) {
     for (const [k, v, p] of g.rows) summary.push([g.book, g.title, k, v, ...(prior ? [p] : [])]);

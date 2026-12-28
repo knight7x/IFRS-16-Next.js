@@ -197,7 +197,7 @@ function Records({ onLoad, onCalculator }: Props) {
               </span>
               <input
                 type="search"
-                placeholder="Reference, entity, asset or currency"
+                placeholder="Reference, entity or currency"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />

@@ -43,8 +43,13 @@ export default function Disclosures(props: Props) {
 }
 function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
   const initial = sources[0].draft;
-  const [date, setDate] = useState(initial.reportingDate || '');
-  const [from, setFrom] = useState(initial.reportFrom || '');
+  const differentPeriods = sources.some(
+    ({ draft }) =>
+      draft.reportingDate !== initial.reportingDate ||
+      (draft.reportFrom || '') !== (initial.reportFrom || ''),
+  );
+  const [date, setDate] = useState(differentPeriods ? '' : initial.reportingDate || '');
+  const [from, setFrom] = useState(differentPeriods ? '' : initial.reportFrom || '');
   const [entity, setEntity] = useState(initial.entityName || '');
   const [compare, setCompare] = useState(true);
   const [ready, setReady] = useState(!!date);
@@ -101,6 +106,11 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
             <p className="hint">
               {sources.length === 1 ? modes[sources[0].mode] : sources.map(reference).join(' · ')} ·{' '}
               {currencyCode(initial)}
+              {differentPeriods && !date && (
+                <span className="block mt-1">
+                  The saved periods differ. Choose one reporting period for all selected contracts.
+                </span>
+              )}
             </p>
           </div>
           {choices.length > 0 && (

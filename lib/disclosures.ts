@@ -138,6 +138,8 @@ function contract(source: Source, s: Schedule, from: string, date: string, i: nu
     (!asset || /^unspecified|^underlying asset$/i.test(asset))
   )
     warnings.push('Specify the underlying asset class in the calculator.');
+  if (w && !i && source.draft.contractNote?.trim())
+    warnings.push('Contract assessment · ' + source.draft.contractNote.trim());
   if (lessor) {
     if (lessor.risk) warnings.push(lessor.risk);
     if (!s.rentalRows && !Object.keys(lessor.credit).length)
@@ -216,7 +218,9 @@ function contract(source: Source, s: Schedule, from: string, date: string, i: nu
     }
   }
   for (const g of data.sections) {
-    const target = g.title.startsWith('Buyer') ? buyerBook : book;
+    // The entity on the draft identifies the seller. The buyer can differ
+    // between contracts, so do not aggregate unidentified counterparties.
+    const target = g.title.startsWith('Buyer') ? buyerBook + ' · ' + name : book;
     // Keep estimates visible while grouping like amounts across contracts.
     const title = g.title.replace(' including estimates', '');
     const items = g.items.map(([k, v]): [string, number] => [

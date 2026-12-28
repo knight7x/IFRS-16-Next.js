@@ -130,7 +130,6 @@ export default function Home() {
         } catch {}
       }
       editedInTab.current = false;
-      setSelection(undefined);
       setReady(accountKey);
       setState(saved);
       setError('');

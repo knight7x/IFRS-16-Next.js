@@ -59,3 +59,13 @@ Example 24 discounts all 18 payments before rounding. This gives a gain of 240,3
 The preparer supplies the IFRS 15 conclusion, valuation evidence, discount rates and buyer classification. The model assumes settlement on due dates, a proportional allocation of fixed payments to any separate borrowing and variable rent in arrears. Later variable cash remains a forecast until entered. Seller-only fixed schedules accept one change at a payment boundary. Assess other changes, transaction costs, tax and impairment separately. Asset depreciation shown for a buyer or a failed sale covers the modelled contract term.
 
 Run `npm test` to check the examples, original and revised cash flows, both sets of journals and Excel output. Run `node --import tsx tests/saleStress.ts` for 2,400 additional scenarios. It checks journal balances, account clearance, cash reconciliation and reporting cut-offs. It independently checks the asset floor when a proposed rent reduction cannot be modelled.
+
+## Disclosures and saved calculations
+
+Use a stable lease reference and one entity name per reporting company. History keeps up to ten recent calculations per account, skipping immediate identical saves. Saving a changed calculation can displace the oldest one. Export older work before relying on it. Renaming changes the saved reference only. Deletion is permanent. Neither operation updates the active draft.
+
+Choose one version of each contract for the same entity and currency. Calculations use a common reporting period and optional prior-year comparison. The register includes linked schedules. Lease summaries overlap with the detailed tables. Seller and buyer books remain separate. Forecast variable payments, missing loss allowances, commitments and entity-specific judgements require review. The calculator does not translate currencies or establish whether the selection is complete.
+
+The four-sheet disclosure workbook and printable note include any narrative entered for the current report. Export before leaving the tab. Disclosure notes and report-only changes are transient.
+
+Run `npm test` for all worked examples, workbook checks and an isolated PostgreSQL history test. Run `node --import tsx tests/disclosureStress.ts` for 1,200 reproducible comparisons with ledger and cash-flow checks. The tests do not need live credentials.
