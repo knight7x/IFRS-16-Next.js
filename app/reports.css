@@ -1,9 +1,3 @@
-.workspace .entity-fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.workspace .entity-fields > div:first-child {
-  grid-column: auto;
-}
 .note-access,
 .note-pad {
   padding: clamp(18px, 3vw, 34px);
@@ -256,9 +250,6 @@
   }
 }
 @media (max-width: 540px) {
-  .workspace .entity-fields {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .note-record {
     padding: 18px 5px;
   }

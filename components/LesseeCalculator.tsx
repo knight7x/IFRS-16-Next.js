@@ -16,10 +16,16 @@ function Amounts({
   hint?: string;
   placeholder?: string;
 }) {
-  const { data, set } = useFormData();
+  const { data, set, invalid, message } = useFormData();
+  const problem = invalid === name;
   return (
     <div className="field col-span-full">
       <label htmlFor={name}>{label}</label>
+      {problem && (
+        <small id={name + '-problem'} className="field-problem">
+          {message}
+        </small>
+      )}
       <textarea
         id={name}
         name={name}
@@ -28,7 +34,8 @@ function Amounts({
         value={data[name] || ''}
         placeholder={placeholder || '0, 5000 x 4, 5500 x 7'}
         onChange={(e) => set(name, e.target.value)}
-        aria-describedby={name + '-help'}
+        aria-invalid={problem || undefined}
+        aria-describedby={name + '-help' + (problem ? ' ' + name + '-problem' : '')}
       />
       <small id={name + '-help'}>
         {hint ||

@@ -12,6 +12,11 @@ import {
   RotateCcw,
   Calculator,
   Files,
+  ChevronDown,
+  Building,
+  ArrowDown,
+  ShieldCheck,
+  ArrowUp,
 } from 'lucide-react';
 import Link from 'next/link';
 import LesseeCalculator from '@/components/LesseeCalculator';
@@ -24,11 +29,11 @@ import KPICards from '@/components/KPICards';
 import { ScheduleTable } from '@/components/AmortizationTable';
 import { useUser } from '@/components/Account';
 import { Field, FormContext } from '@/components/Fields';
-import { blank, restore, run, isMode, modes, example, type Draft } from '@/lib/workspace';
+import { blank, restore, run, isMode, modes, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
-import { saleExamples, saleExample } from '@/lib/saleExamples';
-import { lessorExamples, lessorExample } from '@/lib/lessorExamples';
-import { examples, lesseeExample } from '@/lib/lesseeExamples';
+import { hasTerms, starter, scenarioDraft, type Scenario } from '@/lib/scenarios';
+import { inputForError } from '@/lib/validation';
+import ScenarioPicker from '@/components/ScenarioPicker';
 import { eventPatch } from '@/lib/lesseeInputs';
 import { wouldReplace, type Source } from '@/lib/history';
 import { saveCalculation } from './actions';
@@ -67,7 +72,11 @@ function attempt(mode: Mode, d: Draft) {
   try {
     return { result: run(mode, d), error: '' };
   } catch (e) {
-    return { result: undefined, error: e instanceof Error ? e.message : 'Check your lease terms.' };
+    return {
+      result: undefined,
+      field: inputForError(mode, e),
+      error: e instanceof Error ? e.message : 'Check your lease terms.',
+    };
   }
 }
 
@@ -81,15 +90,16 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>('lessee');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
-  const [pendingExample, setPendingExample] = useState('');
+  const [picker, setPicker] = useState(false);
+  const [invalid, setInvalid] = useState<string>();
+  const [clearMenu, setClearMenu] = useState(false);
+  const revision = useRef(0);
   const [refresh, setRefresh] = useState(0);
   const [saving, setSaving] = useState(false);
   const [selection, setSelection] = useState<Source[]>();
   const results = useRef<HTMLDivElement>(null);
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
-  const samples: Record<string, string> =
-    mode === 'lessor' ? lessorExamples : mode === 'saleandleaseback' ? saleExamples : examples;
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
   const s = state.confirmed[mode] ? preview.result : undefined;
   const choices = useMemo(
@@ -137,6 +147,10 @@ export default function Home() {
       route();
     });
     function route() {
+      setPicker(false);
+      setClearMenu(false);
+      setInvalid(undefined);
+      revision.current++;
       setSelection(undefined);
       const t = new URLSearchParams(window.location.search).get('tab');
       setTab(t && Object.hasOwn(tabs, t) ? (t as Tab) : saved.current);
@@ -161,7 +175,10 @@ export default function Home() {
 
   function navigate(next: Tab, sources?: Source[]) {
     setSelection(sources);
-    setPendingExample('');
+    setPicker(false);
+    setClearMenu(false);
+    setInvalid(undefined);
+    revision.current++;
     const url = new URL(location.href);
     url.searchParams.set('tab', next);
     window.history.pushState(null, '', url);
@@ -171,7 +188,10 @@ export default function Home() {
     if (isMode(next) && state.confirmed[next]) setState((prev) => ({ ...prev, current: next }));
   }
   function update(name: string, value: string) {
-    setPendingExample('');
+    setPicker(false);
+    setClearMenu(false);
+    setInvalid(undefined);
+    revision.current++;
     editedInTab.current = true;
     const info = ['reportingDate', 'entityName', 'reportFrom', 'leaseReference'].includes(name);
     const patch: Draft = mode === 'lessee' ? eventPatch(d, name, value) : { [name]: value };
@@ -226,7 +246,10 @@ export default function Home() {
     setStatus('');
   }
   function replace(which: Mode, draft: Draft, confirmed: boolean) {
-    setPendingExample('');
+    setPicker(false);
+    setClearMenu(false);
+    setInvalid(undefined);
+    revision.current++;
     editedInTab.current = true;
     setState((prev) => ({
       ...prev,
@@ -242,13 +265,26 @@ export default function Home() {
     const check = attempt(mode, d);
     if (!check.result) {
       setError(check.error);
-      requestAnimationFrame(() => document.querySelector('.error-msg')?.scrollIntoView({ block: 'nearest' }));
+      setInvalid(check.field);
+      setClearMenu(false);
+      requestAnimationFrame(() => {
+        const input = check.field && document.getElementById(check.field);
+        const target = input || document.getElementById('form-problem');
+        let details = target?.closest('details');
+        while (details) {
+          details.open = true;
+          details = details.parentElement?.closest('details');
+        }
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center' });
+      });
       return;
     }
     replace(mode, d, true);
-    requestAnimationFrame(() => results.current?.scrollIntoView({ block: 'start' }));
+    scrollResults();
     if (!isSignedIn) return;
     setSaving(true);
+    const token = revision.current;
     try {
       const saved = await saveCalculation({
         entityName: d.entityName.trim() || 'Company Limited',
@@ -257,9 +293,9 @@ export default function Home() {
         inputs: d,
       });
       if (!saved) throw Error();
-      setStatus('Calculation saved to your history.');
+      if (token === revision.current) setStatus('Calculation saved to your history.');
     } catch {
-      setStatus('The schedule is ready. History could not be saved.');
+      if (token === revision.current) setStatus('The schedule is ready. History could not be saved.');
     } finally {
       setSaving(false);
     }
@@ -299,6 +335,12 @@ export default function Home() {
     replace(which, draft, !!check.result);
     if (check.error) setError('Review the saved inputs. ' + check.error);
   }
+  function scrollResults() {
+    requestAnimationFrame(() => {
+      results.current?.focus({ preventScroll: true });
+      results.current?.scrollIntoView({ block: 'start' });
+    });
+  }
   function reset() {
     if (
       !window.confirm(
@@ -306,7 +348,10 @@ export default function Home() {
       )
     )
       return;
-    setPendingExample('');
+    setPicker(false);
+    setClearMenu(false);
+    setInvalid(undefined);
+    revision.current++;
     setState({ ...fresh(), current: mode });
     setRefresh((n) => n + 1);
     setStatus('');
@@ -316,45 +361,50 @@ export default function Home() {
         for (const tag of ['inputs', 'result']) sessionStorage.removeItem(k + '-' + tag);
     } catch {}
   }
-  function loadSample(sample = 'basic', confirmed = false) {
-    if (mode !== 'lessee') {
-      const defaults = blank();
-      const hasInputs = Object.keys(d).some(
-        (k) => k !== 'entityName' && k !== 'currency' && (d[k] || '') !== (defaults[k] || ''),
-      );
-      if (hasInputs && !confirmed) {
-        setPendingExample(sample);
-        setStatus('');
-        return;
-      }
-    } else if (
-      (d.commencementDate || d.transDate || d.leasePayment || d.paymentAmount || d.payment) &&
-      !window.confirm('Replace this calculator’s current inputs with the example?')
-    )
-      return;
-    const draft = example(mode, d);
-    draft.leaseReference = d.leaseReference || '';
-    if (mode === 'lessee') Object.assign(draft, lesseeExample(sample));
-    if (mode === 'lessor') Object.assign(draft, lessorExample(sample));
-    if (mode === 'saleandleaseback') Object.assign(draft, saleExample(sample));
-    replace(mode, draft, true);
-    setStatus('Example loaded. Edit the terms to use your own figures.');
+  function loadSample(sample: Scenario) {
+    const next = scenarioDraft(sample, state.drafts[sample.mode]);
+    if (tab !== sample.mode) navigate(sample.mode);
+    replace(sample.mode, next, true);
+    setStatus('Example loaded. Edit any term or view the schedule below.');
   }
   return (
-    <div className="workspace">
+    <div className="workspace calculator-page">
+      {picker && (
+        <ScenarioPicker
+          mode={mode}
+          drafts={state.drafts}
+          onPick={loadSample}
+          onClose={() => setPicker(false)}
+        />
+      )}
       <div className="non-printable">
-        <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="workspace-title">
           <h1>IFRS 16 lease calculator</h1>
-          <Link className="guide-link" href="/resources/documentation">
-            <BookOpen size={17} />
-            Calculator guide
-          </Link>
+          <div className="workspace-tools">
+            <Link className="guide-link" href="/resources/documentation">
+              <BookOpen size={17} /> Calculator guide
+            </Link>
+            <button
+              type="button"
+              className="secondary examples-button"
+              disabled={ready !== accountKey}
+              onClick={() => setPicker(true)}
+            >
+              <Files size={16} /> Worked examples
+            </button>
+          </div>
         </div>
         <nav className="workspace-tabs" aria-label="Accounting workspace">
           {(Object.keys(tabs) as Tab[]).map((t) => {
             const Icon = icons[t];
             return (
-              <button key={t} aria-pressed={tab === t} onClick={() => navigate(t)}>
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => {
+                  if (t !== tab) navigate(t);
+                }}
+              >
                 <Icon size={17} />
                 {tabs[t]}
               </button>
@@ -390,7 +440,7 @@ export default function Home() {
         />
       ) : (
         <>
-          <FormContext.Provider value={{ data: d, set: update }}>
+          <FormContext.Provider value={{ data: d, set: update, invalid, message: error }}>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -399,78 +449,74 @@ export default function Home() {
               className="work-grid non-printable"
               key={mode}
             >
-              <div className="panel min-w-0">
+              <div className="panel terms-panel min-w-0" id="terms-panel" tabIndex={-1}>
                 <div className="form-top">
                   <h2>
                     <SlidersHorizontal size={18} />
-                    {mode === 'saleandleaseback' ? 'Transaction details' : 'Lease details'}
+                    {mode === 'saleandleaseback'
+                      ? 'Transaction terms'
+                      : mode === 'lessor'
+                        ? 'Lessor terms'
+                        : 'Lease terms'}
                   </h2>
-                  <div className="flex items-center gap-3 sm:gap-5">
-                    <label className="example-picker guide-link">
-                      <Files size={16} />
-                      Load example
-                      <select
-                        aria-label={
-                          'Load ' + (mode === 'saleandleaseback' ? 'sale and leaseback' : mode) + ' example'
-                        }
-                        value=""
-                        onChange={(e) => {
-                          if (e.target.value) loadSample(e.target.value);
-                        }}
-                      >
-                        <option value="" disabled>
-                          Choose a worked example
-                        </option>
-                        {Object.entries(samples).map(([key, label]) => (
-                          <option value={key} key={key}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <button type="button" className="plain-button" onClick={reset}>
+                  <div className="term-actions">
+                    <CurrencySelector />
+                    <button
+                      type="button"
+                      className="plain-button"
+                      aria-expanded={clearMenu}
+                      onClick={() => setClearMenu(!clearMenu)}
+                    >
                       <RotateCcw size={15} />
-                      Clear all
+                      Reset
                     </button>
                   </div>
                 </div>
-                <div className="form-body">
-                  {mode !== 'lessee' && pendingExample && (
-                    <div
-                      className="notice mb-5"
-                      role="group"
-                      aria-label={'Replace ' + modes[mode] + ' inputs'}
-                    >
-                      <p aria-live="polite">
-                        Replace the current {mode === 'lessor' ? 'lessor' : 'sale and leaseback'} terms and
-                        reporting dates with <strong>{samples[pendingExample]}</strong>? Your entity and
-                        currency will stay the same.
-                      </p>
-                      <div className="mt-3 flex gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          className="primary"
-                          onClick={() => loadSample(pendingExample, true)}
-                        >
-                          Use this example
-                        </button>
-                        <button type="button" className="secondary" onClick={() => setPendingExample('')}>
-                          Keep my inputs
-                        </button>
-                      </div>
+                {clearMenu && (
+                  <div className="reset-choice" role="group" aria-label="Reset inputs">
+                    <span>Choose which drafts to clear. Saved history stays intact.</span>
+                    <div className="note-actions">
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => replace(mode, blank(), false)}
+                      >
+                        Clear this calculator
+                      </button>
+                      <button type="button" className="secondary" onClick={reset}>
+                        Clear all
+                      </button>
+                      <button type="button" className="plain-button" onClick={() => setClearMenu(false)}>
+                        Cancel
+                      </button>
                     </div>
-                  )}
-                  <div className="fields entity-fields">
-                    <Field name="entityName" label="Entity name" type="text" placeholder="Optional" />
-                    <Field
-                      name="leaseReference"
-                      label="Lease reference"
-                      type="text"
-                      placeholder="e.g. Lahore office 01"
-                    />
-                    <Field name="reportingDate" label="Reporting date" type="date" />
-                    <CurrencySelector />
                   </div>
+                )}
+                <div className="form-body">
+                  <details
+                    className="identity-fields"
+                    key={mode + refresh}
+                    open={!!(d.entityName || d.leaseReference || d.reportingDate) || undefined}
+                  >
+                    <summary>
+                      <Building size={16} />
+                      <span>Entity &amp; reporting</span>
+                      <span className="hint">
+                        {d.entityName || d.leaseReference || d.reportingDate ? '' : 'Optional'}
+                      </span>
+                      <ChevronDown size={16} />
+                    </summary>
+                    <div className="fields">
+                      <Field name="entityName" label="Entity name" type="text" placeholder="Company name" />
+                      <Field
+                        name="leaseReference"
+                        label="Lease reference"
+                        type="text"
+                        placeholder="e.g. Lahore office 01"
+                      />
+                      <Field name="reportingDate" label="Reporting date" type="date" />
+                    </div>
+                  </details>
                   {mode === 'lessee' ? (
                     <LesseeCalculator />
                   ) : mode === 'lessor' ? (
@@ -481,10 +527,18 @@ export default function Home() {
                 </div>
               </div>
               <aside className="min-w-0">
-                <KPICards s={preview.result} mode={mode} currency={d.currency} confirmed={!!s} />
+                <KPICards
+                  key={mode}
+                  s={preview.result}
+                  mode={mode}
+                  currency={d.currency}
+                  confirmed={!!s}
+                  showExample={!preview.result && !hasTerms(d) && !error}
+                  onLoad={() => loadSample(starter[mode])}
+                />
                 <div className="submit-area">
                   {error && (
-                    <p role="alert" className="error-msg">
+                    <p role="alert" id="form-problem" tabIndex={-1} className="error-msg">
                       {error}
                     </p>
                   )}
@@ -495,10 +549,17 @@ export default function Home() {
                   )}
                   <div className="form-bottom">
                     <p className="hint">
+                      <ShieldCheck size={14} aria-hidden />
                       {isSignedIn
                         ? 'Calculating saves your inputs to your private history.'
                         : 'Guest drafts stay in this browser tab.'}
                     </p>
+                    {s && (
+                      <button type="button" className="secondary view-schedule" onClick={scrollResults}>
+                        <ArrowDown size={16} />
+                        View schedule
+                      </button>
+                    )}
                     <button type="submit" className="primary" disabled={saving}>
                       <Calculator size={18} />
                       {saving ? 'Saving…' : 'Calculate schedule'}
@@ -509,7 +570,22 @@ export default function Home() {
             </form>
           </FormContext.Provider>
           {s && (
-            <div ref={results} key={mode + refresh} className="scroll-mt-5">
+            <div ref={results} tabIndex={-1} key={mode + refresh} className="results-anchor scroll-mt-5">
+              <div className="result-heading non-printable">
+                <button
+                  type="button"
+                  className="guide-link"
+                  onClick={() => {
+                    const item = document.getElementById('terms-panel');
+                    item?.focus({ preventScroll: true });
+                    item?.scrollIntoView({ block: 'start' });
+                  }}
+                >
+                  <ArrowUp size={16} />
+                  Back to inputs
+                </button>
+                {status && <p className="hint">{status}</p>}
+              </div>
               {isSignedIn && (
                 <div className="note-actions justify-end non-printable my-3">
                   <button

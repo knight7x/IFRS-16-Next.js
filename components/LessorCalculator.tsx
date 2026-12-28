@@ -16,10 +16,16 @@ function Series({
   placeholder: string;
   hint?: string;
 }) {
-  const { data, set } = useFormData();
+  const { data, set, invalid, message } = useFormData();
+  const problem = invalid === name;
   return (
     <div className="field col-span-full">
       <label htmlFor={name}>{label}</label>
+      {problem && (
+        <small id={name + '-problem'} className="field-problem">
+          {message}
+        </small>
+      )}
       <textarea
         id={name}
         rows={2}
@@ -27,7 +33,8 @@ function Series({
         placeholder={placeholder}
         value={data[name] || ''}
         onChange={(e) => set(name, e.target.value)}
-        aria-describedby={name + '-help'}
+        aria-invalid={problem || undefined}
+        aria-describedby={name + '-help' + (problem ? ' ' + name + '-problem' : '')}
       />
       <small id={name + '-help'}>
         {hint ||

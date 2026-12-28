@@ -3,6 +3,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import '@fontsource-variable/inter/index.css';
 import './globals.css';
 import './reports.css';
+import './workspace.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CookieBanner from '@/components/CookieBanner';

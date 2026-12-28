@@ -1,3 +1,4 @@
+import { FieldError } from './validation';
 import { parseLessor } from './lessorInputs';
 import { parseLessee } from './lesseeInputs';
 import { parseSale } from './saleInputs';
@@ -138,17 +139,29 @@ export function run(mode: Mode, d: Draft): Schedule {
     scopePct: 'the scope decrease',
     leasePayment: 'the payment per period',
   };
-  const val = (key: string, required = false) =>
-    numeric(
-      d[key],
-      labels[key] ??
-        key
-          .replace(/^event(\d+)/, 'change $1 ')
-          .replace(/([A-Z])/g, ' $1')
-          .toLowerCase(),
-      !required,
-    );
-  if (d.reportingDate) validDate(d.reportingDate);
+  const val = (key: string, required = false) => {
+    try {
+      return numeric(
+        d[key],
+        labels[key] ??
+          key
+            .replace(/^event(\d+)/, 'change $1 ')
+            .replace(/([A-Z])/g, ' $1')
+            .toLowerCase(),
+        !required,
+      );
+    } catch (e) {
+      if (e instanceof Error) throw new FieldError(key, e.message);
+      throw e;
+    }
+  };
+  if (d.reportingDate) {
+    try {
+      validDate(d.reportingDate);
+    } catch {
+      throw new FieldError('reportingDate', 'Enter a valid calendar date.');
+    }
+  }
   if (mode === 'saleandleaseback') return calculateSaleAndLeaseback(parseSale(d, val));
   if (!d.commencementDate) throw Error('Enter the commencement date.');
   if (mode === 'lessor') return calculateLessor(parseLessor(d, val));

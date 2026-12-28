@@ -3,7 +3,12 @@ import { createContext, useContext } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Draft } from '@/lib/workspace';
 
-export const FormContext = createContext<{ data: Draft; set: (name: string, value: string) => void }>({
+export const FormContext = createContext<{
+  invalid?: string;
+  message?: string;
+  data: Draft;
+  set: (name: string, value: string) => void;
+}>({
   data: {},
   set: () => {},
 });
@@ -20,12 +25,25 @@ type FieldProps = {
 };
 
 export function Field({ name, label, hint, wide, type = 'amount', options, placeholder }: FieldProps) {
-  const { data, set } = useFormData();
+  const { data, set, invalid, message } = useFormData();
   const value = data[name] ?? '';
-  const props = { id: name, name, value, 'aria-describedby': hint ? name + '-help' : undefined };
+  const problem = invalid === name;
+  const props = {
+    id: name,
+    name,
+    value,
+    'aria-invalid': problem || undefined,
+    'aria-describedby':
+      [hint ? name + '-help' : '', problem ? name + '-problem' : ''].filter(Boolean).join(' ') || undefined,
+  };
   return (
     <div className={wide ? 'field col-span-full' : 'field'}>
       <label htmlFor={name}>{label}</label>
+      {problem && (
+        <small id={name + '-problem'} className="field-problem">
+          {message}
+        </small>
+      )}
       {options ? (
         <div className="relative">
           <select {...props} onChange={(e) => set(name, e.target.value)}>

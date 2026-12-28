@@ -6,89 +6,121 @@ import { useFormData } from './Fields';
 
 export default function CurrencySelector() {
   const { data, set } = useFormData();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [open, toggle] = useState(false);
+  const [query, search] = useState('');
+  const [index, highlight] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (!open) return;
     const outside = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      if (!wrap.current?.contains(e.target as Node)) toggle(false);
     };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
-  }, []);
+  }, [open]);
+  useEffect(() => {
+    if (open) list.current?.children[index]?.scrollIntoView({ block: 'nearest' });
+  }, [index, query, open]);
   const options = CURRENCY_LIST.filter((c) => c.toLowerCase().includes(query.trim().toLowerCase()));
   const code = data.currency.slice(0, 3);
   const symbol = getCurrencySymbol(data.currency);
-  const choose = (value: string) => {
-    set('currency', value);
-    setOpen(false);
+  function close() {
+    toggle(false);
     trigger.current?.focus();
-  };
+  }
+  function choose(v: string) {
+    set('currency', v);
+    close();
+  }
   return (
     <div
       ref={wrap}
-      className="relative field"
+      className="unit-picker"
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          setOpen(false);
-          trigger.current?.focus();
+        if (e.key === 'Escape' && open) {
+          e.preventDefault();
+          close();
         }
       }}
     >
-      <label htmlFor="currency">Currency</label>
       <button
         id="currency"
         ref={trigger}
+        aria-label={'Currency, ' + (code || 'select currency')}
         type="button"
         className="currency-button"
         aria-expanded={open}
         onClick={() => {
-          setQuery('');
-          setOpen(!open);
+          search('');
+          highlight(Math.max(0, CURRENCY_LIST.indexOf(data.currency)));
+          toggle(!open);
         }}
       >
         <span title={data.currency}>
-          {code}
-          {symbol !== code ? ' · ' + symbol : ''}
+          {code || 'Currency'}
+          {code && symbol !== code ? ' · ' + symbol : ''}
         </span>
-        <ChevronDown size={16} className="muted shrink-0" />
+        <ChevronDown size={14} />
       </button>
       {open && (
-        <div className="panel absolute z-30 top-full mt-1 left-0 w-full shadow-lg p-2">
-          <div className="flex items-center gap-2">
-            <Search size={17} />
+        <div className="panel currency-options">
+          <label className="search-line">
+            <Search size={16} />
             <input
               autoFocus
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="true"
+              aria-controls="currency-list"
+              aria-activedescendant={options[index] ? 'currency-' + index : undefined}
               aria-label="Find currency"
               placeholder="Code or name"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                search(e.target.value);
+                highlight(0);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  if (options[0]) choose(options[0]);
+                  if (options[index]) choose(options[index]);
+                }
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  highlight((n) =>
+                    Math.max(0, Math.min(options.length - 1, n + (e.key === 'ArrowDown' ? 1 : -1))),
+                  );
                 }
               }}
             />
-          </div>
-          <div className="max-h-56 overflow-y-auto mt-2">
-            {!options.length && <p className="hint p-2">No matching currency</p>}
-            {options.map((c) => (
-              <button
-                type="button"
+          </label>
+          <div ref={list} id="currency-list" role="listbox" aria-label="Currencies">
+            {options.map((c, i) => (
+              <div
+                role="option"
+                aria-selected={c === data.currency}
+                id={'currency-' + i}
+                className={index === i ? 'pointed' : ''}
                 key={c}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(c)}
-                className="text-left flex items-center gap-1 w-full hover:bg-slate-100 dark:hover:bg-slate-800 p-2 text-sm rounded-md"
               >
                 {c}
                 {c === data.currency && <Check size={15} />}
-              </button>
+              </div>
             ))}
           </div>
+          {!options.length && (
+            <p role="status" className="hint p-2">
+              No matching currency
+            </p>
+          )}
+          <p className="hint p-2">Changing currency relabels amounts. No exchange rate is applied.</p>
         </div>
       )}
     </div>
