@@ -37,8 +37,11 @@ export default function PrivacyPolicyPage() {
             <p>
               Each time you calculate while signed in, the site sends the entity name, currency, dates and
               other inputs to a database for your calculation history. History shows your last ten saved
-              calculations. Clearing the form removes browser drafts and leaves saved history in place.
-              Earlier versions also stored results and could store guest calculations.
+              calculations. You can rename lease references or delete individual records in History. Repeating
+              the latest identical inputs does not create a second record. Notes entered on the Disclosures
+              tab only appear in the current report and its exports. Clearing the form removes browser drafts
+              and leaves saved history in place. Earlier versions also stored results and could store guest
+              calculations.
             </p>
           </section>
 

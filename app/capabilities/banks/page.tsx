@@ -31,7 +31,7 @@ export default function Page() {
         ],
         [
           'Portfolio review',
-          'Save separate schedules with identifiable entity names. Consolidate the workbooks outside the calculator and review credit losses, collateral and portfolio disclosures separately.',
+          'Give each contract a unique reference. In History, choose one version per lease for a single entity and currency to prepare a combined note. Review completeness, credit losses, collateral and other portfolio disclosures separately.',
         ],
       ]}
     />

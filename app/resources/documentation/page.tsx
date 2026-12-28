@@ -56,12 +56,12 @@ export default function Page() {
         ],
         [
           'Reports and Excel',
-          'Sign in to open disclosures and download Excel workbooks. A reporting date is required for the annual extract. The default year starts one day after the previous calendar anniversary. Enter a different start date for an interim report. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nThe workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
+          'Sign in to use your schedules in Disclosures and download Excel workbooks. Choose a reporting date. The default year begins after the previous annual close, including leap-year February ends. Enter a different start date for an interim report. Interest and depreciation are prorated by actual days within a payment period. Journals split at reporting boundaries. The cash flow extract applies payments to accrued interest first. Classify interest paid under the applicable IAS 7 requirements.\nDisclosures recalculates the selected contracts for each period. Compare the prior year against the issued statements. Export the note, lease register, contract details and review notes to Excel. Export any entity-specific notes before leaving Disclosures. The workbook contains values calculated in the app. Recalculate in the app to refresh the amounts. For a separate lease, the workbook adds sheets for the additional contract.',
           'excel-export',
         ],
         [
           'Drafts and history',
-          'Guest drafts stay within the current browser tab. Signed-in calculations save the inputs to history. Open a history entry to calculate it again with the current engine. Clear all clears browser drafts for all three calculators. It leaves account history intact.',
+          'Guest drafts stay within the current browser tab. History retains your last ten signed-in calculations and skips an immediate repeat. Give each lease a unique reference. Select one version per lease for the same entity and currency to prepare combined disclosures. Check that all contracts are included. You can rename references and delete entries in History. Open a history entry to calculate it again with the current engine. Clear all clears browser drafts for all three calculators. It leaves account history intact.',
           'faq',
         ],
       ]}

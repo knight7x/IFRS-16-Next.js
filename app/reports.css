@@ -1,0 +1,325 @@
+.workspace .entity-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace .entity-fields > div:first-child {
+  grid-column: auto;
+}
+.note-access,
+.note-pad {
+  padding: clamp(18px, 3vw, 34px);
+  overflow-wrap: anywhere;
+}
+.note-access {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(26px, 5vw, 70px);
+}
+.note-access h2,
+.note-pad h2 {
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  font-weight: 690;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.note-access h2 {
+  margin-bottom: 14px;
+}
+.note-access .muted {
+  line-height: 1.7;
+  max-width: 46ch;
+}
+.note-label,
+.note-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 0.73rem;
+  font-weight: 690;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.note-chip {
+  padding: 7px 12px;
+  background: var(--tint);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.85rem;
+  border-radius: 7px;
+}
+.note-example,
+.note-box,
+.note-edit {
+  min-width: 0;
+  border-radius: 12px;
+  padding: clamp(14px, 2vw, 24px);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+.note-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 14px 0 20px;
+}
+.note-options button {
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--input-border);
+  background: var(--bg-primary);
+}
+.note-options button[aria-pressed='true'],
+.note-options button:hover {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.note-heading,
+.note-actions,
+.note-select,
+.note-register,
+.note-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.note-actions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.note-actions button:disabled,
+.note-edit button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.note-heading > *,
+.note-select > *,
+.note-register > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.note-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.note-tools select,
+.note-select select {
+  margin-top: 7px;
+}
+.note-select .field {
+  max-width: min(100%, 360px);
+}
+.note-tools .field span {
+  display: flex;
+}
+.note-select {
+  padding: 18px;
+  background: var(--tint);
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.note-select > div:first-child {
+  flex: 1 1 300px;
+}
+.note-select .hint {
+  margin-top: 4px;
+}
+.note-pad input[type='checkbox'] {
+  height: 18px;
+  width: 18px;
+  accent-color: #087268;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.note-record {
+  padding: 20px 12px;
+  border-top: 1px solid var(--border-color);
+}
+.note-record[data-selected='true'] {
+  background: var(--tint);
+}
+.note-record .note-heading > div:first-child {
+  flex: 1 1 280px;
+}
+.note-record .note-actions button {
+  padding: 9px 13px;
+}
+.note-record .note-actions .note-icon {
+  padding: 9px;
+  width: 41px;
+}
+.note-edit {
+  margin-top: 15px;
+}
+.note-edit .field {
+  flex: 1 1 280px;
+}
+.note-edit .note-danger {
+  background: #a32330;
+  color: white;
+  border-color: #a32330;
+}
+.note-box,
+.note-book {
+  margin-top: 25px;
+}
+.note-box h3,
+.note-book h3 {
+  font-size: 1.08rem;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+}
+.note-register {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.93rem;
+  gap: 8px;
+}
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.note-block {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  min-width: 0;
+  padding: 16px;
+}
+.note-block h4 {
+  color: var(--accent);
+  font-weight: 660;
+  font-size: 0.97rem;
+}
+.note-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.note-table {
+  width: 100%;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.note-table th,
+.note-table td {
+  border-bottom: 1px solid var(--border-color);
+  text-align: right;
+  white-space: nowrap;
+  padding: 9px 6px;
+}
+.note-table th:first-child {
+  text-align: left;
+  white-space: normal;
+  padding-left: 0;
+}
+.note-table thead th {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.note-table tbody th {
+  font-weight: 450;
+}
+.note-table td {
+  font-weight: 590;
+}
+.note-table tr:last-child td,
+.note-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.note-print {
+  display: none;
+}
+@media (max-width: 860px) {
+  .note-access,
+  .note-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .note-tools {
+    gap: 14px;
+  }
+  .note-select .field {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 540px) {
+  .workspace .entity-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .note-record {
+    padding: 18px 5px;
+  }
+  .note-record .note-actions button {
+    padding: 8px 10px;
+  }
+  .note-block {
+    padding: 12px;
+  }
+  .note-table th,
+  .note-table td {
+    font-size: 0.76rem;
+    padding: 8px 3px;
+  }
+  .note-table thead th {
+    font-size: 0.71rem;
+    white-space: normal;
+  }
+  .note-example .note-table th:first-child,
+  .note-block .note-table th:first-child {
+    min-width: 6em;
+  }
+  .note-options button {
+    font-size: 0.75rem;
+    padding: 8px;
+  }
+}
+@media print {
+  .note-access {
+    display: none;
+  }
+  .note-pad {
+    padding: 0;
+  }
+  .note-grid {
+    display: block;
+  }
+  .note-block,
+  .note-box {
+    margin: 4mm 0;
+    border: 1px solid #ccc;
+    padding: 3mm;
+  }
+  .note-book h3,
+  .note-block h4 {
+    break-after: avoid;
+  }
+  .note-scroll {
+    overflow: visible;
+  }
+  .note-table td,
+  .note-table th {
+    font-size: 9pt;
+    padding: 4px;
+  }
+  .note-print {
+    display: block;
+    white-space: pre-wrap;
+    margin-top: 14px;
+  }
+  .note-register {
+    break-inside: avoid;
+  }
+}

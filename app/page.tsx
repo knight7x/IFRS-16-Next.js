@@ -30,6 +30,7 @@ import { saleExamples, saleExample } from '@/lib/saleExamples';
 import { lessorExamples, lessorExample } from '@/lib/lessorExamples';
 import { examples, lesseeExample } from '@/lib/lesseeExamples';
 import { eventPatch } from '@/lib/lesseeInputs';
+import { wouldReplace, type Source } from '@/lib/history';
 import { saveCalculation } from './actions';
 
 const tabs = { ...modes, disclosures: 'Disclosures', history: 'History' };
@@ -83,6 +84,7 @@ export default function Home() {
   const [pendingExample, setPendingExample] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [selection, setSelection] = useState<Source[]>();
   const results = useRef<HTMLDivElement>(null);
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
@@ -90,13 +92,19 @@ export default function Home() {
     mode === 'lessor' ? lessorExamples : mode === 'saleandleaseback' ? saleExamples : examples;
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
   const s = state.confirmed[mode] ? preview.result : undefined;
-  const active = state.current;
-  const activeDraft = state.drafts[active];
-  const reportSource =
-    tab === 'disclosures' && state.confirmed[active]
-      ? (preview.result ?? attempt(active, { ...activeDraft, reportingDate: '', reportFrom: '' }).result)
-      : undefined;
-
+  const choices = useMemo(
+    () =>
+      (Object.keys(modes) as Mode[])
+        .filter((m) => state.confirmed[m])
+        .map((m) => ({ id: 'draft-' + m, mode: m, draft: state.drafts[m] })),
+    [state],
+  );
+  const activeMode = state.current;
+  const reportSources = useMemo(() => {
+    if (selection) return selection;
+    const current = choices.find((c) => c.mode === activeMode) ?? choices[0];
+    return current ? [current] : [];
+  }, [choices, activeMode, selection]);
   useEffect(() => {
     const saved = read(accountKey);
     const frame = requestAnimationFrame(() => {
@@ -122,6 +130,7 @@ export default function Home() {
         } catch {}
       }
       editedInTab.current = false;
+      setSelection(undefined);
       setReady(accountKey);
       setState(saved);
       setError('');
@@ -129,6 +138,7 @@ export default function Home() {
       route();
     });
     function route() {
+      setSelection(undefined);
       const t = new URLSearchParams(window.location.search).get('tab');
       setTab(t && Object.hasOwn(tabs, t) ? (t as Tab) : saved.current);
       setError('');
@@ -150,7 +160,8 @@ export default function Home() {
     }
   }, [state, ready, accountKey]);
 
-  function navigate(next: Tab) {
+  function navigate(next: Tab, sources?: Source[]) {
+    setSelection(sources);
     setPendingExample('');
     const url = new URL(location.href);
     url.searchParams.set('tab', next);
@@ -163,7 +174,7 @@ export default function Home() {
   function update(name: string, value: string) {
     setPendingExample('');
     editedInTab.current = true;
-    const info = ['reportingDate', 'entityName', 'reportFrom'].includes(name);
+    const info = ['reportingDate', 'entityName', 'reportFrom', 'leaseReference'].includes(name);
     const patch: Draft = mode === 'lessee' ? eventPatch(d, name, value) : { [name]: value };
     if (
       name === 'assetModel' &&
@@ -263,13 +274,29 @@ export default function Home() {
       setError('Excel could not be generated. Check the reporting date and try again.');
     }
   }
-  function fromHistory(which: Mode, draft: Draft, action: Action) {
-    const check = attempt(which, draft);
-    if (action === 'excel' && check.result) {
-      void excel(check.result, draft);
+  function fromHistory(sources: Source[], action: Action) {
+    setError('');
+    if (action === 'disclosures') {
+      navigate('disclosures', sources);
       return;
     }
-    navigate(action === 'disclosures' && check.result ? 'disclosures' : which);
+    const { mode: which, draft } = sources[0];
+    const check = attempt(which, draft);
+    if (action === 'excel') {
+      if (check.result) void excel(check.result, draft);
+      else setError('Review this saved calculation before exporting. ' + check.error);
+      return;
+    }
+    if (
+      wouldReplace(state.drafts[which], draft) &&
+      !window.confirm(
+        'Replace the current ' +
+          modes[which] +
+          ' draft with this saved calculation? Any unsaved changes to this draft will be lost.',
+      )
+    )
+      return;
+    navigate(which);
     replace(which, draft, !!check.result);
     if (check.error) setError('Review the saved inputs. ' + check.error);
   }
@@ -307,6 +334,7 @@ export default function Home() {
     )
       return;
     const draft = example(mode, d);
+    draft.leaseReference = d.leaseReference || '';
     if (mode === 'lessee') Object.assign(draft, lesseeExample(sample));
     if (mode === 'lessor') Object.assign(draft, lessorExample(sample));
     if (mode === 'saleandleaseback') Object.assign(draft, saleExample(sample));
@@ -341,22 +369,25 @@ export default function Home() {
         </p>
       ) : tab === 'history' ? (
         <>
-          <HistoryTab key={accountKey} onLoad={fromHistory} />
           {error && (
-            <p role="alert" className="notice">
+            <p role="alert" className="notice mb-4">
               {error}
             </p>
+          )}
+          {saving ? (
+            <p role="status">Saving calculation…</p>
+          ) : (
+            <HistoryTab key={accountKey} onLoad={fromHistory} onCalculator={navigate} />
           )}
         </>
       ) : tab === 'disclosures' ? (
         <Disclosures
-          key={active}
-          s={reportSource}
-          date={activeDraft.reportingDate}
-          from={activeDraft.reportFrom || ''}
-          problem={preview.error}
-          entity={activeDraft.entityName}
-          onEdit={update}
+          key={accountKey}
+          sources={reportSources}
+          choices={choices}
+          onCalculator={navigate}
+          onHistory={() => navigate('history')}
+          onSwitch={(s) => setSelection([s])}
         />
       ) : (
         <>
@@ -432,6 +463,12 @@ export default function Home() {
                   )}
                   <div className="fields entity-fields">
                     <Field name="entityName" label="Entity name" type="text" placeholder="Optional" />
+                    <Field
+                      name="leaseReference"
+                      label="Lease reference"
+                      type="text"
+                      placeholder="e.g. Lahore office 01"
+                    />
                     <Field name="reportingDate" label="Reporting date" type="date" />
                     <CurrencySelector />
                   </div>
@@ -474,6 +511,17 @@ export default function Home() {
           </FormContext.Provider>
           {s && (
             <div ref={results} key={mode + refresh} className="scroll-mt-5">
+              {isSignedIn && (
+                <div className="note-actions justify-end non-printable my-3">
+                  <button
+                    className="secondary"
+                    onClick={() => navigate('disclosures', [{ id: 'draft-' + mode, mode, draft: d }])}
+                  >
+                    <FileText size={16} />
+                    Prepare disclosures
+                  </button>
+                </div>
+              )}
               <ScheduleTable
                 s={s}
                 entity={d.entityName}
