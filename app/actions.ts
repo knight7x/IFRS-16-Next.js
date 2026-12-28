@@ -2,7 +2,8 @@
 
 import { getDb } from '@/db';
 import { calculations } from '@/db/schema';
-import { desc, eq, notInArray, and } from 'drizzle-orm';
+import { desc, eq, type SQL } from 'drizzle-orm';
+import { lockHistory, saveStatements, renameStatement, deleteStatement } from '@/db/history';
 
 import { accountId } from '@/lib/serverAccount';
 
@@ -20,35 +21,32 @@ export async function saveCalculation(data: {
     typeof data.entityName !== 'string' ||
     data.entityName.length > 255 ||
     !data.inputs ||
-    typeof data.inputs !== 'object'
+    typeof data.inputs !== 'object' ||
+    Array.isArray(data.inputs) ||
+    (data.currency !== undefined && (typeof data.currency !== 'string' || data.currency.length > 100)) ||
+    ('leaseReference' in data.inputs &&
+      (typeof data.inputs.leaseReference !== 'string' || data.inputs.leaseReference.length > 255))
   )
     throw new Error('Invalid calculation.');
   const db = getDb();
-  const uid = userId;
-
-  await db.insert(calculations).values({
-    userId: uid,
-    entityName: data.entityName,
-    calcType: data.calcType,
-    currency: data.currency,
-    inputs: data.inputs,
-    results: null, // Recompute from inputs so older schedules receive calculation fixes.
-  });
-
-  // Keep only the last 10 calculations for this user
-  const latestCalcs = db
-    .select({ id: calculations.id })
-    .from(calculations)
-    .where(eq(calculations.userId, uid))
-    .orderBy(desc(calculations.createdAt), desc(calculations.id))
-    .limit(10);
-
-  // The subquery shares the delete's snapshot, including concurrent saves.
-  await db
-    .delete(calculations)
-    .where(and(eq(calculations.userId, uid), notInArray(calculations.id, latestCalcs)));
-
+  const [lock, insert, trim] = saveStatements(userId, data);
+  await db.batch([db.execute(lock), db.execute(insert), db.execute(trim)]);
   return true;
+}
+
+async function change(id: number, statement: (uid: string) => SQL) {
+  const uid = await accountId();
+  if (!uid || !Number.isSafeInteger(id) || id <= 0) return false;
+  const db = getDb();
+  const [, result] = await db.batch([db.execute(lockHistory(uid)), db.execute(statement(uid))]);
+  return result.rows.length === 1;
+}
+export async function renameCalculation(id: number, reference: string) {
+  if (typeof reference !== 'string' || !reference.trim() || reference.trim().length > 255) return false;
+  return change(id, (uid) => renameStatement(uid, id, reference.trim()));
+}
+export async function deleteCalculation(id: number) {
+  return change(id, (uid) => deleteStatement(uid, id));
 }
 
 export async function getCalculations() {

@@ -9,8 +9,11 @@ delete process.env.DATABASE_URL;
 delete process.env.RESEND_API_KEY;
 
 test('guest history cannot read or save server-side records', async () => {
-  const { getCalculations, saveCalculation } = await import('../app/actions');
+  const { getCalculations, saveCalculation, renameCalculation, deleteCalculation } =
+    await import('../app/actions');
   assert.deepEqual(await getCalculations(), []);
+  assert.equal(await renameCalculation(1, 'Unit'), false);
+  assert.equal(await deleteCalculation(1), false);
   assert.equal(await saveCalculation({ calcType: 'lessee', entityName: 'Example', inputs: {} }), false);
 });
 
