@@ -1,8 +1,8 @@
 import { saleReport } from './saleReport';
 import { lessorReport } from './lessorReport';
-import { elapsed, openingDate } from './lesseeJournal';
+import { elapsed, openingDate, lesseeJournal } from './lesseeJournal';
 import type { AmortizationRow, Period, Schedule } from './types';
-import { check, days, months, sum, validDate } from './schedule';
+import { annualStart, check, days, months, sum, validDate } from './schedule';
 
 export interface ReportSection {
   title: string;
@@ -91,7 +91,7 @@ export function report(s: Schedule, date: string): Report {
   if (s.work) return lesseeReport(s, date);
   if (s.sale) return saleReport(s, date);
   if (s.lessor) return lessorReport(s, date);
-  const from = days(months(date, -12), 1);
+  const from = annualStart(date);
   const prior = days(from, -1);
   const sections: ReportSection[] = [];
   const add = (title: string, ...items: [string, number][]) => sections.push({ title, items });
@@ -195,6 +195,16 @@ function lesseeReport(s: Schedule, date: string): Report {
   const portion = (r: Period) => elapsed(r, date) - elapsed(r, prior);
   const sections: ReportSection[] = [];
   const add = (title: string, ...items: [string, number][]) => sections.push({ title, items });
+  // Use the same split postings as the journal. Rounding an independently
+  // prorated charge can differ by a cent at either reporting boundary.
+  const ledger = date === w.reportDate ? s.journalEntries : lesseeJournal(s, date);
+  const posted = new Map<string, number>();
+  for (const line of ledger) {
+    if (!during(line.date)) continue;
+    const cents = Math.round(((line.debit || 0) - (line.credit || 0)) * 100);
+    posted.set(line.account, (posted.get(line.account) || 0) + cents);
+  }
+  const dr = (account: string) => (posted.get(account) || 0) / 100;
   const start = during(s.commencementDate);
   if (w.model === 'fair' && date <= s.rouRows.at(-1)!.date)
     check(
@@ -208,9 +218,9 @@ function lesseeReport(s: Schedule, date: string): Report {
   const extra = during(w.prepaymentDate) ? w.upfrontExtra : 0;
   const received = start ? s.incentives || 0 : 0;
   const rows = s.rentalRows ?? s.liabilityRows;
-  const variable = sum(rows.map((r, i) => (during(r.date) ? w.variables[i] || 0 : 0)));
-  const sublet = sum(rows.map((r, i) => (during(r.date) ? w.sublet[i] || 0 : 0)));
-  const fees = sum(rows.map((r, i) => (w.services[i] || 0) * portion(r)));
+  const variable = dr('Variable lease expense');
+  const sublet = -dr('Sublease income');
+  const fees = dr('Service expense');
   const serviceCash = sum(rows.map((r, i) => (during(r.paymentDate) ? w.services[i] || 0 : 0)));
   const variableCash = w.payable ? 0 : variable;
   const penalty = sum(changes.map((c) => c.penalty));
@@ -219,7 +229,7 @@ function lesseeReport(s: Schedule, date: string): Report {
     principal = 0;
   if (s.rentalRows) {
     const rent = s.rentalRows;
-    const expense = sum(rent.map((r) => portion(r) * r.income));
+    const expense = dr('Rent expense');
     cash = sum(rent.map((r) => (during(r.paymentDate) ? r.cash : 0)));
     const thisPeriod = rent.find((r) => inPeriod(date, r.start, r.date));
     const balance = thisPeriod
@@ -256,7 +266,7 @@ function lesseeReport(s: Schedule, date: string): Report {
       'Liability movements',
       ['Opening lease liability', open],
       ['New liabilities', start ? s.PV : 0],
-      ['Interest expense', b.expense],
+      ['Interest expense', dr('Lease interest expense')],
       ['Remeasurements and terminations', change],
       ['Payments against liability', -payments],
       ['Closing lease liability', b.balance],
@@ -304,7 +314,7 @@ function lesseeReport(s: Schedule, date: string): Report {
       ['Opening carrying amount', valueAt(prior)],
       ['Additions', start ? s.ROUAsset : 0],
       ['Modification adjustment', movements],
-      ['Depreciation', -depreciation],
+      ['Depreciation', -dr('ROU depreciation expense')],
       ['Impairment or valuation change', recognised],
       ['Transfer to owned asset', -moved],
       ['Closing carrying amount', close],
@@ -313,7 +323,7 @@ function lesseeReport(s: Schedule, date: string): Report {
       const after = s.rouRows.filter((r) => r.postPurchase);
       add(
         'Owned asset',
-        ['Depreciation after transfer', sum(after.map((r) => portion(r) * r.depreciation))],
+        ['Depreciation after transfer', dr('Owned asset depreciation')],
         [
           'Carrying amount of owned asset',
           transfer.closing +
@@ -327,9 +337,12 @@ function lesseeReport(s: Schedule, date: string): Report {
     }
     add(
       'Other income and expenses',
-      ['Change gain / (loss)', sum(changes.map((c) => c.gainLoss))],
-      ['Asset valuation gain / (loss)', sum(s.rouRows.map((r) => (during(r.date) ? r.pnl || 0 : 0)))],
-      ['Revaluation in OCI', sum(s.rouRows.map((r) => (during(r.date) ? r.oci || 0 : 0)))],
+      ['Change gain / (loss)', -dr('Termination gain / loss') - dr('Remeasurement gain')],
+      [
+        'Asset valuation gain / (loss)',
+        -dr('Impairment loss / reversal') - dr('Fair value gain / loss') - dr('Revaluation gain / loss'),
+      ],
+      ['Revaluation in OCI', -dr('Revaluation surplus (OCI)')],
     );
     if (w.provision.length) {
       const current = w.provision.find((r) => inPeriod(date, r.start, r.date));
@@ -340,7 +353,7 @@ function lesseeReport(s: Schedule, date: string): Report {
         : w.provision.at(-1)!.closing;
       add(
         'Restoration obligation',
-        ['Finance cost', sum(w.provision.map((r) => portion(r) * r.interest))],
+        ['Finance cost', dr('Restoration finance cost')],
         ['Settlement paid', sum(w.provision.map((r) => (during(r.date) ? r.settled : 0)))],
         ['Closing provision', liability],
       );

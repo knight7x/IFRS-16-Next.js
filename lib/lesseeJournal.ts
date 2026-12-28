@@ -1,5 +1,5 @@
 import type { JournalEntry, Period, Schedule } from './types';
-import { check, days, months, sum, type Line } from './schedule';
+import { annualStart, check, days, sum, type Line } from './schedule';
 
 const cents = (v: number) => Math.sign(v) * Math.round((Math.abs(v) + Number.EPSILON * Math.abs(v)) * 100);
 export const money = (v: number) => cents(v) / 100;
@@ -10,7 +10,7 @@ export const elapsed = (p: Period, date: string) =>
       ? 1
       : (Date.parse(date) - Date.parse(p.start) + 86400000) /
         (Date.parse(p.date) - Date.parse(p.start) + 86400000);
-export const openingDate = (s: Schedule, date: string) => s.work?.reportFrom || days(months(date, -12), 1);
+export const openingDate = (s: Schedule, date: string) => s.work?.reportFrom || annualStart(date);
 
 // Round differences of successive balances, avoiding cumulative drift from
 // independent rounding of interest and depreciation. The journal credits

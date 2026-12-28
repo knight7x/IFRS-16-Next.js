@@ -277,6 +277,51 @@ export function saleReport(s: Schedule, date: string): Report {
     if (w.variable) lines.push(['Variable rent income', -b.dr(a.usage)]);
     lines.push(['Net buyer cash movement', b.dr(a.cash)]);
     add(failed ? 'Buyer · lender' : projected ? 'Buyer-lessor including estimates' : 'Buyer-lessor', lines);
+    // Contractual receipts exclude the separate loan, turnover rent and
+    // any residual recovered in kind. Keep the buyer in a separate book.
+    const receipts = w.buyerRent ?? w.buyerInvestment;
+    if (receipts) {
+      const bands: Items = [
+        'Within one year',
+        'One to two years',
+        'Two to three years',
+        'Three to four years',
+        'Four to five years',
+        'After five years',
+      ].map((k) => [k, 0]);
+      const ends = bands.slice(0, 5).map((_, i) => months(date, 12 * (i + 1)));
+      for (const row of receipts) {
+        if (row.paymentDate <= date) continue;
+        const ix = ends.findIndex((end) => row.paymentDate <= end);
+        bands[ix < 0 ? 5 : ix][1] += money('cash' in row ? row.cash : row.payment + row.upfront);
+      }
+      const total = money(sum(bands.map(([, v]) => v)));
+      bands.push(['Undiscounted payments', total]);
+      if (w.buyerInvestment) {
+        const rows = w.buyerInvestment;
+        const i = rows.findIndex((r) => r.date > date);
+        const rate = w.buyerRate!;
+        const residual =
+          i < 0
+            ? 0
+            : money(
+                (rows.at(-1)!.terminal / (1 + rate) ** (rows.length - i)) *
+                  (1 + rate * elapsed(rows[i], date)),
+              );
+        const net = b.end(a.investment);
+        bands.push(
+          ['Less unearned income on payments', net - total - residual],
+          ['Unguaranteed residual', residual],
+          ['Net investment before loss allowance', net],
+        );
+      }
+      add(
+        w.buyerInvestment
+          ? 'Buyer · finance maturities · IFRS 16.94'
+          : 'Buyer · operating maturities · IFRS 16.97',
+        bands,
+      );
+    }
   }
   return { title: s.title, sections, from, date };
 }

@@ -1,5 +1,5 @@
 import type { JournalEntry, Period, Schedule } from './types';
-import { check, days, months, sum, type Line } from './schedule';
+import { annualStart, check, days, sum, type Line } from './schedule';
 import { elapsed, money } from './lesseeJournal';
 
 export const acc = {
@@ -29,7 +29,7 @@ export const acc = {
   dep: 'Depreciation expense',
   impairment: 'Asset impairment / reversal',
 };
-export const fromDate = (s: Schedule, date: string) => s.lessor!.reportFrom || days(months(date, -12), 1);
+export const fromDate = (s: Schedule, date: string) => s.lessor!.reportFrom || annualStart(date);
 
 export function lessorJournal(s: Schedule, to = s.lessor!.reportDate) {
   const w = s.lessor!,

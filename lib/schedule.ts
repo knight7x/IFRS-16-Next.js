@@ -226,3 +226,13 @@ export function ledger() {
     finish: () => entries.sort((a, b) => a.date.localeCompare(b.date) || a.group - b.group),
   };
 }
+
+// An annual period ending on the last day of February follows the prior
+// February close even if the intervening year includes an extra day.
+export function priorYearEnd(date: string) {
+  const prior = months(date, -12);
+  return date.endsWith('-02-28') && days(date, 1).endsWith('-03-01') && days(prior, 1).endsWith('-02-29')
+    ? days(prior, 1)
+    : prior;
+}
+export const annualStart = (date: string) => days(priorYearEnd(date), 1);

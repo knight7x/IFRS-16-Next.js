@@ -1,5 +1,5 @@
 import type { JournalEntry, Schedule, Period, AmortizationRow } from './types';
-import { check, days, months, sum, type Line } from './schedule';
+import { annualStart, check, days, sum, type Line } from './schedule';
 import { money, elapsed } from './lesseeJournal';
 
 export const accounts = {
@@ -27,7 +27,7 @@ export const accounts = {
   returned: 'Returned asset',
 };
 
-export const saleFrom = (s: Schedule, to: string) => s.sale!.reportFrom || days(months(to, -12), 1);
+export const saleFrom = (s: Schedule, to: string) => s.sale!.reportFrom || annualStart(to);
 
 function book(cuts: string[]) {
   const entries: JournalEntry[] = [];
