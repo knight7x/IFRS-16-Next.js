@@ -133,6 +133,9 @@
   flex-shrink: 0;
   cursor: pointer;
 }
+.dark .note-pad input[type='checkbox'] {
+  accent-color: var(--color-action);
+}
 .note-record {
   padding: 20px 12px;
   border-top: 1px solid var(--border-color);

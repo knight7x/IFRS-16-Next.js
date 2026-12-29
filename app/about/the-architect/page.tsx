@@ -10,7 +10,7 @@ export default function TheArchitectPage() {
   return (
     <div className="text-slate-900 dark:text-white font-sans pb-24">
       {/* Breadcrumb */}
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[var(--border-color)] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[var(--accent)] hover:underline">
           Home
         </Link>
@@ -30,7 +30,7 @@ export default function TheArchitectPage() {
         </div>
 
         <div className="space-y-12">
-          <section className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 md:p-10">
+          <section className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-8 md:p-10">
             <div className="space-y-6 text-slate-700 dark:text-[#c9d1d9] leading-relaxed text-lg">
               <p>
                 The calculator grew out of a practical problem during revision. Changing the timing of one
@@ -40,7 +40,7 @@ export default function TheArchitectPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[#21262d] pb-4">
+            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[var(--border-color)] pb-4">
               Why This Exists
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-[#c9d1d9] leading-relaxed text-lg">
@@ -56,7 +56,7 @@ export default function TheArchitectPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[#21262d] pb-4">
+            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[var(--border-color)] pb-4">
               What Was Built
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-[#c9d1d9] leading-relaxed text-lg">
@@ -108,7 +108,7 @@ export default function TheArchitectPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[#21262d] pb-4">
+            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[var(--border-color)] pb-4">
               The Philosophy
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-[#c9d1d9] leading-relaxed text-lg">
@@ -124,7 +124,7 @@ export default function TheArchitectPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[#21262d] pb-4">
+            <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-white border-b border-slate-200 dark:border-[var(--border-color)] pb-4">
               The Standard It Was Built Against
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-[#c9d1d9] leading-relaxed text-lg">

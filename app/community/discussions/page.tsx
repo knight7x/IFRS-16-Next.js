@@ -77,13 +77,13 @@ export default function CommunityDiscussionsPage() {
           {!isLoaded ? null : isSignedIn ? (
             <Link
               href="/community/discussions/new"
-              className="bg-[#00C2D4] text-white px-4 py-2 rounded-md font-bold inline-block hover:opacity-90 transition-opacity"
+              className="bg-action text-white px-4 py-2 rounded-md font-bold inline-block hover:opacity-90 transition-opacity"
             >
               Create Post +
             </Link>
           ) : (
             <SignInButton mode="modal">
-              <button className="text-[#00C2D4] italic m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
+              <button className="text-highlight italic m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
                 Sign in to create a post
               </button>
             </SignInButton>
@@ -102,13 +102,13 @@ export default function CommunityDiscussionsPage() {
                 setError(false);
                 setAttempt((i) => i + 1);
               }}
-              className="bg-transparent border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white px-4 py-2 rounded-md cursor-pointer hover:bg-slate-100 dark:hover:bg-[#161b22] transition-colors"
+              className="bg-transparent border border-slate-300 dark:border-[var(--border-color)] text-slate-900 dark:text-white px-4 py-2 rounded-md cursor-pointer hover:bg-slate-100 dark:hover:bg-[var(--bg-primary)] transition-colors"
             >
               Retry
             </button>
           </div>
         ) : posts.length === 0 ? (
-          <div className="text-center p-16 text-slate-500 dark:text-[#8b949e] bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg">
+          <div className="text-center p-16 text-slate-500 dark:text-[#8b949e] bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg">
             <MessageCircle size={48} className="mx-auto mb-4 opacity-50 block" />
             <p className="m-0">No discussions yet. Be the first to post.</p>
           </div>
@@ -116,8 +116,8 @@ export default function CommunityDiscussionsPage() {
           <div className="flex flex-col gap-4">
             {posts.map((post) => (
               <Link key={post.id} href={`/community/discussions/${post.id}`} className="no-underline group">
-                <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-[#1e242d] transition-colors">
-                  <h2 className="text-slate-900 dark:text-white font-bold mb-2 text-xl group-hover:text-[#00C2D4] transition-colors">
+                <div className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-6 cursor-pointer hover:bg-slate-50 dark:hover:bg-[var(--tint)] transition-colors">
+                  <h2 className="text-slate-900 dark:text-white font-bold mb-2 text-xl group-hover:text-highlight transition-colors">
                     {post.title}
                   </h2>
                   <p className="text-slate-600 dark:text-[#8b949e] mb-4 leading-relaxed">

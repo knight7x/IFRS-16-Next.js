@@ -52,7 +52,7 @@ export default function IFRS16StandardOverviewPage() {
   return (
     <div className="text-slate-900 dark:text-white font-sans">
       {/* Breadcrumb */}
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[var(--border-color)] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[var(--accent)] hover:underline">
           Home
         </Link>
@@ -64,7 +64,7 @@ export default function IFRS16StandardOverviewPage() {
 
       <article className="max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-24">
         <div className="mb-16 text-center max-w-3xl mx-auto">
-          <div className="inline-block border border-[#00C2D4]/40 text-[var(--accent)] text-xs font-semibold px-3 py-1 rounded-full bg-[#00C2D4]/10 mb-6 tracking-wide uppercase">
+          <div className="inline-block border border-highlight/40 text-[var(--accent)] text-xs font-semibold px-3 py-1 rounded-full bg-highlight/10 mb-6 tracking-wide uppercase">
             Standard Overview
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6">
@@ -81,7 +81,7 @@ export default function IFRS16StandardOverviewPage() {
             <Link
               key={idx}
               href={topic.href}
-              className="block group bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-6 hover:border-[#00C2D4]/50 transition-all duration-200 hover:-translate-y-1"
+              className="block group bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-6 hover:border-highlight/50 transition-all duration-200 hover:-translate-y-1"
             >
               <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-3 group-hover:text-[var(--accent)] transition-colors">
                 {topic.title}
@@ -94,14 +94,14 @@ export default function IFRS16StandardOverviewPage() {
           ))}
         </div>
 
-        <div className="mt-16 text-center p-8 bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none rounded-xl border border-slate-200 dark:border-[#21262d]">
+        <div className="mt-16 text-center p-8 bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none rounded-xl border border-slate-200 dark:border-[var(--border-color)]">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Explore the requirements</h2>
           <p className="text-slate-600 dark:text-[#8b949e] mb-6 text-lg">
             Read the guide for the recognition criteria, measurement rules and common exceptions.
           </p>
           <Link
             href="/resources/standards-guide"
-            className="inline-block bg-[#00C2D4] text-[#000000] font-bold px-8 py-4 rounded-lg hover:bg-[#00a8b8] transition-colors"
+            className="inline-block bg-action text-black dark:text-white font-bold px-8 py-4 rounded-lg hover:bg-action-hover transition-colors"
           >
             Open the IFRS 16 guide
           </Link>

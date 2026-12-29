@@ -61,7 +61,7 @@ export default function Guide({
             <h2 className="font-semibold">Reference</h2>
             <p className="mt-2 mb-4 text-slate-200 leading-relaxed">{reference}</p>
             <a
-              className="underline underline-offset-4 text-[#75e6d1]"
+              className="underline underline-offset-4 text-[#75e6d1] dark:text-highlight"
               href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/"
             >
               IFRS Foundation · IFRS 16

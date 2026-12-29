@@ -11,7 +11,7 @@ export default function StandardsGuidePage() {
   return (
     <div className="text-slate-900 dark:text-white font-sans">
       {/* Breadcrumb */}
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[var(--border-color)] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[var(--accent)] hover:underline">
           Home
         </Link>
@@ -23,7 +23,7 @@ export default function StandardsGuidePage() {
 
       <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row items-start relative">
         {/* Sticky Sidebar */}
-        <aside className="w-full md:w-72 flex-shrink-0 md:sticky top-0 md:h-[calc(100vh-53px)] overflow-y-auto border-b md:border-b-0 md:border-r border-slate-200 dark:border-[#21262d] bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none p-6 md:p-8 z-10">
+        <aside className="w-full md:w-72 flex-shrink-0 md:sticky top-0 md:h-[calc(100vh-53px)] overflow-y-auto border-b md:border-b-0 md:border-r border-slate-200 dark:border-[var(--border-color)] bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none p-6 md:p-8 z-10">
           <div className="text-xs font-semibold text-slate-600 dark:text-[#8b949e] uppercase tracking-wider mb-4">
             On this page
           </div>
@@ -94,7 +94,7 @@ export default function StandardsGuidePage() {
         {/* Content Area */}
         <article className="flex-1 p-6 md:p-12 lg:p-16 max-w-4xl w-full">
           <div className="mb-12">
-            <div className="inline-block border border-[#00C2D4]/40 text-[var(--accent)] text-xs font-semibold px-3 py-1 rounded-full bg-[#00C2D4]/10 mb-6 tracking-wide uppercase">
+            <div className="inline-block border border-highlight/40 text-[var(--accent)] text-xs font-semibold px-3 py-1 rounded-full bg-highlight/10 mb-6 tracking-wide uppercase">
               IFRS 16 — Technical Reference
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-6">
@@ -107,7 +107,7 @@ export default function StandardsGuidePage() {
           </div>
 
           <section id="what-is-ifrs-16" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 1 — What Is IFRS 16?
             </h2>
             <div className="space-y-4 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -116,7 +116,7 @@ export default function StandardsGuidePage() {
                 reporting periods beginning on or after 1 January 2019. It replaced IAS 17 Leases, IFRIC 4,
                 SIC-15, and SIC-27.
               </p>
-              <div className="border-l-4 border-[#00C2D4] pl-5 py-2 my-6 bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none rounded-r-lg">
+              <div className="border-l-4 border-highlight pl-5 py-2 my-6 bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none rounded-r-lg">
                 <p className="text-slate-900 dark:text-white italic">
                   Under IFRS 16, a lessee usually recognizes a right-of-use asset and a corresponding lease
                   liability at commencement. Certain short-term leases and leases of low-value assets qualify
@@ -130,10 +130,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="scope-and-exclusions" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 2 — Scope and Exclusions
             </h2>
             <div className="space-y-4 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -160,10 +160,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="identifying-a-lease" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 3 — Identifying a Lease (The Control Test)
             </h2>
             <div className="space-y-6 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -216,10 +216,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="lessee-initial-measurement" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 4 — Lessee Recognition and Initial Measurement
             </h2>
             <div className="space-y-6 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -274,10 +274,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="lessee-subsequent-measurement" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 5 — Lessee Subsequent Measurement
             </h2>
             <div className="space-y-6 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -308,10 +308,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="lessee-exemptions" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 6 — Lessee Exemptions
             </h2>
             <div className="space-y-6 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -347,10 +347,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="lessor-accounting" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 7 — Lessor Accounting Summary
             </h2>
             <div className="space-y-6 text-slate-600 dark:text-[#8b949e] leading-[1.8] text-base">
@@ -377,10 +377,10 @@ export default function StandardsGuidePage() {
             </div>
           </section>
 
-          <hr className="border-slate-200 dark:border-[#21262d] mb-16" />
+          <hr className="border-slate-200 dark:border-[var(--border-color)] mb-16" />
 
           <section id="sale-and-leaseback" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 8 — Sale and Leaseback
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -407,7 +407,7 @@ export default function StandardsGuidePage() {
             </div>
           </section>
           <section id="disclosure-requirements" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 9 — Disclosure Requirements
             </h2>
             <div className="space-y-4 text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -436,57 +436,57 @@ export default function StandardsGuidePage() {
           </section>
 
           <section id="key-definitions" className="mb-16 scroll-mt-12">
-            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[#21262d]">
+            <h2 className="text-2xl font-bold mb-6 pb-2 border-b border-slate-200 dark:border-[var(--border-color)]">
               Section 10 — Key Definitions
             </h2>
             <div className="space-y-4">
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Commencement Date</strong> — The date on
                 which a lessor makes an underlying asset available for use by a lessee.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Inception Date</strong> — The earlier of
                 the date of a lease agreement and the date of commitment by the parties to the principal
                 terms.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Incremental Borrowing Rate (IBR)</strong> —
                 The rate of interest that a lessee would have to pay to borrow over a similar term, with
                 similar security, the funds necessary to obtain an asset of a similar value to the
                 right-of-use asset in a similar economic environment.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Lease Term</strong> — The non-cancellable
                 period for which a lessee has the right to use an underlying asset, including optional
                 extension periods reasonably certain to be exercised and periods covered by termination
                 options reasonably certain not to be exercised.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Net Investment in Lease (NIL)</strong> —
                 The gross investment in the lease discounted at the interest rate implicit in the lease.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Gross Investment in Lease (GIL)</strong> —
                 The sum of lease payments receivable under a finance lease plus any unguaranteed residual
                 value accruing to the lessor.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Unearned Finance Income (UFI)</strong> —
                 The difference between GIL and NIL.
               </div>
-              <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border-l-4 border-[#00C2D4] p-4 rounded-r-lg text-base">
+              <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border-l-4 border-highlight p-4 rounded-r-lg text-base">
                 <strong className="text-slate-900 dark:text-white">Right-of-Use Asset</strong> — An asset that
                 represents a lessee’s right to use an underlying asset for the lease term.
               </div>
             </div>
 
-            <div className="mt-16 text-center p-8 bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none rounded-xl border border-slate-200 dark:border-[#21262d]">
+            <div className="mt-16 text-center p-8 bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none rounded-xl border border-slate-200 dark:border-[var(--border-color)]">
               <p className="text-slate-600 dark:text-[#8b949e] mb-4 text-lg">
                 Try a worked example and review the calculator assumptions for your contract.
               </p>
               <Link
                 href="/"
-                className="inline-block bg-[#00C2D4] text-[#000000] font-bold px-8 py-4 rounded-lg hover:bg-[#00a8b8] transition-colors"
+                className="inline-block bg-action text-black dark:text-white font-bold px-8 py-4 rounded-lg hover:bg-action-hover transition-colors"
               >
                 Open the Calculator →
               </Link>

@@ -9,6 +9,7 @@
   --glass-shadow: 0 10px 30px #03405412, inset 0 1px 0 #ffffff60;
   --glass-hover: #ffffffbd;
   --glass-active: #fffffff0;
+  --glass-filter: blur(16px) saturate(112%);
   --mark: #44bfab;
   --sign-in: #102c32;
   --selection: var(--primary-fill);
@@ -18,19 +19,20 @@
   --balance-panel: var(--bg-primary);
 }
 .dark {
-  --glass: linear-gradient(108deg, #233135ce, #162125c9, #111b1ecf, #153230bd);
-  --glass-edge: #c5f5e833;
-  --glass-shadow: 0 12px 34px #00070844, inset 0 1px 0 #dcfff214;
-  --glass-hover: #c4fff214;
-  --glass-active: #6ddbc11f;
-  --mark: #319b85;
-  --sign-in: linear-gradient(140deg, #28544e, #183d38);
-  --selection: linear-gradient(130deg, #26685e, #16584f, #134b45);
-  --rim: linear-gradient(125deg, #8abfb723, #73968c0d, #1a928330);
-  --wave-edge: #a3f5dc;
-  --working-panel: linear-gradient(150deg, #202b2e, #171e22 32%, #141b1e 76%, #192125);
-  --balance-panel: linear-gradient(140deg, #1a2327, #151c20 52%, #152929);
-  accent-color: var(--accent);
+  --glass: linear-gradient(106deg, #18191cc7, #09090bbe 47%, #101217a8);
+  --glass-edge: #ffffff32;
+  --glass-shadow: 0 12px 34px #00000064, inset 0 1px #ffffff0c;
+  --glass-hover: #eeeeff0d;
+  --glass-active: #4280ef22;
+  --glass-filter: blur(20px);
+  --mark: #2974ff;
+  --sign-in: linear-gradient(120deg, #2466ed, #114ac3);
+  --selection: linear-gradient(119deg, #2064ed, #134dcc);
+  --rim: linear-gradient(125deg, #b4b7c11b, #d2dbf209, #7684981c);
+  --wave-edge: #c3d0dd;
+  --working-panel: linear-gradient(145deg, #121316fb, #0b0b0cfb 28%, #09090b 76%, #0e0f11);
+  --balance-panel: linear-gradient(134deg, #0c0d0ffb, #0a0a0cfa 74%, #0d1016);
+  accent-color: var(--color-action);
 }
 body {
   isolation: isolate;
@@ -49,6 +51,16 @@ body {
 .dark .glass-waves stop[style] {
   stop-color: var(--night);
 }
+.dark .glass-waves {
+  background: radial-gradient(ellipse 36% 52% at 93% 9%, #182434 0%, #101925 36%, #040608 72%, #000 100%);
+  filter: saturate(0.17);
+}
+.dark .wave-sky {
+  opacity: 0.045;
+}
+.dark .wave-lines {
+  opacity: 0.6;
+}
 /* Keep the reading surface clear of decoration on guides and other text pages. */
 body:not(:has(.calculator-page)) .glass-waves {
   mask-image: linear-gradient(black 60px, transparent 160px);
@@ -57,8 +69,8 @@ body:not(:has(.calculator-page)) .glass-waves {
   background: var(--glass);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px) saturate(112%);
-  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
 }
 
 @media screen {
@@ -118,6 +130,12 @@ body:not(:has(.calculator-page)) .glass-waves {
   color: var(--accent);
   border-color: var(--glass-edge);
 }
+.dark .nav-item[aria-current='page'] {
+  color: #a3c6ff;
+}
+.dark .nav-icon {
+  color: #e6eaf4;
+}
 .nav-icon {
   padding: 0;
   width: 44px;
@@ -143,6 +161,13 @@ body:not(:has(.calculator-page)) .glass-waves {
 }
 .nav-sign-in:hover {
   filter: brightness(1.21);
+}
+.dark .nav-sign-in {
+  border-color: #61a5ff67;
+  box-shadow: var(--action-shadow);
+}
+.dark .nav-sign-in:hover {
+  filter: brightness(0.93);
 }
 .nav-register {
   padding-inline: 8px;
@@ -259,6 +284,13 @@ body:not(:has(.calculator-page)) .glass-waves {
   letter-spacing: -0.043em;
   font-weight: 730;
 }
+.dark .workspace-title h1 {
+  text-shadow: 0 2px 10px #01071736;
+}
+.dark .workspace-tools {
+  --glass: linear-gradient(115deg, #0c0c0ec7, #0c0c0eb3);
+  --glass-filter: blur(16px) saturate(112%);
+}
 .workspace-tools,
 .workspace-tabs {
   font-family: var(--navigation-face);
@@ -300,7 +332,7 @@ body:not(:has(.calculator-page)) .glass-waves {
 }
 .workspace-tabs button[aria-pressed='true'] {
   background: var(--selection);
-  box-shadow: 0 3px 8px #0d334827, inset 0 0 0 1px var(--glass-edge);
+  box-shadow: var(--action-shadow, 0 3px 8px #0d334827, inset 0 0 0 1px var(--glass-edge));
   color: #fff;
 }
 .work-grid {

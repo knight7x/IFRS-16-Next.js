@@ -12,8 +12,8 @@
   color: var(--text-secondary);
 }
 .dark .site-footer {
-  --footer-wash: #1384774a;
-  --footer-wave: #37ad9b33;
+  --footer-wash: #434e651f;
+  --footer-wave: #848e9b2b;
 }
 .site-footer::before {
   content: '';

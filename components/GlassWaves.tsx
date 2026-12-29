@@ -16,42 +16,42 @@ export default function GlassWaves() {
     >
       <defs>
         <linearGradient id="wave-sky" x1="0" y1=".3" x2=".98" y2=".1">
-          <Stop at={0} light="#ecf4f2" dark="#0c1014" />
-          <Stop at={0.46} light="#e5f4f2" dark="#101e22" />
-          <Stop at={1} light="#b9e8ef" dark="#071011" />
+          <Stop at={0} light="#ecf4f2" dark="#000000" />
+          <Stop at={0.46} light="#e5f4f2" dark="#070709" />
+          <Stop at={1} light="#b9e8ef" dark="#000000" />
         </linearGradient>
         <linearGradient id="wave-water" x1=".05" y1=".5" x2=".94" y2=".25">
-          <Stop at={0} light="#cbf6da" dark="#162d30" />
-          <Stop at={0.43} light="#6ed6cb" dark="#0c4a4e" />
-          <Stop at={0.76} light="#28adba" dark="#128477" />
-          <Stop at={1} light="#2a78a9" dark="#16484d" />
+          <Stop at={0} light="#cbf6da" dark="#121216b3" />
+          <Stop at={0.43} light="#6ed6cb" dark="#18191d88" />
+          <Stop at={0.76} light="#28adba" dark="#37393d65" />
+          <Stop at={1} light="#2a78a9" dark="#13141979" />
         </linearGradient>
         <linearGradient id="wave-light" x1=".16" y1="1" x2=".94" y2="0">
-          <Stop at={0} light="#7ce8dd08" dark="#2a857408" />
-          <Stop at={0.6} light="#bdfff1d4" dark="#4accae7a" />
-          <Stop at={1} light="#f2ffff1c" dark="#52debb24" />
+          <Stop at={0} light="#7ce8dd08" dark="#dadce904" />
+          <Stop at={0.6} light="#bdfff1d4" dark="#a5b2c42b" />
+          <Stop at={1} light="#f2ffff1c" dark="#b1c8de14" />
         </linearGradient>
         <linearGradient id="wave-depth" x1=".01" y1="0" x2=".62" y2="1">
-          <Stop at={0} light="#377fae05" dark="#1f857d8c" />
-          <Stop at={0.63} light="#5b9dc9b0" dark="#10292fc7" />
-          <Stop at={0.9} light="#e8f8ff05" dark="#125b530a" />
+          <Stop at={0} light="#377fae05" dark="#6b6d7341" />
+          <Stop at={0.63} light="#5b9dc9b0" dark="#12121466" />
+          <Stop at={0.9} light="#e8f8ff05" dark="#06080a01" />
         </linearGradient>
         <linearGradient id="wave-fade" x1="0" y1="0" x2="0" y2="1">
-          <Stop at={0} light="#ffffff00" dark="#0b101300" />
-          <Stop at={1} light="#f1f7fae6" dark="#0b1013dc" />
+          <Stop at={0} light="#ffffff00" dark="#05060700" />
+          <Stop at={1} light="#f1f7fae6" dark="#000000fc" />
         </linearGradient>
         <radialGradient id="wave-glow">
-          <stop stopColor="#22a28e" />
-          <stop offset="1" stopColor="#22a28e" stopOpacity="0" />
+          <stop stopColor="#9ca9b9" />
+          <stop offset="1" stopColor="#9ca9b9" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="1440" height="924" fill="url(#wave-sky)" />
+      <rect className="wave-sky" width="1440" height="924" fill="url(#wave-sky)" />
       <path
         d="M355 -80 C352 175 840 258 1100 105 S1480 40 1550 145 L1520 794 C1355 553 1239 288 1000 360 C751 450 460 312 355 -80Z"
         fill="url(#wave-water)"
         opacity=".9"
       />
-      <g stroke="currentColor">
+      <g className="wave-lines" stroke="currentColor">
         <path
           d="M400 -55 C530 147 740 269 1100 42 S1420 -100 1660 100 C1380 24 1350 340 975 325 C638 308 481 141 400 -55Z"
           fill="url(#wave-light)"
@@ -79,7 +79,7 @@ export default function GlassWaves() {
         ))}
       </g>
       <rect y="292" width="1440" height="632" fill="url(#wave-fade)" />
-      <g className="hidden dark:block" fill="url(#wave-glow)">
+      <g className="hidden dark:block" opacity=".24" fill="url(#wave-glow)">
         <ellipse cx="810" cy="73" rx="280" ry="134" transform="rotate(27 810 73)" opacity=".36" />
         <ellipse cx="128" cy="458" rx="267" ry="94" transform="rotate(-26 128 458)" opacity=".38" />
         <ellipse cx="1460" cy="544" rx="220" ry="498" opacity=".42" />

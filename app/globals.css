@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 @theme {
+  --color-highlight: #00c2d4;
+  --color-action: #00c2d4;
+  --color-action-hover: #00a8b8;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
 }
 :root {
@@ -19,22 +22,27 @@
 }
 .dark {
   color-scheme: dark;
-  --bg-primary: #171e22;
-  --bg-secondary: #0b1013;
-  --border-color: #303c40;
-  --text-primary: #f1f7f6;
-  --text-secondary: #aebfbe;
-  --accent: #7de2c8;
-  --tint: #183733;
-  --input-border: #506264;
-  --brand: #d1e7e3;
-  --primary-fill: linear-gradient(110deg, #86ead1, #55d4ba);
-  --primary-label: #072c27;
-  --input-fill: #10171a;
-  --sheet-header: #203b3c;
-  --guide-fill: linear-gradient(137deg, #183c3a, #142328 80%);
-  --plot: #5ccbc8;
-  --plot-end: #96ecc0;
+  --bg-primary: #0c0c0e;
+  --bg-secondary: #000000;
+  --border-color: #27282d;
+  --text-primary: #f7f8fb;
+  --text-secondary: #b4b8c2;
+  --accent: #88b5ff;
+  --color-highlight: var(--accent);
+  --color-action: #1b5ce2;
+  --color-action-hover: #144abf;
+  --focus-ring: #367dff45;
+  --tint: #0e1b32;
+  --input-border: #36383e;
+  --brand: #e2e7f1;
+  --primary-fill: linear-gradient(114deg, #2366ea, #1251d6);
+  --primary-label: #fff;
+  --action-shadow: inset 0 1px 0 #ffffff29, 0 3px 16px #004cff1a;
+  --input-fill: #050506;
+  --sheet-header: #161b26;
+  --guide-fill: linear-gradient(137deg, #151f34, #0c0c0e 80%);
+  --plot: #367dff;
+  --plot-end: #8ec2ff;
 }
 body {
   background: var(--bg-secondary);
@@ -72,6 +80,10 @@ textarea {
 ::selection {
   background: #a4eee3;
   color: #0b2334;
+}
+.dark ::selection {
+  background: #214b98;
+  color: #fff;
 }
 .panel {
   border: 1px solid var(--border-color);
@@ -200,6 +212,7 @@ textarea {
 .primary {
   background: var(--primary-fill);
   color: var(--primary-label, white);
+  box-shadow: var(--action-shadow, none);
 }
 .primary:hover {
   filter: brightness(0.92);
@@ -275,7 +288,7 @@ input::-webkit-date-and-time-value {
 .field select:focus,
 .currency-button:focus {
   border-color: var(--accent);
-  outline: 3px solid #16a39121;
+  outline: 3px solid var(--focus-ring, #16a39121);
 }
 .currency-button {
   display: flex;
@@ -302,9 +315,9 @@ input::-webkit-date-and-time-value {
   box-shadow: 0 1px 5px #102f4024, inset 0 0 0 1px var(--border-color);
 }
 .dark .segment button[aria-pressed='true'] {
-  color: var(--text-primary);
+  color: var(--primary-label);
   background: var(--selection);
-  box-shadow: inset 0 0 0 1px var(--input-border);
+  box-shadow: var(--action-shadow);
 }
 .option-row {
   padding: 16px 0 0;

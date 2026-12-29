@@ -39,10 +39,10 @@ export default function NewDiscussionPage() {
             </Link>{' '}
             › New Post
           </div>
-          <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 text-center">
+          <div className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-8 text-center">
             <p className="mb-4 text-slate-500 dark:text-[#8b949e]">You must be signed in to create a post.</p>
             <SignInButton mode="modal">
-              <button className="text-[#00C2D4] bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal mb-4 block mx-auto">
+              <button className="text-highlight bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal mb-4 block mx-auto">
                 Sign in
               </button>
             </SignInButton>
@@ -108,7 +108,7 @@ export default function NewDiscussionPage() {
 
         <h1 className="text-3xl font-bold mb-8 text-slate-900 dark:text-white">Create New Post</h1>
 
-        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
+        <div className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div>
               <label className="block mb-2 font-bold">Title</label>
@@ -117,7 +117,7 @@ export default function NewDiscussionPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value.substring(0, 200))}
                 placeholder="What is your question or topic?"
-                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors"
+                className="w-full bg-slate-50 dark:bg-[var(--input-fill)] border border-slate-300 dark:border-[var(--border-color)] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-highlight transition-colors"
                 disabled={submitting}
               />
               <div className="text-slate-500 dark:text-[#8b949e] text-xs mt-2 text-right">
@@ -132,7 +132,7 @@ export default function NewDiscussionPage() {
                 onChange={(e) => setContent(e.target.value.substring(0, 3000))}
                 placeholder="Describe your scenario or question in detail..."
                 rows={8}
-                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors resize-y font-inherit"
+                className="w-full bg-slate-50 dark:bg-[var(--input-fill)] border border-slate-300 dark:border-[var(--border-color)] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-highlight transition-colors resize-y font-inherit"
                 disabled={submitting}
               />
               <div className="text-slate-500 dark:text-[#8b949e] text-xs mt-2 text-right">
@@ -146,8 +146,8 @@ export default function NewDiscussionPage() {
                 disabled={submitting}
                 className={`px-6 py-3 rounded-md font-bold transition-colors ${
                   submitting
-                    ? 'bg-slate-100 dark:bg-[#0d1117] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[#21262d] cursor-not-allowed'
-                    : 'bg-[#00C2D4] text-white hover:opacity-90 cursor-pointer'
+                    ? 'bg-slate-100 dark:bg-[var(--input-fill)] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[var(--border-color)] cursor-not-allowed'
+                    : 'bg-action text-white hover:opacity-90 cursor-pointer'
                 }`}
               >
                 {submitting ? 'Posting...' : 'Post'}

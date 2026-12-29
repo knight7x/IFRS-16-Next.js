@@ -8,7 +8,7 @@ export const metadata = {
 export default function CookiesPolicyPage() {
   return (
     <div className="text-slate-900 dark:text-white font-sans pb-24">
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[var(--border-color)] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[var(--accent)] hover:underline">
           Home
         </Link>

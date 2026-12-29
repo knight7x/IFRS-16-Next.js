@@ -153,7 +153,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
       <div className="w-full px-4 py-8 md:p-8">
         <div className="max-w-3xl mx-auto text-slate-500 dark:text-[#8b949e] text-center">
           <p className="mb-4">Post not found.</p>
-          <Link href="/community/discussions" className="text-[#00C2D4] no-underline hover:underline">
+          <Link href="/community/discussions" className="text-highlight no-underline hover:underline">
             Back to Discussions
           </Link>
         </div>
@@ -180,7 +180,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {/* Post Display */}
-        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-8 mb-8">
+        <div className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-8 mb-8">
           <h1 className="text-3xl font-bold mb-4 text-slate-900 dark:text-white leading-tight">
             {post.title}
           </h1>
@@ -228,7 +228,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
               {replies.map((reply) => (
                 <div
                   key={reply.id}
-                  className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6"
+                  className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-6"
                 >
                   <div className="flex items-center gap-2 text-sm mb-3">
                     <span className="text-slate-900 dark:text-[#c9d1d9] font-bold">{reply.userName}</span>
@@ -247,12 +247,12 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {/* Reply Form */}
-        <div className="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#21262d] rounded-lg p-6">
+        <div className="bg-white dark:bg-[var(--bg-primary)] border border-slate-200 dark:border-[var(--border-color)] rounded-lg p-6">
           {!isLoaded ? (
             <p className="text-slate-500 dark:text-[#8b949e] m-0">Loading...</p>
           ) : !isSignedIn ? (
             <SignInButton mode="modal">
-              <button className="text-[#00C2D4] m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
+              <button className="text-highlight m-0 bg-transparent border-none p-0 cursor-pointer hover:underline text-base font-normal">
                 Sign in to reply.
               </button>
             </SignInButton>
@@ -263,7 +263,7 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
                 onChange={(e) => setReplyContent(e.target.value.substring(0, 3000))}
                 placeholder="Write a reply..."
                 rows={4}
-                className="w-full bg-slate-50 dark:bg-[#0d1117] border border-slate-300 dark:border-[#21262d] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-[#00C2D4] dark:focus:border-[#00C2D4] transition-colors resize-y font-inherit"
+                className="w-full bg-slate-50 dark:bg-[var(--input-fill)] border border-slate-300 dark:border-[var(--border-color)] text-slate-900 dark:text-white p-3 rounded-md outline-none focus:border-highlight transition-colors resize-y font-inherit"
                 disabled={replySubmitting}
               />
               <div className="flex justify-between items-start">
@@ -276,8 +276,8 @@ export default function PostPage({ params }: { params: Promise<{ id: string }> }
                     disabled={replySubmitting || !replyContent.trim()}
                     className={`px-6 py-2 rounded-md font-bold transition-colors ${
                       replySubmitting || !replyContent.trim()
-                        ? 'bg-slate-100 dark:bg-[#0d1117] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[#21262d] cursor-not-allowed'
-                        : 'bg-[#00C2D4] text-white hover:opacity-90 cursor-pointer'
+                        ? 'bg-slate-100 dark:bg-[var(--input-fill)] text-slate-400 dark:text-[#8b949e] border border-slate-200 dark:border-[var(--border-color)] cursor-not-allowed'
+                        : 'bg-action text-white hover:opacity-90 cursor-pointer'
                     }`}
                   >
                     {replySubmitting ? 'Posting...' : 'Reply'}

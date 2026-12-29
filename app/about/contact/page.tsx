@@ -10,7 +10,7 @@ export default function ContactPage() {
   return (
     <div className="text-slate-900 dark:text-white font-sans pb-24">
       {/* Breadcrumb */}
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[#21262d] text-sm text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-[var(--border-color)] text-sm text-slate-600 dark:text-[#8b949e]">
         <Link href="/" className="text-[var(--accent)] hover:underline">
           Home
         </Link>
@@ -43,7 +43,7 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Card 4 - Business Inquiries */}
-          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
+          <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-8 flex flex-col">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Business Inquiries</h3>
             <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
               Interested in partnership opportunities, bulk licensing for your firm, or custom integrations?
@@ -52,14 +52,14 @@ export default function ContactPage() {
             </p>
             <Link
               href="/feedback?topic=business"
-              className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
+              className="inline-block text-center border border-slate-200 dark:border-[var(--border-color)] hover:border-highlight bg-slate-50 dark:bg-[var(--input-fill)] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
             >
               Contact Business
             </Link>
           </div>
 
           {/* Card 1 */}
-          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
+          <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-8 flex flex-col">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Communicate Findings</h3>
             <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
               Found a calculation that does not match your expected IFRS 16 result? Describe the lease
@@ -68,14 +68,14 @@ export default function ContactPage() {
             </p>
             <Link
               href="/feedback?topic=findings"
-              className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
+              className="inline-block text-center border border-slate-200 dark:border-[var(--border-color)] hover:border-highlight bg-slate-50 dark:bg-[var(--input-fill)] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
             >
               Submit Findings
             </Link>
           </div>
 
           {/* Card 2 */}
-          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
+          <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-8 flex flex-col">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Request a Feature</h3>
             <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
               Missing a scenario? Need a specific output format? Preparing for an exam and need a particular
@@ -84,14 +84,14 @@ export default function ContactPage() {
             </p>
             <Link
               href="/feedback?topic=feature"
-              className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
+              className="inline-block text-center border border-slate-200 dark:border-[var(--border-color)] hover:border-highlight bg-slate-50 dark:bg-[var(--input-fill)] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
             >
               Request Feature
             </Link>
           </div>
 
           {/* Card 3 */}
-          <div className="bg-white dark:bg-[#161b22] shadow-sm dark:shadow-none border border-slate-200 dark:border-[#21262d] rounded-xl p-8 flex flex-col">
+          <div className="bg-white dark:bg-[var(--bg-primary)] shadow-sm dark:shadow-none border border-slate-200 dark:border-[var(--border-color)] rounded-xl p-8 flex flex-col">
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4">Report a Bug</h3>
             <p className="text-slate-600 dark:text-[#8b949e] leading-relaxed flex-grow mb-8">
               Encountered incorrect numbers, a UI error, or a crash? Report it with the steps to reproduce.
@@ -99,7 +99,7 @@ export default function ContactPage() {
             </p>
             <Link
               href="/feedback?topic=bug"
-              className="inline-block text-center border border-slate-200 dark:border-[#21262d] hover:border-[#00C2D4] bg-slate-50 dark:bg-[#0d1117] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
+              className="inline-block text-center border border-slate-200 dark:border-[var(--border-color)] hover:border-highlight bg-slate-50 dark:bg-[var(--input-fill)] text-[var(--accent)] font-semibold py-3 px-6 rounded-lg transition-colors"
             >
               Report Bug
             </Link>

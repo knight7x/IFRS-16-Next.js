@@ -51,7 +51,7 @@ function FeedbackForm() {
 
   return (
     <div className="text-slate-900 dark:text-white" style={{ minHeight: '100vh' }}>
-      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-slate-200 dark:border-[#21262d] text-[13px] text-slate-500 dark:text-slate-600 dark:text-[#8b949e]">
+      <div className="px-6 md:px-12 py-4 border-b border-slate-200 dark:border-slate-200 dark:border-[var(--border-color)] text-[13px] text-slate-500 dark:text-slate-600 dark:text-[#8b949e]">
         <Link href="/" style={{ color: 'var(--accent)', textDecoration: 'none' }}>
           Home
         </Link>
@@ -122,28 +122,28 @@ function FeedbackForm() {
               id="category"
               value={subject}
               onChange={(e) => setSubject({ category, value: e.target.value })}
-              className="w-full bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[#30363d] rounded-lg px-4 py-3 text-sm focus:outline-none"
+              className="w-full bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[var(--input-border)] rounded-lg px-4 py-3 text-sm focus:outline-none"
             >
               <option
-                className="bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3]"
+                className="bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3]"
                 value="Communicate Findings"
               >
                 Communicate Findings
               </option>
               <option
-                className="bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3]"
+                className="bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3]"
                 value="Request a Feature"
               >
                 Request a Feature
               </option>
               <option
-                className="bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3]"
+                className="bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3]"
                 value="Report a Bug"
               >
                 Report a Bug
               </option>
               <option
-                className="bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3]"
+                className="bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3]"
                 value="Business Inquiries"
               >
                 Business Inquiries
@@ -171,7 +171,7 @@ function FeedbackForm() {
               onChange={(e) => setEmail(e.target.value)}
               required
               placeholder="your@email.com"
-              className="w-full bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[#30363d] rounded-lg px-4 py-3 text-sm focus:outline-none"
+              className="w-full bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[var(--input-border)] rounded-lg px-4 py-3 text-sm focus:outline-none"
             />
           </div>
           <div>
@@ -195,16 +195,15 @@ function FeedbackForm() {
               maxLength={5000}
               rows={6}
               placeholder="Please provide details..."
-              className="w-full bg-white dark:bg-[#0d1117] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[#30363d] rounded-lg px-4 py-3 text-sm focus:outline-none resize-y"
+              className="w-full bg-white dark:bg-[var(--input-fill)] text-slate-900 dark:text-[#e6edf3] border border-slate-200 dark:border-[var(--input-border)] rounded-lg px-4 py-3 text-sm focus:outline-none resize-y"
             ></textarea>
           </div>
           <button
             type="submit"
             disabled={status === 'loading'}
+            className="bg-action text-black dark:text-white"
             style={{
               width: '100%',
-              backgroundColor: '#00C2D4',
-              color: '#000000',
               fontWeight: '700',
               fontSize: '15px',
               padding: '14px',
