@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Calculator,
   Files,
+  LibraryBig,
   ChevronDown,
   Building,
   ArrowDown,
@@ -43,7 +44,7 @@ const icons = {
   lessee: Building2,
   lessor: Landmark,
   saleandleaseback: ArrowLeftRight,
-  disclosures: FileText,
+  disclosures: Files,
   history: History,
 };
 type Tab = keyof typeof tabs;
@@ -381,20 +382,20 @@ export default function Home() {
         <div className="workspace-title">
           <h1>IFRS 16 lease calculator</h1>
           <div className="workspace-tools">
-            <Link className="guide-link" href="/resources/documentation">
-              <BookOpen size={17} /> Calculator guide
-            </Link>
             <button
               type="button"
-              className="secondary examples-button"
+              className="glass"
               disabled={ready !== accountKey}
               onClick={() => setPicker(true)}
             >
-              <Files size={16} /> Worked examples
+              <LibraryBig size={20} aria-hidden /> Worked examples
             </button>
+            <Link className="glass" href="/resources/documentation">
+              <BookOpen size={20} aria-hidden /> Quick guide
+            </Link>
           </div>
         </div>
-        <nav className="workspace-tabs" aria-label="Accounting workspace">
+        <nav className="workspace-tabs glass" aria-label="Accounting workspace">
           {(Object.keys(tabs) as Tab[]).map((t) => {
             const Icon = icons[t];
             return (
@@ -405,7 +406,7 @@ export default function Home() {
                   if (t !== tab) navigate(t);
                 }}
               >
-                <Icon size={17} />
+                <Icon size={20} aria-hidden />
                 {tabs[t]}
               </button>
             );

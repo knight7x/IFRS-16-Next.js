@@ -35,20 +35,18 @@ export function SignInButton({ children }: { children: ReactNode; mode?: 'modal'
 }
 export function AccountMenu() {
   const { enabled, isLoaded, isSignedIn } = useUser();
-  if (!enabled) return <span className="text-sm text-slate-300">Guest mode</span>;
+  if (!enabled) return <span className="text-sm muted">Guest mode</span>;
   if (!isLoaded) return null;
   return isSignedIn ? (
     <UserButton />
   ) : (
     <>
-      <ClerkButton mode="modal">
-        <button className="text-sm font-medium px-2 py-2">Sign in</button>
-      </ClerkButton>
       <SignUpButton mode="modal">
-        <button className="bg-[#56e0cf] text-[#08253a] py-2.5 px-4 rounded-lg text-sm font-semibold">
-          Create account
-        </button>
+        <button type="button" className="nav-register">Create account</button>
       </SignUpButton>
+      <ClerkButton mode="modal">
+        <button type="button" className="nav-sign-in">Sign in</button>
+      </ClerkButton>
     </>
   );
 }

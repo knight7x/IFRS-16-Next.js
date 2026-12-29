@@ -5,26 +5,32 @@
 }
 :root {
   --bg-primary: #fff;
-  --bg-secondary: #f4f7f9;
-  --border-color: #dce4ed;
-  --text-primary: #142d43;
-  --text-secondary: #52677a;
-  --accent: #066b63;
-  --tint: #ebf8f6;
-  --input-border: #cbd6e0;
-  --brand: #0c344e;
+  --bg-secondary: #f1f7fa;
+  --border-color: #dce7e7;
+  --text-primary: #102c32;
+  --text-secondary: #536b70;
+  --accent: #006b59;
+  --tint: #ebf7f3;
+  --input-border: #c4d5d7;
+  --brand: #164147;
+  --primary-fill: linear-gradient(115deg, #06745e, #005d54);
+  --plot: #008977;
+  --plot-end: var(--plot);
 }
 .dark {
   color-scheme: dark;
-  --bg-primary: #102335;
-  --bg-secondary: #091725;
-  --border-color: #293f52;
-  --text-primary: #e2edf7;
-  --text-secondary: #aec0d1;
-  --accent: #6ce4cd;
-  --tint: #143b40;
-  --input-border: #445e73;
-  --brand: #9de7db;
+  --bg-primary: #10172d;
+  --bg-secondary: #04091b;
+  --border-color: #293857;
+  --text-primary: #f3f6ff;
+  --text-secondary: #b2c1df;
+  --accent: #9dc2ff;
+  --tint: #192b50;
+  --input-border: #495e88;
+  --brand: #d4e4ff;
+  --primary-fill: linear-gradient(115deg, #4b4cd7, #3657d1, #275fc5);
+  --plot: #9387ff;
+  --plot-end: #60e8d3;
 }
 body {
   background: var(--bg-secondary);
@@ -46,7 +52,7 @@ a {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #15998f;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 button,
@@ -188,18 +194,11 @@ textarea {
   padding: 11px 17px;
 }
 .primary {
-  background: #007568;
+  background: var(--primary-fill);
   color: white;
 }
 .primary:hover {
-  background: #065b55;
-}
-.dark .primary {
-  background: #6ce4cd;
-  color: #0b2635;
-}
-.dark .primary:hover {
-  background: #a1efe0;
+  filter: brightness(0.92);
 }
 .secondary {
   background: var(--bg-primary);
@@ -294,12 +293,14 @@ input::-webkit-date-and-time-value {
   font-weight: 550;
 }
 .segment button[aria-pressed='true'] {
-  color: #fff;
-  background: #123b56;
+  color: var(--accent);
+  background: var(--bg-primary);
+  box-shadow: 0 1px 5px #102f4024, inset 0 0 0 1px var(--border-color);
 }
 .dark .segment button[aria-pressed='true'] {
-  color: #091725;
-  background: var(--accent);
+  color: var(--text-primary);
+  background: var(--selection);
+  box-shadow: inset 0 0 0 1px var(--input-border);
 }
 .option-row {
   padding: 16px 0 0;

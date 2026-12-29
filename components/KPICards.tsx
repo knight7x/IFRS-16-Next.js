@@ -68,8 +68,12 @@ function Plot({ series }: { series: Series[] }) {
         <svg viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="balanceFill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#54e6c1" stopOpacity=".36" />
-              <stop offset="1" stopColor="#54e6c1" stopOpacity=".015" />
+              <stop offset="0" stopColor="var(--plot)" stopOpacity=".36" />
+              <stop offset="1" stopColor="var(--plot)" stopOpacity=".015" />
+            </linearGradient>
+            <linearGradient id="balanceStroke" gradientUnits="userSpaceOnUse" x1="4" x2="316" y1="0" y2="0">
+              <stop offset="0" stopColor="var(--plot)" />
+              <stop offset="1" stopColor="var(--plot-end)" />
             </linearGradient>
           </defs>
           {[8, 36, 64, 92].map((v) => (
@@ -79,7 +83,7 @@ function Plot({ series }: { series: Series[] }) {
               x2="316"
               y1={v}
               y2={v}
-              stroke="#fff"
+              stroke="var(--text-secondary)"
               strokeOpacity=".2"
               strokeDasharray="3 4"
             />
@@ -88,28 +92,30 @@ function Plot({ series }: { series: Series[] }) {
           <polyline
             points={xy}
             fill="none"
-            stroke="#6de5c3"
+            stroke="url(#balanceStroke)"
             strokeWidth="2.5"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
           {at !== undefined && (
-            <line x1={x(cursor)} x2={x(cursor)} y1="5" y2="94" stroke="#abf6df" strokeDasharray="3 3" />
-          )}
-          {points.map((p, i) =>
-            last <= 9 || i === cursor || !i || i === last ? (
-              <circle
-                key={i}
-                cx={x(i)}
-                cy={y(p.value)}
-                r={i === at ? 4 : 3.1}
-                stroke="#72eccc"
-                strokeWidth="1.8"
-                fill={i === at ? 'white' : '#113451'}
-              />
-            ) : null,
+            <line x1={x(cursor)} x2={x(cursor)} y1="5" y2="94" stroke="var(--accent)" strokeDasharray="3 3" />
           )}
         </svg>
+        {/* Keep markers circular as the plot stretches to fit the panel width. */}
+        {points.map((p, i) =>
+          last <= 9 || i === cursor || !i || i === last ? (
+            <span
+              key={i}
+              className={i === at ? 'plot-marker selected' : 'plot-marker'}
+              aria-hidden
+              style={{
+                left: x(i) / 3.2 + '%',
+                top: y(p.value) + '%',
+                borderColor: `color-mix(in srgb, var(--plot-end) ${(100 * i) / last}%, var(--plot))`,
+              }}
+            />
+          ) : null,
+        )}
         <input
           type="range"
           min={0}
