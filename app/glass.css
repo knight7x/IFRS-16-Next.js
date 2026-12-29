@@ -18,18 +18,19 @@
   --balance-panel: var(--bg-primary);
 }
 .dark {
-  --glass: linear-gradient(108deg, #1a2e54c2, #121d3ab8, #0b1027cd, #182247bb);
-  --glass-edge: #afcfff45;
-  --glass-shadow: 0 12px 34px #00031240, inset 0 1px 0 #cbddff18;
-  --glass-hover: #8eaeff20;
-  --glass-active: #4983eb38;
-  --mark: #63ddcb;
-  --sign-in: linear-gradient(140deg, #354a7e, #21396e);
-  --selection: linear-gradient(130deg, #38409b, #223576, #173769);
-  --rim: linear-gradient(125deg, #38518e50, #303e7029, #1381e22b);
-  --wave-edge: #85d8ff;
-  --working-panel: linear-gradient(150deg, #172447, #101934 25%, #0b1021 64%, #111832);
-  --balance-panel: linear-gradient(140deg, #101b38, #0d1327, #111832, #122948);
+  --glass: linear-gradient(108deg, #233135ce, #162125c9, #111b1ecf, #153230bd);
+  --glass-edge: #c5f5e833;
+  --glass-shadow: 0 12px 34px #00070844, inset 0 1px 0 #dcfff214;
+  --glass-hover: #c4fff214;
+  --glass-active: #6ddbc11f;
+  --mark: #319b85;
+  --sign-in: linear-gradient(140deg, #28544e, #183d38);
+  --selection: linear-gradient(130deg, #26685e, #16584f, #134b45);
+  --rim: linear-gradient(125deg, #8abfb723, #73968c0d, #1a928330);
+  --wave-edge: #a3f5dc;
+  --working-panel: linear-gradient(150deg, #202b2e, #171e22 32%, #141b1e 76%, #192125);
+  --balance-panel: linear-gradient(140deg, #1a2327, #151c20 52%, #152929);
+  accent-color: var(--accent);
 }
 body {
   isolation: isolate;

@@ -7,10 +7,10 @@ import './globals.css';
 import './reports.css';
 import './workspace.css';
 import './glass.css';
+import './footer.css';
 import GlassWaves from '@/components/GlassWaves';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import CookieBanner from '@/components/CookieBanner';
 import { ConnectedAccount } from '@/components/Account';
 
 export const metadata: Metadata = {
@@ -26,7 +26,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <Header />
       <main className="min-h-[70vh]">{children}</main>
       <Footer />
-      <CookieBanner />
     </>
   );
   const connected = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !!process.env.CLERK_SECRET_KEY;

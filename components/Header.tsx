@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Calculator, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { AccountMenu } from './Account';
+import Wordmark from './Wordmark';
 
 const resources = [
   {
@@ -163,14 +164,7 @@ export default function Header() {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
-      <Link href="/" onClick={close} className="wordmark">
-        <svg viewBox="0 0 34 36" width="31" height="33" fill="var(--accent)" aria-hidden>
-          <path d="M0 7 17 0 34 7 17 14Z" />
-          <path d="M0 12 17 19 34 12V18L17 25 0 18Z" fill="var(--mark)" />
-          <path d="M0 23 17 30 34 23V29L17 36 0 29Z" />
-        </svg>
-        LeaseAccounting
-      </Link>
+      <Wordmark onClick={close} />
       <nav aria-label="Main" className="nav-desktop">
         {calculator}
         {dropdown('Resources', resources)}
