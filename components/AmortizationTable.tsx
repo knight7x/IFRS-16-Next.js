@@ -1,39 +1,106 @@
 'use client';
 import type { Schedule } from '@/lib/types';
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { tables, details } from '@/lib/tables';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
-import {
-  ArrowUpRight,
-  Download,
-  LockKeyhole,
-  Printer,
-  X,
-  Table2,
-  AlignJustify,
-  ChevronDown,
-} from 'lucide-react';
+import { ArrowUpRight, Printer, X, Table2, AlignJustify, ChevronDown } from 'lucide-react';
 import TableFinder, { ScrollColumns } from './TableFinder';
 import { useReviewFocus } from './ReviewFocus';
 import { balanceSeries } from '@/lib/plot';
 import { destinationRow, journalSelection, type Destination, type Selection } from '@/lib/inspection';
 import { BalanceInspector } from './BalanceInspector';
-import { useUser, SignInButton } from './Account';
+import { BalanceChart } from './BalanceChart';
+
+export type TableTarget = Destination | string;
+
+function ResultTabs({
+  title,
+  grid,
+  index,
+  onChange,
+}: {
+  title: string;
+  grid: ReturnType<typeof tables>;
+  index: number;
+  onChange: (i: number) => void;
+}) {
+  const nav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = nav.current!;
+    const item = el.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!item) return;
+    function sync() {
+      if (!item?.offsetWidth) return;
+      el.style.setProperty('--pill-x', item.offsetLeft + 'px');
+      el.style.setProperty('--pill-width', item.offsetWidth + 'px');
+      el.dataset.ready = 'true';
+      el.dataset.overflow = String(el.scrollWidth > el.clientWidth + 1);
+      const gap = 6;
+      if (item.offsetLeft < el.scrollLeft + gap) el.scrollLeft = item.offsetLeft - gap;
+      if (item.offsetLeft + item.offsetWidth > el.scrollLeft + el.clientWidth - gap)
+        el.scrollLeft = item.offsetLeft + item.offsetWidth - el.clientWidth + gap;
+    }
+    sync();
+    const resize = new ResizeObserver(sync);
+    resize.observe(el);
+    for (const child of el.children) resize.observe(child);
+    return () => resize.disconnect();
+  }, [index, grid]);
+  return (
+    <nav ref={nav} className="result-tabs non-printable" aria-label={title + ' tables'}>
+      {grid.map((t, i) => (
+        <button
+          type="button"
+          key={t.title}
+          onClick={() => onChange(i)}
+          aria-pressed={index === i}
+          onKeyDown={(event) => {
+            const last = grid.length - 1;
+            const next =
+              event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? last
+                  : event.key === 'ArrowRight'
+                    ? (i + 1) % grid.length
+                    : event.key === 'ArrowLeft'
+                      ? (i + last) % grid.length
+                      : undefined;
+            if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            (nav.current?.children[next] as HTMLButtonElement)?.focus({ preventScroll: true });
+            onChange(next);
+          }}
+        >
+          {t.title}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 export function ScheduleTable({
   s,
   entity,
   date,
-  onDownload,
+  dashboard = false,
   navigationRef,
 }: {
   s: Schedule;
   entity: string;
   date: string;
-  onDownload?: () => void;
-  navigationRef?: Ref<(target: Destination) => void>;
+  dashboard?: boolean;
+  navigationRef?: Ref<(target: TableTarget) => void>;
 }) {
-  const { isSignedIn } = useUser();
   const grid = useMemo(() => tables(s), [s]);
   const series = useMemo(() => balanceSeries(s), [s]);
   const [selection, inspect] = useState<Selection>();
@@ -43,12 +110,31 @@ export function ScheduleTable({
   const focus = useReviewFocus(
     s.title + ' schedule · ' + (entity || 'Company Limited') + ' · ' + s.currency.slice(0, 3),
   );
+  // Highlight the period without rendering a large table on every pointer move.
+  const markPeriod = useCallback((row: number | undefined) => {
+    const rows = body.current;
+    if (!rows) return;
+    rows.querySelector('[data-chart-row]')?.removeAttribute('data-chart-row');
+    if (row !== undefined) rows.rows.item(row)?.setAttribute('data-chart-row', '');
+  }, []);
   const selectedRow = useRef<HTMLTableRowElement>(null);
   const [index, setIndex] = useState(0);
   const jump = useCallback(
-    (target: Destination) => {
-      const i = grid.findIndex((t) => t.title === target.table);
+    (target: TableTarget) => {
+      const title = typeof target === 'string' ? target : target.table;
+      const i = grid.findIndex((t) => t.title === title);
       if (i < 0) return;
+      if (typeof target === 'string') {
+        setLinked(undefined);
+        setIndex(i);
+        requestAnimationFrame(() => {
+          const wrapper = body.current?.closest<HTMLElement>('.sheet-wrap');
+          wrapper?.scrollTo(0, 0);
+          wrapper?.focus({ preventScroll: true });
+          wrapper?.scrollIntoView({ block: 'center' });
+        });
+        return;
+      }
       const row = destinationRow(grid[i], target);
       if (row < 0) return;
       setIndex(i);
@@ -94,102 +180,107 @@ export function ScheduleTable({
     }
   }
   return (
-    <section {...focus.frame} className="panel result-panel mt-6" data-compact={compact}>
+    <section
+      {...focus.frame}
+      className="panel result-panel mt-6"
+      data-compact={compact}
+      data-dashboard={dashboard}
+    >
       {focus.bar}
-      <div className="schedule-heading">
-        <div className="schedule-title">
-          <p className="note-label non-printable">
-            <Table2 size={15} aria-hidden />
-            {s.currency.slice(0, 3)} · {s.n}{' '}
-            {s.sale?.change?.kind === 'full' ? 'original periods' : s.n === 1 ? 'period' : 'periods'}
-          </p>
-          <h2 className="text-xl font-bold">{s.title} schedule</h2>
-          <p className="hint mt-1">
-            {entity || 'Company Limited'}{' '}
-            <span className="hidden print:inline">
-              · {s.currency.slice(0, 3)} · {s.n} periods
-            </span>
-            {!s.rentalRows && ' · ' + (s.rate * 100).toFixed(4) + '% per period'}
-            {date && ' · Reporting ' + formatDisplayDate(date)}
-          </p>
-        </div>
-        <div className="note-actions non-printable">
-          {focus.button}
-          <button type="button" className="secondary" onClick={printTable}>
-            <Printer size={16} />
-            Print table
-          </button>
-          {onDownload &&
-            (isSignedIn ? (
-              <button className="primary" type="button" onClick={onDownload}>
-                <Download size={16} />
-                Excel workbook
-              </button>
-            ) : (
-              <SignInButton>
-                <button type="button" className="secondary">
-                  <LockKeyhole size={15} />
-                  Sign in for Excel
-                </button>
-              </SignInButton>
-            ))}
-        </div>
-      </div>
-      {hasInfo && (
-        <details key={String(focus.active)} className="schedule-info" open={!focus.active}>
-          <summary className="non-printable">
-            Schedule details <ChevronDown size={15} aria-hidden />
-          </summary>
-          {!!extra.length && (
-            <dl className="schedule-metrics">
-              {extra.map(([label, value]) => (
-                <div className="min-w-0" key={label}>
-                  <dt className="hint">{label}</dt>
-                  <dd className="font-semibold mt-1 tabular-nums break-words">{formatNumber(value)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {s.modData?.scope === 1 ? (
-            <p className="notice mt-4">
-              The lease ended on {formatDisplayDate(s.modData.date)}. The final scheduled row shows the
-              balance immediately before termination. The termination journal clears both balances.
+      <div className="schedule-toolbar">
+        <div className="schedule-heading">
+          <div className="schedule-title">
+            <p className="note-label non-printable">
+              <Table2 size={15} aria-hidden />
+              {s.currency.slice(0, 3)} · {s.n}{' '}
+              {s.sale?.change?.kind === 'full' ? 'original periods' : s.n === 1 ? 'period' : 'periods'}
             </p>
-          ) : (
-            s.modData && (
-              <p className="hint mt-4">
-                Last change on {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
-                period. The revised opening reflects the change and any advance payment. Open Changes to trace
-                each event.
+            <h2 className="text-xl font-bold">{s.title} schedule</h2>
+            <p className="hint mt-1">
+              {entity || 'Company Limited'}{' '}
+              <span className="hidden print:inline">
+                · {s.currency.slice(0, 3)} · {s.n} periods
+              </span>
+              {!s.rentalRows && ' · ' + (s.rate * 100).toFixed(4) + '% per period'}
+              {date && ' · Reporting ' + formatDisplayDate(date)}
+            </p>
+          </div>
+          <div className="note-actions non-printable">
+            {focus.button}
+            <button type="button" className="secondary" onClick={printTable}>
+              <Printer size={16} />
+              Print table
+            </button>
+          </div>
+        </div>
+        {hasInfo && (
+          <details
+            key={String(focus.active)}
+            className="schedule-info"
+            open={!focus.active && (!dashboard || !!s.notes.length || s.modData?.scope === 1)}
+          >
+            <summary className="non-printable">
+              Schedule details{' '}
+              {s.notes.length > 0 && ' · ' + s.notes.length + (s.notes.length === 1 ? ' note' : ' notes')}{' '}
+              <ChevronDown size={15} aria-hidden />
+            </summary>
+            {!!extra.length && (
+              <dl className="schedule-metrics">
+                {extra.map(([label, value]) => (
+                  <div className="min-w-0" key={label}>
+                    <dt className="hint">{label}</dt>
+                    <dd className="font-semibold mt-1 tabular-nums break-words">{formatNumber(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {s.modData?.scope === 1 ? (
+              <p className="notice mt-4">
+                The lease ended on {formatDisplayDate(s.modData.date)}. The final scheduled row shows the
+                balance immediately before termination. The termination journal clears both balances.
               </p>
-            )
-          )}
-          {!!s.upfront && (
-            <p className="hint mt-3">
-              The opening balance already excludes the first payment. Later advance payments are applied
-              before interest.
-            </p>
-          )}
-          {s.work && s.work.changes.length > 1 && (
-            <p className="hint mt-2">
-              Summary figures show the latest of {s.work.changes.length} changes. Earlier movements appear in
-              Changes.
-            </p>
-          )}
-          {s.notes.map((note) => (
-            <p className="notice mt-3" key={note}>
-              {note}
-            </p>
-          ))}
-        </details>
+            ) : (
+              s.modData && (
+                <p className="hint mt-4">
+                  Last change on {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}%
+                  per period. The revised opening reflects the change and any advance payment. Open Changes to
+                  trace each event.
+                </p>
+              )
+            )}
+            {!!s.upfront && (
+              <p className="hint mt-3">
+                The opening balance already excludes the first payment. Later advance payments are applied
+                before interest.
+              </p>
+            )}
+            {s.work && s.work.changes.length > 1 && (
+              <p className="hint mt-2">
+                Summary figures show the latest of {s.work.changes.length} changes. Earlier movements appear
+                in Changes.
+              </p>
+            )}
+            {s.notes.map((note) => (
+              <p className="notice mt-3" key={note}>
+                {note}
+              </p>
+            ))}
+          </details>
+        )}
+      </div>
+      <ResultTabs title={s.title} grid={grid} index={index} onChange={switchTable} />
+      {dashboard && balance && !focus.active && (
+        <div className="result-chart non-printable">
+          <BalanceChart
+            key={balance.kind}
+            schedule={s}
+            context={s.title + ' schedule'}
+            fixedKind={balance.kind}
+            onPeriod={markPeriod}
+            onJump={jump}
+          />
+        </div>
       )}
-      <nav className="result-tabs non-printable" aria-label={s.title + ' tables'}>
-        {grid.map((t, i) => (
-          <button type="button" key={t.title} onClick={() => switchTable(i)} aria-pressed={table === t}>
-            {t.title}
-          </button>
-        ))}
-      </nav>
       <div className="table-tools non-printable">
         <div className="table-identity">
           <label className="table-choose">

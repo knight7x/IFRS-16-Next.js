@@ -1,0 +1,713 @@
+/* Confirmed schedules share the calculator frame and theme variables. */
+@media screen {
+  .calculator-page.has-dashboard {
+    padding-top: clamp(16px, 1.7vw, 26px);
+    --report-gap: clamp(12px, 1.25vw, 20px);
+  }
+  .has-dashboard .workspace-title {
+    margin: 0;
+    gap: 12px;
+  }
+  .has-dashboard .workspace-tools > * {
+    border-radius: 999px;
+    min-height: 43px;
+  }
+  .has-dashboard .workspace-tools .export-action svg {
+    color: currentColor;
+  }
+  .report-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .report-name h1 {
+    font-size: clamp(1.65rem, 2.35vw, 2.18rem);
+    overflow-wrap: anywhere;
+  }
+  .report-name .icon-action {
+    flex: none;
+    background: transparent;
+    color: var(--brand);
+  }
+  .report-name .icon-action:hover {
+    background: var(--glass-hover);
+  }
+  .has-dashboard .workspace-tabs {
+    margin: var(--report-gap) 0;
+    padding: 5px;
+    border-radius: 28px;
+  }
+  .has-dashboard .workspace-tabs button {
+    min-height: 42px;
+    border-radius: 22px;
+  }
+  .result-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--report-gap);
+    margin-bottom: var(--report-gap);
+  }
+  .result-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: clamp(15px, 1.35vw, 22px) clamp(14px, 1.5vw, 24px);
+    border-radius: 22px;
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: var(--glass-filter);
+    background: var(--glass), color-mix(in srgb, var(--bg-primary) 52%, transparent);
+    text-align: start;
+    min-width: 0;
+    container-type: inline-size;
+    color: var(--text-primary);
+  }
+  .result-card:first-child {
+    background:
+      linear-gradient(128deg, color-mix(in srgb, var(--mark) 23%, transparent), transparent 96%),
+      var(--glass), var(--tint);
+    border-color: color-mix(in srgb, var(--mark) 48%, var(--glass-edge));
+  }
+  .card-label,
+  .card-amount {
+    display: flex;
+    width: 100%;
+    gap: 7px;
+  }
+  .card-label {
+    justify-content: space-between;
+    align-items: center;
+    color: var(--brand);
+    font: 660 clamp(0.82rem, 1.08vw, 0.97rem)/1.35 var(--navigation-face);
+  }
+  .card-label svg {
+    color: var(--accent);
+    flex: none;
+  }
+  .card-amount {
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 9px;
+    font: 645 0.75rem/1.3 var(--navigation-face);
+    color: var(--text-secondary);
+  }
+  .card-amount strong {
+    max-width: 100%;
+    font: 760 clamp(1.32rem, 13.2cqi, 2.35rem)/1.18 var(--display-face);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+  .card-amount[data-size='long'] strong {
+    font-size: clamp(0.95rem, 10.5cqi, 1.92rem);
+  }
+  .card-amount[data-size='huge'] strong {
+    font-size: clamp(0.87rem, 8.1cqi, 1.4rem);
+  }
+  .report-heading {
+    display: flex;
+    align-items: center;
+    gap: 5px 14px;
+    flex-wrap: wrap;
+    min-width: 0;
+    flex: 1 1 330px;
+    max-width: 100%;
+  }
+  .dashboard-status {
+    font: 550 0.85rem/1.4 var(--navigation-face);
+    color: var(--brand);
+    padding-inline-start: 14px;
+    border-inline-start: 1px solid var(--input-border);
+    overflow-wrap: anywhere;
+  }
+  .report-grid {
+    display: grid;
+    grid-template-columns: clamp(296px, 27%, 365px) minmax(0, 1fr);
+    gap: var(--report-gap);
+    align-items: start;
+  }
+  .results-anchor > .notice,
+  .results-anchor > .error-msg {
+    margin-bottom: var(--report-gap);
+  }
+  .results-anchor > .notice a {
+    text-decoration: underline;
+    font-weight: 600;
+  }
+  .report-grid .result-terms,
+  .report-grid .result-panel[data-focus-view='false'] {
+    background: var(--working-panel);
+    box-shadow:
+      var(--glass-shadow),
+      0 0 0 1px var(--glass-edge);
+    border-radius: 22px;
+    min-width: 0;
+    margin: 0;
+  }
+  .report-grid .result-panel[data-focus-view='false'] {
+    padding: clamp(15px, 1.35vw, 22px);
+  }
+  .report-grid .result-terms {
+    --side: clamp(15px, 1.38vw, 22px);
+    overflow-wrap: anywhere;
+    padding: 0 var(--side);
+  }
+  .terms-heading,
+  .terms-heading h2,
+  .terms-links,
+  .terms-expand,
+  .result-terms dd button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .terms-heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .terms-heading h2 {
+    font: 740 1.1rem var(--display-face);
+    letter-spacing: -0.03em;
+  }
+  .terms-heading h2 svg {
+    color: var(--accent);
+  }
+  .terms-heading .guide-link {
+    font-size: 0.81rem;
+  }
+  .terms-expand {
+    display: none;
+  }
+  .term-summary {
+    padding: 16px 0 4px;
+  }
+  .term-summary p {
+    font: 690 1rem/1.4 var(--navigation-face);
+  }
+  .term-summary span {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .result-terms dl {
+    display: grid;
+    gap: 13px;
+    padding: 12px 0 18px;
+  }
+  .result-terms .wide-term,
+  .result-terms dl > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .result-terms dt {
+    font: 550 0.82rem/1.4 var(--navigation-face);
+    color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
+  .result-terms dd button,
+  .result-terms dd span {
+    font-size: 0.905rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 550;
+    color: var(--text-primary);
+  }
+  .result-terms dd button {
+    justify-content: space-between;
+    text-align: start;
+    background: var(--input-fill, var(--bg-secondary));
+    border: 1px solid var(--input-border);
+    padding: 9px 12px;
+    min-height: 40px;
+    width: 100%;
+    border-radius: 11px;
+  }
+  .result-terms dd button svg {
+    flex: none;
+    color: var(--text-secondary);
+  }
+  .result-terms dd button:hover,
+  .result-card:hover {
+    border-color: var(--accent);
+  }
+  .result-terms dd button:hover {
+    background: var(--tint);
+  }
+  .terms-links {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border-color);
+    padding: 12px 0;
+  }
+  .terms-links .secondary {
+    width: 100%;
+  }
+  .metric-dialog {
+    width: min(520px, 100% - 24px);
+  }
+  .metric-dialog .inspection-layout {
+    height: auto;
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+  .metric-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--gutter) 12px;
+  }
+  .metric-body p {
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+  }
+  .metric-body dl > div,
+  .metric-total {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .metric-body dl > div {
+    padding: 11px 0;
+    border-top: 1px solid var(--border-color);
+  }
+  .metric-total {
+    padding: 16px var(--gutter);
+    background: var(--tint);
+    font-weight: 650;
+  }
+  .metric-body dd,
+  .metric-total strong {
+    margin-left: auto;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .metric-total strong {
+    font-size: 1.05rem;
+  }
+  .metric-footer {
+    padding: 18px var(--gutter);
+  }
+  .metric-footer button {
+    width: 100%;
+  }
+
+  .report-grid .result-panel[data-focus-view='false'] .schedule-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    margin-bottom: 12px;
+  }
+  .report-grid [data-focus-view='false'] .schedule-heading {
+    grid-area: 1/2;
+    z-index: 1;
+  }
+  .report-grid [data-focus-view='false'] .schedule-title {
+    display: none;
+  }
+  .report-grid [data-focus-view='false'] .schedule-info {
+    grid-area: 1/1/2/-1;
+    margin-top: 0;
+  }
+  .report-grid [data-focus-view='false'] .schedule-info summary {
+    max-width: calc(100% - 255px);
+    min-height: 36px;
+  }
+  .report-grid [data-focus-view='false'] .note-actions .secondary {
+    padding: 7px 12px;
+    min-height: 36px;
+    font-size: 0.8rem;
+    border-radius: 999px;
+  }
+
+  /* The selected pill tracks the actual button width, including at zoom. */
+  .result-panel[data-focus-view='false'] .result-tabs {
+    position: relative;
+    display: flex;
+    width: 100%;
+    isolation: isolate;
+    flex-wrap: nowrap;
+    border: 1px solid var(--border-color);
+    border-radius: 28px;
+    padding: 4px;
+    margin: 0 0 14px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scroll-padding-inline: 6px;
+  }
+  #additional-schedules .result-tabs {
+    margin-top: 18px;
+  }
+  .result-panel .result-tabs button {
+    justify-content: center;
+    flex: 1 0 auto;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    padding: 10px clamp(10px, 0.85vw, 14px);
+  }
+  .result-panel .result-tabs button:focus-visible {
+    outline-offset: -2px;
+  }
+  .result-panel .result-tabs[data-ready]::before {
+    content: '';
+    position: absolute;
+    inset: 4px auto 4px 0;
+    width: var(--pill-width);
+    transform: translateX(var(--pill-x));
+    background: var(--selection);
+    box-shadow: var(--action-shadow, 0 2px 5px #0d334822);
+    border-radius: 999px;
+    z-index: -1;
+  }
+  .result-panel .result-tabs[data-ready] button[aria-pressed='true'] {
+    background: transparent;
+    box-shadow: none;
+    color: white;
+  }
+  .result-chart .plot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+  .result-chart .plot-head {
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .result-chart .plot-head > span {
+    font: 720 1.1rem/1.35 var(--display-face);
+    letter-spacing: -0.025em;
+  }
+  .result-chart small {
+    font: 600 0.75rem var(--navigation-face);
+    color: var(--text-secondary);
+    margin-left: 8px;
+  }
+  .result-chart .plot-area,
+  .result-chart .plot-caption {
+    grid-column: 1/-1;
+  }
+  .result-chart .plot-area {
+    height: clamp(105px, 14vh, 164px);
+    margin: 6px 4px 3px;
+  }
+  .result-chart .plot-caption {
+    padding: 0 8px;
+  }
+  .chart-value {
+    position: absolute;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    max-width: 100%;
+    border: 1px solid var(--input-border);
+    border-radius: 11px;
+    padding: 6px 11px;
+    background: var(--bg-primary);
+    box-shadow: var(--glass-shadow);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    font-weight: 560;
+    pointer-events: none;
+  }
+  .chart-value strong {
+    color: var(--accent);
+    font-size: 0.92rem;
+  }
+  .report-grid [data-focus-view='false']:has(.result-tabs[data-overflow='false']) .table-choose {
+    display: none;
+  }
+  .result-chart .explain-button {
+    grid-area: 1/2;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    width: auto;
+    padding: 8px 12px;
+    margin: 0;
+  }
+  .report-grid .result-panel[data-focus-view='false'] .table-tools {
+    margin: 12px 0 8px;
+    gap: 10px;
+  }
+  .report-grid .table-identity {
+    gap: 10px;
+  }
+  .report-grid .table-finder {
+    width: min(100%, 270px);
+  }
+  .report-grid .table-choose select {
+    font-size: 0.97rem;
+  }
+  .report-grid .trace-hint {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+  .report-grid [data-focus-view='false'][data-compact='false'] .sheet :is(th, td) {
+    padding: 10px clamp(9px, 0.8vw, 14px);
+  }
+  .result-panel .sheet tbody tr[data-chart-row]:not(.linked-row, [data-found]) td {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .result-panel .sheet tbody tr[data-chart-row] td:first-child {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+}
+
+@media screen and (min-width: 1150px) {
+  .result-terms dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    align-items: end;
+  }
+  .result-terms dd button {
+    font-size: 0.86rem;
+    padding: 10px;
+    gap: 4px;
+  }
+  .result-terms dt {
+    font-size: 0.79rem;
+  }
+}
+@media screen and (min-width: 961px) and (max-height: 850px) {
+  .calculator-page.has-dashboard {
+    padding-top: 13px;
+    --report-gap: 12px;
+  }
+  .result-card {
+    padding-block: 14px;
+    gap: 6px;
+  }
+  .card-amount strong {
+    font-size: clamp(1.32rem, 12cqi, 2rem);
+  }
+  .report-grid .result-panel[data-focus-view='false'] {
+    padding-block: 12px;
+  }
+  .result-chart .plot-area {
+    height: clamp(84px, 12vh, 104px);
+    margin-block: 4px 0;
+  }
+  .result-panel[data-focus-view='false'] .result-tabs {
+    margin-bottom: 8px;
+  }
+  .report-grid .result-panel[data-focus-view='false'] .schedule-toolbar {
+    margin-bottom: 8px;
+  }
+  .report-grid .result-panel[data-focus-view='false'] .table-tools {
+    margin: 8px 0;
+  }
+}
+@media screen and (max-width: 1110px) {
+  .report-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .dashboard-status {
+    border: none;
+    padding: 0;
+  }
+  .report-grid {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .terms-heading h2 {
+    font-size: 1rem;
+  }
+  .terms-heading h2 svg {
+    display: none;
+  }
+  .report-grid .table-finder {
+    width: min(100%, 220px);
+  }
+  .report-grid .compact-toggle span {
+    display: none;
+  }
+}
+@media screen and (max-width: 960px) {
+  .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .terms-heading h2 svg {
+    display: block;
+  }
+  .terms-heading {
+    padding: 10px 0;
+    border: none;
+  }
+  .terms-expand {
+    display: flex;
+    justify-content: space-between;
+    color: var(--accent);
+    width: 100%;
+    min-height: 40px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.84rem;
+  }
+  .terms-expand[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  #term-list[data-visible='false'] {
+    display: none;
+  }
+  .result-terms dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .term-summary {
+    padding-top: 7px;
+  }
+  .report-grid .table-finder {
+    width: min(100%, 286px);
+  }
+}
+@media screen and (max-width: 860px) {
+  .result-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .result-card {
+    padding: 14px 16px;
+    gap: 7px;
+    border-radius: 18px;
+  }
+  .has-dashboard .workspace-title {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .report-grid .table-finder {
+    width: 100%;
+  }
+}
+@media screen and (max-width: 670px) {
+  .report-grid [data-focus-view='false'] .schedule-heading {
+    grid-area: 1/1/2/-1;
+    justify-content: space-between;
+  }
+  .report-grid [data-focus-view='false'] .schedule-info {
+    grid-area: 2/1/3/-1;
+    margin-top: 5px;
+  }
+  .report-grid [data-focus-view='false'] .schedule-info summary {
+    max-width: 100%;
+  }
+  .report-grid .result-panel[data-focus-view='false'] .schedule-toolbar {
+    margin-bottom: 6px;
+  }
+  .result-chart .plot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .result-chart .explain-button {
+    justify-content: center;
+    align-self: center;
+    margin: 8px 0 0;
+  }
+  .result-chart .plot-head > span {
+    font-size: 1.02rem;
+  }
+  .result-card {
+    padding: 12px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .card-label {
+    font-size: 0.805rem;
+    align-items: flex-start;
+  }
+  .card-amount {
+    font-size: 0.66rem;
+    gap: 2px 5px;
+  }
+  .card-amount strong {
+    font-size: clamp(1.03rem, 14.2cqi, 1.8rem);
+  }
+  .has-dashboard .workspace-tabs {
+    border-radius: 18px;
+  }
+  .has-dashboard .workspace-tabs button {
+    border-radius: 13px;
+  }
+  .has-dashboard .workspace-tools {
+    gap: 7px;
+  }
+  .has-dashboard .workspace-tools > * {
+    font-size: 0.81rem;
+    gap: 5px;
+    line-height: 1.22;
+    min-height: 42px;
+  }
+  .has-dashboard .workspace-tools svg {
+    width: 16px;
+    flex: none;
+  }
+}
+@media screen and (max-width: 420px) {
+  .calculator-page.has-dashboard {
+    --report-gap: 10px;
+  }
+  .report-grid .result-panel[data-focus-view='false'] {
+    padding: 12px;
+  }
+  .result-terms dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-grid [data-focus-view='false'] .note-actions .secondary {
+    padding: 7px 10px;
+  }
+  .report-grid .schedule-toolbar .note-actions {
+    gap: 6px;
+  }
+  .card-label {
+    font-size: 0.75rem;
+    gap: 3px;
+  }
+  .card-label svg {
+    width: 14px;
+  }
+  .result-card {
+    padding: 11px;
+  }
+  .card-amount span {
+    flex-basis: 100%;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .result-panel .result-tabs::before {
+    transition:
+      transform 210ms ease,
+      width 210ms ease;
+  }
+  .result-card,
+  .card-label svg {
+    transition:
+      transform 175ms ease,
+      border-color 175ms ease;
+  }
+  .result-card:hover {
+    transform: translateY(-2px);
+  }
+  .result-card:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .result-card:active {
+    transform: translateY(0);
+  }
+}
+@media screen and (forced-colors: active) {
+  .result-panel .result-tabs::before {
+    display: none;
+  }
+  .result-panel .result-tabs[data-ready] button[aria-pressed='true'] {
+    color: HighlightText;
+    background: Highlight;
+    border: 2px solid Highlight;
+  }
+}

@@ -1,24 +1,36 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ArrowUpRight, Sigma } from 'lucide-react';
-import { balanceSeries } from '@/lib/plot';
+import { balanceSeries, type Series } from '@/lib/plot';
 import type { Schedule } from '@/lib/types';
 import { pointName, pointOnDate, type Destination } from '@/lib/inspection';
 import { formatDisplayDate as date, formatNumber } from '@/lib/formatters';
 import { BalanceInspector } from './BalanceInspector';
 
-type Props = { schedule: Schedule; context: string; onJump?: (target: Destination) => void };
-export function BalanceChart({ schedule, context, onJump }: Props) {
+type Props = {
+  schedule: Schedule;
+  context: string;
+  onJump?: (target: Destination) => void;
+  fixedKind?: Series['kind'];
+  onPeriod?: (row: number | undefined) => void;
+};
+export function BalanceChart({ schedule, context, onJump, fixedKind, onPeriod }: Props) {
   const series = useMemo(() => balanceSeries(schedule), [schedule]);
   const [index, select] = useState(0);
   const [pinned, pin] = useState<number>();
   const [hover, point] = useState<number>();
   const [open, show] = useState(false);
-  const active = series[index] ?? series[0];
+  const active = fixedKind ? series.find((line) => line.kind === fixedKind) : (series[index] ?? series[0]);
+  const at = hover ?? pinned;
+  useEffect(() => {
+    if (!onPeriod) return;
+    // The opening point and any closing journal event have no schedule row.
+    onPeriod(at && !active?.points[at]?.event ? at - 1 : undefined);
+    return () => onPeriod(undefined);
+  }, [active, at, onPeriod]);
   if (!active) return null;
   const { label, points } = active;
   const last = points.length - 1;
-  const at = hover === undefined ? pinned : hover;
   const cursor = Math.min(at ?? 0, last);
   const locked = Math.min(pinned ?? 0, last);
   const selected = points[cursor];
@@ -40,8 +52,11 @@ export function BalanceChart({ schedule, context, onJump }: Props) {
   return (
     <div className="plot">
       <div className="plot-head">
-        {series.length === 1 ? (
-          <span>{label}</span>
+        {series.length === 1 || fixedKind ? (
+          <span>
+            {label}
+            {fixedKind && <small>{schedule.currency.slice(0, 3)}</small>}
+          </span>
         ) : (
           <label className="plot-choose">
             <select
@@ -151,6 +166,21 @@ export function BalanceChart({ schedule, context, onJump }: Props) {
           ) : null,
         )}
 
+        {fixedKind && at !== undefined && (
+          <span
+            className="chart-value"
+            aria-hidden
+            style={{
+              left: x(cursor) / 3.2 + '%',
+              transform: `translateX(-${x(cursor) / 3.2}%)`,
+              ...(y(selected.value) > 50
+                ? { bottom: `calc(${100 - y(selected.value)}% + 12px)` }
+                : { top: `calc(${y(selected.value)}% + 12px)` }),
+            }}
+          >
+            {date(selected.date)} <strong>{formatNumber(selected.value)}</strong>
+          </span>
+        )}
         <input
           type="range"
           min={0}
@@ -177,7 +207,7 @@ export function BalanceChart({ schedule, context, onJump }: Props) {
         />
       </div>
       <div className="plot-caption" aria-live={hover === undefined ? 'polite' : 'off'}>
-        {at === undefined ? (
+        {at === undefined || fixedKind ? (
           <>
             <span>{date(points[0].date)}</span>
             <span>{date(points[last].date)}</span>
@@ -203,7 +233,7 @@ export function BalanceChart({ schedule, context, onJump }: Props) {
           series={series}
           start={{ kind: active.kind, point: locked }}
           onClose={(next) => {
-            if (next) {
+            if (next && (!fixedKind || next.kind === fixedKind)) {
               select(series.findIndex((item) => item.kind === next.kind));
               pick(next.point);
             }
