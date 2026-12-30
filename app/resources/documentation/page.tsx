@@ -35,6 +35,11 @@ export default function Page() {
           'understanding-output',
         ],
         [
+          'Exploring the results',
+          'Choose a point on the balance chart to inspect the calculation and its journal entries. Follow a linked entry to the matching row in the schedule.\nUse Find in table to locate a date, amount or account. Focus mode gives the table more space. Press Escape to return to the full page.\nGuests can explore History and Disclosures with examples. Sign in to use your saved calculations.',
+          'exploring-results',
+        ],
+        [
           'Lessee changes',
           'Choose a date at the start of a later payment period. Enter the revised term remaining from that date. A CPI change uses the original rate. A floating rate reset uses the revised rate. Both keep the remaining term.\nFor a partial surrender, enter only the physical share given up. A shorter contractual term is measured separately. Enter 100% for full termination. A separately priced additional right is measured independently if the paragraph 44 conditions are met. Add changes in date order, one per payment boundary. Open the Changes table to see the liability before and after each advance.',
           'modification-types',

@@ -10,6 +10,7 @@ import './glass.css';
 import './footer.css';
 import './inspection.css';
 import './review.css';
+import './site.css';
 import GlassWaves from '@/components/GlassWaves';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -25,8 +26,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const shell = (
     <>
       <GlassWaves />
+      <a className="skip-link non-printable" href="#main-content">
+        Skip to content
+      </a>
       <Header />
-      <main className="min-h-[70vh]">{children}</main>
+      <main id="main-content" tabIndex={-1} className="min-h-[70vh]">
+        {children}
+      </main>
       <Footer />
     </>
   );
@@ -43,7 +49,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {connected ? (
-          <ClerkProvider>
+          <ClerkProvider
+            appearance={{
+              variables: {
+                colorPrimary: 'var(--account-action)',
+                colorPrimaryForeground: '#ffffff',
+                colorForeground: 'var(--text-primary)',
+                colorMutedForeground: 'var(--text-secondary)',
+                colorBackground: 'var(--bg-primary)',
+                colorMuted: 'var(--bg-secondary)',
+                colorInput: 'var(--input-fill,var(--bg-primary))',
+                colorInputForeground: 'var(--text-primary)',
+                colorNeutral: 'var(--text-primary)',
+                colorRing: 'var(--accent)',
+                colorBorder: 'var(--input-border)',
+                fontFamily: 'var(--font-sans)',
+              },
+            }}
+          >
             <ConnectedAccount>{shell}</ConnectedAccount>
           </ClerkProvider>
         ) : (

@@ -61,7 +61,10 @@ function ThemeButton() {
       return;
     }
     const bounds = button.getBoundingClientRect();
-    root.style.setProperty('--theme-origin', `${bounds.left + bounds.width / 2}px ${bounds.top + bounds.height / 2}px`);
+    root.style.setProperty(
+      '--theme-origin',
+      `${bounds.left + bounds.width / 2}px ${bounds.top + bounds.height / 2}px`,
+    );
     root.classList.add('switching-theme');
     const transition = document.startViewTransition(change);
     transition.finished.finally(() => {
@@ -115,7 +118,9 @@ export default function Header() {
       <div key={group.label}>
         <div className="nav-group">{group.label}</div>
         {group.links.map(([label, href]) => (
-          <Link key={href} href={href} onClick={close}>{label}</Link>
+          <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined} onClick={close}>
+            {label}
+          </Link>
         ))}
       </div>
     ));
@@ -124,19 +129,26 @@ export default function Header() {
     <div
       className="nav-dropdown"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
       <button
         type="button"
         className="nav-item"
+        data-current={
+          groups.some((group) => group.links.some(([, href]) => href.split('?')[0] === pathname)) || undefined
+        }
         aria-expanded={menu === name}
+        aria-controls={menu === name ? name + '-links' : undefined}
         onClick={() => setMenu(menu === name ? undefined : name)}
       >
         {name} <ChevronDown size={16} aria-hidden />
       </button>
       {menu === name && (
-        <div className={'panel nav-popup ' + (name === 'Resources' ? 'resource-links' : 'feedback-links')}>
+        <div
+          id={name + '-links'}
+          className={'panel nav-popup ' + (name === 'Resources' ? 'resource-links' : 'feedback-links')}
+        >
           {showLinks(groups)}
         </div>
       )}
@@ -149,8 +161,12 @@ export default function Header() {
     </Link>
   );
   const community = (
-    <Link href="/community/discussions" className="nav-item" onClick={close}
-      aria-current={pathname.startsWith('/community/') ? 'page' : undefined}>
+    <Link
+      href="/community/discussions"
+      className="nav-item"
+      onClick={close}
+      aria-current={pathname.startsWith('/community/') ? 'page' : undefined}
+    >
       Community
     </Link>
   );
@@ -158,10 +174,11 @@ export default function Header() {
   return (
     <header
       id="top-menu"
+      tabIndex={-1}
       ref={header}
       className="site-nav glass"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
     >
       <Wordmark onClick={close} />
@@ -173,16 +190,25 @@ export default function Header() {
       </nav>
       <div className="nav-actions">
         <ThemeButton />
-        <div className="nav-account"><AccountMenu /></div>
-        <button type="button" className="nav-icon nav-mobile-button"
-          aria-label="Menu" aria-expanded={menu === 'Mobile'}
-          onClick={() => setMenu(menu === 'Mobile' ? undefined : 'Mobile')}>
+        <div className="nav-account">
+          <AccountMenu />
+        </div>
+        <button
+          type="button"
+          className="nav-icon nav-mobile-button"
+          aria-label="Menu"
+          aria-controls={menu === 'Mobile' ? 'mobile-links' : undefined}
+          aria-expanded={menu === 'Mobile'}
+          onClick={() => setMenu(menu === 'Mobile' ? undefined : 'Mobile')}
+        >
           {menu === 'Mobile' ? <X /> : <Menu />}
         </button>
       </div>
       {menu === 'Mobile' && (
-        <nav aria-label="Main" className="nav-mobile panel">
-          <div className="nav-account"><AccountMenu /></div>
+        <nav id="mobile-links" aria-label="Main" className="nav-mobile panel">
+          <div className="nav-account">
+            <AccountMenu />
+          </div>
           {calculator}
           {community}
           {showLinks([...resources, ...feedback])}
