@@ -355,10 +355,7 @@ body:not(:has(.calculator-page)) .glass-waves {
   gap: 12px;
 }
 .submit-area {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-color);
-  padding: 14px;
-  border-radius: 20px;
+  margin-top: 18px;
 }
 @media (min-width: 1021px) {
   .work-grid {
@@ -461,8 +458,7 @@ body:not(:has(.calculator-page)) .glass-waves {
     border-radius: 22px;
   }
   .terms-panel,
-  .finance-summary,
-  .submit-area {
+  .finance-summary {
     border-radius: 17px;
   }
 }

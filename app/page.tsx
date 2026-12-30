@@ -7,14 +7,12 @@ import {
   ArrowLeftRight,
   FileText,
   History,
-  SlidersHorizontal,
   BookOpen,
   RotateCcw,
-  Calculator,
   Files,
   LibraryBig,
-  ChevronDown,
-  Building,
+  ArrowRight,
+  ListChecks,
   ArrowDown,
   ShieldCheck,
   ArrowUp,
@@ -29,10 +27,13 @@ import CurrencySelector from '@/components/CurrencySelector';
 import KPICards from '@/components/KPICards';
 import { ScheduleTable } from '@/components/AmortizationTable';
 import { useUser } from '@/components/Account';
-import { Field, FormContext } from '@/components/Fields';
+import { FormContext } from '@/components/Fields';
 import { blank, restore, run, isMode, modes, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
 import { hasTerms, starter, scenarioDraft, type Scenario } from '@/lib/scenarios';
+import { labels } from '@/lib/tables';
+import { previewCalendar, previewFields, previewMetrics } from '@/lib/preview';
+import { formatNumber } from '@/lib/formatters';
 import { inputForError } from '@/lib/validation';
 import ScenarioPicker from '@/components/ScenarioPicker';
 import { eventPatch } from '@/lib/lesseeInputs';
@@ -81,6 +82,22 @@ function attempt(mode: Mode, d: Draft) {
   }
 }
 
+// Open nested settings before moving keyboard focus, including after validation.
+function focusInput(id?: string) {
+  const target =
+    (id && document.getElementById(id)) ||
+    document.getElementById('form-problem') ||
+    document.getElementById('terms-panel');
+  if (!target) return;
+  let details = target.closest('details');
+  while (details) {
+    details.open = true;
+    details = details.parentElement?.closest('details') ?? null;
+  }
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: target.matches('input,select,textarea') ? 'center' : 'start' });
+}
+
 export default function Home() {
   const { user, isSignedIn } = useUser();
   const accountKey = 'ifrs16-workspace-v2-' + (user?.id ?? 'guest');
@@ -102,6 +119,13 @@ export default function Home() {
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
+  const core = previewFields(mode, d);
+  const periods = useMemo(() => previewCalendar(mode, d), [mode, d]);
+  const mainMetric = preview.result ? previewMetrics(preview.result)[0] : undefined;
+  const missing = core.filter(({ name }) => !d[name]?.trim());
+  const showExample = !preview.result && !hasTerms(d) && !error;
+  const nextField =
+    preview.field && (d[preview.field]?.trim() || !missing.length) ? preview.field : missing[0]?.name;
   const s = state.confirmed[mode] ? preview.result : undefined;
   const choices = useMemo(
     () =>
@@ -268,17 +292,7 @@ export default function Home() {
       setError(check.error);
       setInvalid(check.field);
       setClearMenu(false);
-      requestAnimationFrame(() => {
-        const input = check.field && document.getElementById(check.field);
-        const target = input || document.getElementById('form-problem');
-        let details = target?.closest('details');
-        while (details) {
-          details.open = true;
-          details = details.parentElement?.closest('details');
-        }
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView({ block: 'center' });
-      });
+      requestAnimationFrame(() => focusInput(check.field));
       return;
     }
     replace(mode, d, true);
@@ -441,7 +455,7 @@ export default function Home() {
         />
       ) : (
         <>
-          <FormContext.Provider value={{ data: d, set: update, invalid, message: error }}>
+          <FormContext.Provider value={{ data: d, set: update, invalid, message: error, core, periods }}>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -453,7 +467,7 @@ export default function Home() {
               <div className="panel terms-panel min-w-0" id="terms-panel" tabIndex={-1}>
                 <div className="form-top">
                   <h2>
-                    <SlidersHorizontal size={18} />
+                    <ListChecks size={21} aria-hidden />
                     {mode === 'saleandleaseback'
                       ? 'Transaction terms'
                       : mode === 'lessor'
@@ -493,31 +507,36 @@ export default function Home() {
                     </div>
                   </div>
                 )}
+                <button
+                  type="button"
+                  className="mini-preview"
+                  onClick={() =>
+                    focusInput(showExample || mainMetric ? 'lease-preview' : nextField || 'lease-preview')
+                  }
+                >
+                  {mainMetric ? (
+                    <>
+                      <span>{labels[mainMetric[0]] ?? mainMetric[0]}</span>
+                      <strong>
+                        {formatNumber(mainMetric[1])} {d.currency.slice(0, 3)}
+                      </strong>
+                      <ArrowDown size={16} aria-hidden />
+                    </>
+                  ) : showExample || !nextField ? (
+                    <>
+                      <span>{showExample ? 'Worked example' : 'Review your inputs'}</span>
+                      <strong>{showExample ? 'View figures' : 'See details'}</strong>
+                      <ArrowDown size={16} aria-hidden />
+                    </>
+                  ) : (
+                    <>
+                      <span>{d[nextField]?.trim() || !missing.length ? 'Review' : 'Next'}</span>
+                      <strong>{core.find((f) => f.name === nextField)?.label ?? 'Lease options'}</strong>
+                      <ArrowRight size={16} aria-hidden />
+                    </>
+                  )}
+                </button>
                 <div className="form-body">
-                  <details
-                    className="identity-fields"
-                    key={mode + refresh}
-                    open={!!(d.entityName || d.leaseReference || d.reportingDate) || undefined}
-                  >
-                    <summary>
-                      <Building size={16} />
-                      <span>Entity &amp; reporting</span>
-                      <span className="hint">
-                        {d.entityName || d.leaseReference || d.reportingDate ? '' : 'Optional'}
-                      </span>
-                      <ChevronDown size={16} />
-                    </summary>
-                    <div className="fields">
-                      <Field name="entityName" label="Entity name" type="text" placeholder="Company name" />
-                      <Field
-                        name="leaseReference"
-                        label="Lease reference"
-                        type="text"
-                        placeholder="e.g. Lahore office 01"
-                      />
-                      <Field name="reportingDate" label="Reporting date" type="date" />
-                    </div>
-                  </details>
                   {mode === 'lessee' ? (
                     <LesseeCalculator />
                   ) : mode === 'lessor' ? (
@@ -525,48 +544,59 @@ export default function Home() {
                   ) : (
                     <SaleAndLeaseback />
                   )}
+
+                  <div className="submit-area">
+                    {error && (
+                      <p role="alert" id="form-problem" tabIndex={-1} className="error-msg">
+                        {error}
+                      </p>
+                    )}
+                    {status && (
+                      <p role="status" className="notice mt-4">
+                        {status}
+                      </p>
+                    )}
+                    <div className="form-bottom">
+                      <p className="hint">
+                        <ShieldCheck size={14} aria-hidden />
+                        {isSignedIn
+                          ? 'Calculating saves your inputs to your private history.'
+                          : 'Guest drafts stay in this browser tab.'}
+                      </p>
+                      {s && (
+                        <button type="button" className="secondary view-schedule" onClick={scrollResults}>
+                          <ArrowDown size={16} />
+                          View schedule
+                        </button>
+                      )}
+                      <button type="submit" className="primary" disabled={saving}>
+                        {saving ? 'Saving…' : 'Calculate schedule'}
+                        {!saving && <ArrowRight size={17} aria-hidden />}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <aside className="min-w-0">
+              <aside className="min-w-0" id="lease-preview" tabIndex={-1} aria-label="Preview">
                 <KPICards
                   key={mode}
                   s={preview.result}
                   mode={mode}
                   currency={d.currency}
                   confirmed={!!s}
-                  showExample={!preview.result && !hasTerms(d) && !error}
+                  showExample={showExample}
+                  issue={preview.error}
+                  problemField={preview.field}
+                  onFocusField={focusInput}
                   onLoad={() => loadSample(starter[mode])}
                 />
-                <div className="submit-area">
-                  {error && (
-                    <p role="alert" id="form-problem" tabIndex={-1} className="error-msg">
-                      {error}
-                    </p>
-                  )}
-                  {status && (
-                    <p role="status" className="notice mt-4">
-                      {status}
-                    </p>
-                  )}
-                  <div className="form-bottom">
-                    <p className="hint">
-                      <ShieldCheck size={14} aria-hidden />
-                      {isSignedIn
-                        ? 'Calculating saves your inputs to your private history.'
-                        : 'Guest drafts stay in this browser tab.'}
-                    </p>
-                    {s && (
-                      <button type="button" className="secondary view-schedule" onClick={scrollResults}>
-                        <ArrowDown size={16} />
-                        View schedule
-                      </button>
-                    )}
-                    <button type="submit" className="primary" disabled={saving}>
-                      <Calculator size={18} />
-                      {saving ? 'Saving…' : 'Calculate schedule'}
-                    </button>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  className="preview-return guide-link"
+                  onClick={() => focusInput('terms-panel')}
+                >
+                  <ArrowUp size={16} aria-hidden /> Back to inputs
+                </button>
               </aside>
             </form>
           </FormContext.Provider>
