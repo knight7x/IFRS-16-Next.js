@@ -711,3 +711,141 @@
     border: 2px solid Highlight;
   }
 }
+
+/* The period breakdown stays outside the horizontal scroll area. */
+@media screen {
+  .sheet tr[data-period] td {
+    cursor: pointer;
+  }
+  .sheet .period-amount {
+    min-height: 30px;
+    margin-block: -4px;
+    padding-inline: 2px;
+    font-variant-numeric: tabular-nums;
+    text-underline-offset: 4px;
+    text-decoration: underline dotted var(--input-border);
+  }
+  .sheet .period-amount:hover,
+  .sheet .period-amount:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .sheet .period-amount[aria-pressed='true'] {
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent);
+  }
+  .period-review,
+  .period-working,
+  .period-journal,
+  .period-equation,
+  .period-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .period-review {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(105deg, var(--tint), color-mix(in srgb, var(--tint) 36%, var(--bg-primary)));
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+  }
+  .period-working {
+    flex: 1 1 340px;
+    text-align: left;
+    min-width: 0;
+    gap: 12px;
+  }
+  .period-sigma {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+  }
+  .period-detail {
+    min-width: 0;
+  }
+  .period-title {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font: 700 0.94rem/1.4 var(--navigation-face);
+  }
+  .period-title time {
+    font: 540 0.8rem/1.4 var(--navigation-face);
+    color: var(--text-secondary);
+  }
+  .period-equation {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    gap: 0 0.4em;
+    flex-wrap: wrap;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+  }
+  .period-equation strong {
+    color: var(--accent);
+    font-weight: 670;
+  }
+  .period-detail small,
+  .period-empty {
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+  }
+  .period-working:hover .period-title {
+    color: var(--accent);
+  }
+  .period-working:hover .period-sigma {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .period-journal {
+    justify-content: center;
+    min-height: 38px;
+    border-radius: 999px;
+    padding: 8px 15px;
+    border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border-color));
+    color: var(--accent);
+    background: var(--bg-primary);
+    font: 690 0.85rem/1.35 var(--navigation-face);
+  }
+  .period-journal:hover {
+    background: var(--selection);
+    border-color: transparent;
+    color: white;
+  }
+}
+@media screen and (max-width: 670px) {
+  .period-review {
+    padding: 13px;
+    gap: 13px;
+  }
+  .period-working {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .period-sigma {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .period-equation {
+    font-size: 0.85rem;
+  }
+  .period-journal {
+    width: 100%;
+    min-height: 42px;
+  }
+}
+@media screen and (max-width: 380px) {
+  .period-sigma {
+    display: none;
+  }
+}

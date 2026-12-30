@@ -12,12 +12,14 @@ type Props = {
   context: string;
   onJump?: (target: Destination) => void;
   fixedKind?: Series['kind'];
+  period?: { point: number; select: (point: number) => void };
   onPeriod?: (row: number | undefined) => void;
 };
-export function BalanceChart({ schedule, context, onJump, fixedKind, onPeriod }: Props) {
+export function BalanceChart({ schedule, context, onJump, fixedKind, period, onPeriod }: Props) {
   const series = useMemo(() => balanceSeries(schedule), [schedule]);
   const [index, select] = useState(0);
-  const [pinned, pin] = useState<number>();
+  const [localPoint, pin] = useState<number>();
+  const pinned = period?.point ?? localPoint;
   const [hover, point] = useState<number>();
   const [open, show] = useState(false);
   const active = fixedKind ? series.find((line) => line.kind === fixedKind) : (series[index] ?? series[0]);
@@ -34,7 +36,7 @@ export function BalanceChart({ schedule, context, onJump, fixedKind, onPeriod }:
   const cursor = Math.min(at ?? 0, last);
   const locked = Math.min(pinned ?? 0, last);
   const selected = points[cursor];
-  const caption = pointName(selected, cursor);
+  const caption = pointName(points[locked], locked);
   const values = points.map((p) => p.value);
   const top = Math.max(...values, 0),
     bottom = Math.min(...values, 0);
@@ -43,7 +45,8 @@ export function BalanceChart({ schedule, context, onJump, fixedKind, onPeriod }:
   const xy = points.map((p, i) => x(i) + ',' + y(p.value)).join(' ');
   function pick(i: number | undefined) {
     point(undefined);
-    pin(i);
+    if (period) period.select(i ?? 0);
+    else pin(i);
   }
   function inspect() {
     pick(locked);

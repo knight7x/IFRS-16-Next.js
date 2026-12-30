@@ -1,6 +1,7 @@
 'use client';
 import type { Schedule } from '@/lib/types';
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -10,15 +11,16 @@ import {
   useState,
   type Ref,
 } from 'react';
-import { tables, details } from '@/lib/tables';
+import { tables, details, type Table } from '@/lib/tables';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
 import { ArrowUpRight, Printer, X, Table2, AlignJustify, ChevronDown } from 'lucide-react';
 import TableFinder, { ScrollColumns } from './TableFinder';
 import { useReviewFocus } from './ReviewFocus';
-import { balanceSeries } from '@/lib/plot';
+import { balanceSeries, type Series } from '@/lib/plot';
 import { destinationRow, journalSelection, type Destination, type Selection } from '@/lib/inspection';
 import { BalanceInspector } from './BalanceInspector';
 import { BalanceChart } from './BalanceChart';
+import PeriodReview from './PeriodReview';
 
 export type TableTarget = Destination | string;
 
@@ -106,6 +108,7 @@ export function ScheduleTable({
   const [selection, inspect] = useState<Selection>();
   const [linked, setLinked] = useState<Destination>();
   const [compact, setCompact] = useState(false);
+  const [periods, setPeriods] = useState<Partial<Record<Selection['kind'], number>>>({});
   const body = useRef<HTMLTableSectionElement>(null);
   const focus = useReviewFocus(
     s.title + ' schedule · ' + (entity || 'Company Limited') + ' · ' + s.currency.slice(0, 3),
@@ -137,10 +140,14 @@ export function ScheduleTable({
       }
       const row = destinationRow(grid[i], target);
       if (row < 0) return;
+      const line = series.find((item) => item.table === title);
+      if (line?.points[row + 1] && !line.points[row + 1].event) {
+        setPeriods((prev) => ({ ...prev, [line.kind]: row + 1 }));
+      }
       setIndex(i);
       setLinked({ ...target, row });
     },
-    [grid],
+    [grid, series],
   );
   useImperativeHandle(navigationRef, () => jump, [jump]);
   useEffect(() => {
@@ -157,8 +164,31 @@ export function ScheduleTable({
   }, [linked]);
   const table = grid[index] ?? grid[0];
   const balance = series.find((line) => line.table === table.title);
+  const review = dashboard && !focus.active ? balance : undefined;
+  const current = review ? Math.min(periods[review.kind] ?? 1, review.points.length - 1) : 0;
+  const tabPoint = current && !review?.points[current].event ? current : 1;
+  const selectPeriod = useCallback(
+    (point: number) => {
+      if (!review) return;
+      setLinked(undefined);
+      setPeriods((prev) => ((prev[review.kind] ?? 1) === point ? prev : { ...prev, [review.kind]: point }));
+    },
+    [review],
+  );
+  // Follow a pinned chart point within the scrollable sheet without moving the page.
+  useLayoutEffect(() => {
+    if (!review || linked || !current || review.points[current].event) return;
+    const rows = body.current;
+    const row = rows?.rows.item(current - 1);
+    const sheet = rows?.closest<HTMLElement>('.sheet-wrap');
+    if (!row || !sheet) return;
+    const header = rows?.previousElementSibling?.getBoundingClientRect().height ?? 0;
+    const top = row.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    if (top < header) sheet.scrollTop += top - header - 1;
+    else if (top + row.offsetHeight > sheet.clientHeight)
+      sheet.scrollTop += top + row.offsetHeight - sheet.clientHeight;
+  }, [current, review, linked]);
   const journal = table.title === 'Journal entries' || table.title === 'Buyer journal';
-  const entries = table.title === 'Buyer journal' ? s.sale!.buyerJournal : s.journalEntries;
   const extra = details(s);
   const hasDates = table.headers.length > 1 && /^\d\d-\w{3}-\d{4}$/.test(String(table.rows[0]?.[0]));
   const hasInfo = !!(extra.length || s.modData || s.notes.length || s.upfront);
@@ -269,13 +299,14 @@ export function ScheduleTable({
         )}
       </div>
       <ResultTabs title={s.title} grid={grid} index={index} onChange={switchTable} />
-      {dashboard && balance && !focus.active && (
+      {review && (
         <div className="result-chart non-printable">
           <BalanceChart
-            key={balance.kind}
+            key={review.kind}
             schedule={s}
             context={s.title + ' schedule'}
-            fixedKind={balance.kind}
+            fixedKind={review.kind}
+            period={{ point: current, select: selectPeriod }}
             onPeriod={markPeriod}
             onJump={jump}
           />
@@ -387,9 +418,11 @@ export function ScheduleTable({
           )}
           {journal
             ? 'Select an entry date to review its period.'
-            : balance
-              ? 'Select a period end to see the calculation and journal entries.'
-              : null}
+            : review
+              ? 'Select a row for the balance breakdown or a date for the full calculation.'
+              : balance
+                ? 'Select a period end to see the calculation and journal entries.'
+                : null}
         </div>
       )}
       <ScrollColumns body={body} key={'columns' + table.title} />
@@ -416,73 +449,28 @@ export function ScheduleTable({
             </tr>
           </thead>
           <tbody ref={body}>
-            {table.rows.map((row, i) => {
-              const entry = journal ? entries[i] : null;
-              const groupStart = entry && entry.group !== entries[i - 1]?.group;
-              const point = balance?.points[i + 1];
-              const link = groupStart
-                ? journalSelection(series, entry, table.title === 'Buyer journal')
-                : balance && point && !point.event && row[0] === formatDisplayDate(point.date)
-                  ? { kind: balance.kind, point: i + 1 }
-                  : undefined;
-              const target = linked?.row === i;
-              const highlight = target || (linked?.group !== undefined && entry?.group === linked.group);
-              const changed =
-                (s.sale?.change &&
-                  ['Lease liability', 'ROU asset'].includes(table.title) &&
-                  s.sale.change.period === i + 1) ||
-                (s.lessor?.change &&
-                  (table.title === 'Net investment' ||
-                    table.title === 'Rental income' ||
-                    table.title === 'Depreciation') &&
-                  s.lessor.change.date === s.lessor.flows[i]?.start) ||
-                !!s.work?.changes.some((c) =>
-                  table.title === 'ROU asset'
-                    ? s.rouRows[i]?.start === c.date
-                    : table.title === 'Lease liability' && s.liabilityRows[i]?.start === c.date,
-                );
-              return (
-                <tr
-                  key={i}
-                  ref={target ? selectedRow : undefined}
-                  tabIndex={target ? -1 : undefined}
-                  className={[
-                    changed ? 'revised' : groupStart ? 'group-start' : '',
-                    highlight ? 'linked-row' : '',
-                  ]
-                    .join(' ')
-                    .trim()}
-                >
-                  {row.map((v, j) => (
-                    <td key={j} className={typeof v === 'string' ? 'align-start' : ''}>
-                      {j === 0 && link ? (
-                        <button
-                          type="button"
-                          className="trace-date"
-                          aria-haspopup="dialog"
-                          aria-label={
-                            (entry ? 'Inspect entry ' + entry.group : 'Explain period ' + (i + 1)) + ' · ' + v
-                          }
-                          onClick={() => inspect(link)}
-                        >
-                          {v}
-                          <ArrowUpRight size={14} aria-hidden />
-                        </button>
-                      ) : typeof v === 'number' ? (
-                        formatNumber(v)
-                      ) : entry && j === 1 && entry.credit ? (
-                        <span className="pl-5">{v}</span>
-                      ) : (
-                        v
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
+            {table.rows.map((_, i) => (
+              <ScheduleRow
+                key={i}
+                table={table}
+                i={i}
+                s={s}
+                series={series}
+                balance={balance}
+                linked={linked}
+                selectedRow={selectedRow}
+                inspect={inspect}
+                isCurrent={current === i + 1}
+                tabStop={i + 1 === tabPoint}
+                selectPeriod={review ? selectPeriod : undefined}
+              />
+            ))}
           </tbody>
         </table>
       </div>
+      {review && (
+        <PeriodReview schedule={s} series={review} point={current} tables={grid} inspect={inspect} />
+      )}
       <p className="hint mt-3">
         {journal
           ? s.work
@@ -496,10 +484,150 @@ export function ScheduleTable({
           series={series}
           context={s.title + ' schedule'}
           start={selection}
-          onClose={() => inspect(undefined)}
+          onClose={(next) => {
+            if (next && review?.kind === next.kind) selectPeriod(next.point);
+            inspect(undefined);
+          }}
           onJump={jump}
         />
       )}
     </section>
   );
 }
+
+// A chart scrub can move through hundreds of periods. Re-render just the two
+// rows whose selection changed, leaving the other cells and search marks intact.
+const ScheduleRow = memo(function ScheduleRow({
+  s,
+  table,
+  i,
+  series,
+  balance,
+  linked,
+  selectedRow,
+  inspect,
+  isCurrent,
+  tabStop,
+  selectPeriod,
+}: {
+  s: Schedule;
+  table: Table;
+  i: number;
+  series: Series[];
+  balance?: Series;
+  linked?: Destination;
+  selectedRow: Ref<HTMLTableRowElement>;
+  inspect: (selection: Selection) => void;
+  isCurrent: boolean;
+  tabStop: boolean;
+  selectPeriod?: (point: number) => void;
+}) {
+  const row = table.rows[i];
+  const journal = table.title === 'Journal entries' || table.title === 'Buyer journal';
+  const entries = table.title === 'Buyer journal' ? s.sale!.buyerJournal : s.journalEntries;
+  const closingColumn = table.headers.indexOf('Closing');
+
+  const entry = journal ? entries[i] : null;
+  const groupStart = entry && entry.group !== entries[i - 1]?.group;
+  const point = balance?.points[i + 1];
+  const link = groupStart
+    ? journalSelection(series, entry, table.title === 'Buyer journal')
+    : balance && point && !point.event && row[0] === formatDisplayDate(point.date)
+      ? { kind: balance.kind, point: i + 1 }
+      : undefined;
+  const canSelect = !!selectPeriod && !!link;
+  const target = linked?.row === i;
+  const highlight = target || (linked?.group !== undefined && entry?.group === linked.group);
+  const changed =
+    (s.sale?.change &&
+      ['Lease liability', 'ROU asset'].includes(table.title) &&
+      s.sale.change.period === i + 1) ||
+    (s.lessor?.change &&
+      (table.title === 'Net investment' ||
+        table.title === 'Rental income' ||
+        table.title === 'Depreciation') &&
+      s.lessor.change.date === s.lessor.flows[i]?.start) ||
+    !!s.work?.changes.some((c) =>
+      table.title === 'ROU asset'
+        ? s.rouRows[i]?.start === c.date
+        : table.title === 'Lease liability' && s.liabilityRows[i]?.start === c.date,
+    );
+  return (
+    <tr
+      ref={target ? selectedRow : undefined}
+      data-period={canSelect ? i + 1 : undefined}
+      onClick={
+        canSelect
+          ? (event) => {
+              if ((event.target as Element).closest('button') || window.getSelection()?.isCollapsed === false)
+                return;
+              selectPeriod(i + 1);
+            }
+          : undefined
+      }
+      tabIndex={target ? -1 : undefined}
+      className={[changed ? 'revised' : groupStart ? 'group-start' : '', highlight ? 'linked-row' : '']
+        .join(' ')
+        .trim()}
+    >
+      {row.map((v, j) => (
+        <td key={j} className={typeof v === 'string' ? 'align-start' : ''}>
+          {j === 0 && link ? (
+            <button
+              type="button"
+              className="trace-date"
+              aria-haspopup="dialog"
+              aria-label={(entry ? 'Inspect entry ' + entry.group : 'Explain period ' + (i + 1)) + ' · ' + v}
+              onClick={() => {
+                if (canSelect) selectPeriod(i + 1);
+                inspect(link);
+              }}
+            >
+              {v}
+              <ArrowUpRight size={14} aria-hidden />
+            </button>
+          ) : canSelect && j === closingColumn && typeof v === 'number' ? (
+            <button
+              type="button"
+              className="period-amount"
+              aria-label={'Review period ' + (i + 1) + ' · ' + row[0] + ' · ' + formatNumber(v)}
+              aria-pressed={isCurrent}
+              tabIndex={tabStop ? 0 : -1}
+              onKeyDown={(event) => {
+                if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                const rows = event.currentTarget.closest('tbody')?.rows;
+                if (!rows) return;
+                const next =
+                  event.key === 'ArrowUp'
+                    ? i - 1
+                    : event.key === 'ArrowDown'
+                      ? i + 1
+                      : event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? balance!.points.findLastIndex((p) => !p.event) - 1
+                          : undefined;
+                if (next === undefined) return;
+                event.preventDefault();
+                const button = rows[next]?.querySelector<HTMLButtonElement>('.period-amount');
+                if (button) {
+                  button.focus({ preventScroll: true });
+                  selectPeriod(next + 1);
+                }
+              }}
+              onClick={() => selectPeriod(i + 1)}
+            >
+              {formatNumber(v)}
+            </button>
+          ) : typeof v === 'number' ? (
+            formatNumber(v)
+          ) : entry && j === 1 && entry.credit ? (
+            <span className="pl-5">{v}</span>
+          ) : (
+            v
+          )}
+        </td>
+      ))}
+    </tr>
+  );
+});
