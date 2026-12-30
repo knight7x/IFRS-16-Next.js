@@ -8,6 +8,7 @@ import './reports.css';
 import './workspace.css';
 import './glass.css';
 import './footer.css';
+import './inspection.css';
 import GlassWaves from '@/components/GlassWaves';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';

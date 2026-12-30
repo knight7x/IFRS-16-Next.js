@@ -1,9 +1,12 @@
 'use client';
 import type { Schedule } from '@/lib/types';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { tables, details } from '@/lib/tables';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
-import { Download, LockKeyhole, Printer } from 'lucide-react';
+import { ArrowUpRight, Download, LockKeyhole, Printer, X } from 'lucide-react';
+import { balanceSeries } from '@/lib/plot';
+import { destinationRow, journalSelection, type Destination, type Selection } from '@/lib/inspection';
+import { BalanceInspector } from './BalanceInspector';
 import { useUser, SignInButton } from './Account';
 
 export function ScheduleTable({
@@ -11,16 +14,47 @@ export function ScheduleTable({
   entity,
   date,
   onDownload,
+  navigationRef,
 }: {
   s: Schedule;
   entity: string;
   date: string;
   onDownload?: () => void;
+  navigationRef?: Ref<(target: Destination) => void>;
 }) {
   const { isSignedIn } = useUser();
   const grid = useMemo(() => tables(s), [s]);
+  const series = useMemo(() => balanceSeries(s), [s]);
+  const [selection, inspect] = useState<Selection>();
+  const [linked, setLinked] = useState<Destination>();
+  const selectedRow = useRef<HTMLTableRowElement>(null);
   const [index, setIndex] = useState(0);
+  const jump = useCallback(
+    (target: Destination) => {
+      const i = grid.findIndex((t) => t.title === target.table);
+      if (i < 0) return;
+      const row = destinationRow(grid[i], target);
+      if (row < 0) return;
+      setIndex(i);
+      setLinked({ ...target, row });
+    },
+    [grid],
+  );
+  useImperativeHandle(navigationRef, () => jump, [jump]);
+  useEffect(() => {
+    if (!linked) return;
+    const frame = requestAnimationFrame(() => {
+      const row = selectedRow.current;
+      if (!row) return;
+      const wrapper = row.closest('.sheet-wrap');
+      if (wrapper) wrapper.scrollLeft = 0;
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linked]);
   const table = grid[index] ?? grid[0];
+  const balance = series.find((line) => line.table === table.title);
   const journal = table.title === 'Journal entries' || table.title === 'Buyer journal';
   const entries = table.title === 'Buyer journal' ? s.sale!.buyerJournal : s.journalEntries;
   const extra = details(s);
@@ -100,7 +134,15 @@ export function ScheduleTable({
       ))}
       <nav className="result-tabs non-printable" aria-label={s.title + ' tables'}>
         {grid.map((t, i) => (
-          <button type="button" key={t.title} onClick={() => setIndex(i)} aria-pressed={table === t}>
+          <button
+            type="button"
+            key={t.title}
+            onClick={() => {
+              setLinked(undefined);
+              setIndex(i);
+            }}
+            aria-pressed={table === t}
+          >
             {t.title}
           </button>
         ))}
@@ -168,6 +210,21 @@ export function ScheduleTable({
           fall at period end. Termination penalties are listed separately.
         </p>
       )}
+      {(journal || balance || linked) && (
+        <div className="trace-hint non-printable">
+          {linked && (
+            <button type="button" aria-label="Clear highlight" onClick={() => setLinked(undefined)}>
+              {linked.group !== undefined ? 'Entry ' + linked.group : 'Row ' + (linked.row + 1)} highlighted{' '}
+              <X size={14} aria-hidden />
+            </button>
+          )}
+          {journal
+            ? 'Select an entry date to review its period.'
+            : balance
+              ? 'Select a period end to see the calculation and journal entries.'
+              : null}
+        </div>
+      )}
       <div className="sheet-wrap" role="region" tabIndex={0} aria-label={table.title} key={table.title}>
         <table className={table.title === 'Basis' ? 'sheet basis-sheet' : 'sheet'}>
           <thead>
@@ -188,6 +245,15 @@ export function ScheduleTable({
           <tbody>
             {table.rows.map((row, i) => {
               const entry = journal ? entries[i] : null;
+              const groupStart = entry && entry.group !== entries[i - 1]?.group;
+              const point = balance?.points[i + 1];
+              const link = groupStart
+                ? journalSelection(series, entry, table.title === 'Buyer journal')
+                : balance && point && !point.event && row[0] === formatDisplayDate(point.date)
+                  ? { kind: balance.kind, point: i + 1 }
+                  : undefined;
+              const target = linked?.row === i;
+              const highlight = target || (linked?.group !== undefined && entry?.group === linked.group);
               const changed =
                 (s.sale?.change &&
                   ['Lease liability', 'ROU asset'].includes(table.title) &&
@@ -205,13 +271,31 @@ export function ScheduleTable({
               return (
                 <tr
                   key={i}
-                  className={
-                    changed ? 'revised' : entry && entry.group !== entries[i - 1]?.group ? 'group-start' : ''
-                  }
+                  ref={target ? selectedRow : undefined}
+                  tabIndex={target ? -1 : undefined}
+                  className={[
+                    changed ? 'revised' : groupStart ? 'group-start' : '',
+                    highlight ? 'linked-row' : '',
+                  ]
+                    .join(' ')
+                    .trim()}
                 >
                   {row.map((v, j) => (
                     <td key={j} className={typeof v === 'string' ? 'align-start' : ''}>
-                      {typeof v === 'number' ? (
+                      {j === 0 && link ? (
+                        <button
+                          type="button"
+                          className="trace-date"
+                          aria-haspopup="dialog"
+                          aria-label={
+                            (entry ? 'Inspect entry ' + entry.group : 'Explain period ' + (i + 1)) + ' · ' + v
+                          }
+                          onClick={() => inspect(link)}
+                        >
+                          {v}
+                          <ArrowUpRight size={14} aria-hidden />
+                        </button>
+                      ) : typeof v === 'number' ? (
                         formatNumber(v)
                       ) : entry && j === 1 && entry.credit ? (
                         <span className="pl-5">{v}</span>
@@ -233,6 +317,16 @@ export function ScheduleTable({
             : 'Each journal balances to the cent.'
           : 'Figures are shown to two decimal places. Calculations use unrounded amounts.'}
       </p>
+      {selection && (
+        <BalanceInspector
+          schedule={s}
+          series={series}
+          context={s.title + ' schedule'}
+          start={selection}
+          onClose={() => inspect(undefined)}
+          onJump={jump}
+        />
+      )}
     </section>
   );
 }

@@ -32,6 +32,7 @@ import { blank, restore, run, isMode, modes, type Draft } from '@/lib/workspace'
 import type { Mode, Schedule } from '@/lib/types';
 import { hasTerms, starter, scenarioDraft, type Scenario } from '@/lib/scenarios';
 import { labels } from '@/lib/tables';
+import type { Destination } from '@/lib/inspection';
 import { previewCalendar, previewFields, previewMetrics } from '@/lib/preview';
 import { formatNumber } from '@/lib/formatters';
 import { inputForError } from '@/lib/validation';
@@ -116,6 +117,7 @@ export default function Home() {
   const [saving, setSaving] = useState(false);
   const [selection, setSelection] = useState<Source[]>();
   const results = useRef<HTMLDivElement>(null);
+  const navigateTable = useRef<((target: Destination) => void) | null>(null);
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
@@ -589,6 +591,7 @@ export default function Home() {
                   problemField={preview.field}
                   onFocusField={focusInput}
                   onLoad={() => loadSample(starter[mode])}
+                  onJump={(target) => navigateTable.current?.(target)}
                 />
                 <button
                   type="button"
@@ -630,6 +633,7 @@ export default function Home() {
               )}
               <ScheduleTable
                 s={s}
+                navigationRef={navigateTable}
                 entity={d.entityName}
                 date={d.reportingDate}
                 onDownload={() => void excel(s, d)}

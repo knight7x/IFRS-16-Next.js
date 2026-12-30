@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Schedule, Mode } from '@/lib/types';
 import { labels } from '@/lib/tables';
 import { formatNumber, formatDisplayDate as date } from '@/lib/formatters';
@@ -11,143 +11,13 @@ import {
   Circle,
   BookOpen,
   CircleCheck,
-  ChevronDown,
 } from 'lucide-react';
 import { useFormData } from './Fields';
 import { previewMetrics } from '@/lib/preview';
 import { run } from '@/lib/workspace';
 import { scenarioDraft, starter } from '@/lib/scenarios';
-import { balanceSeries, type Series } from '@/lib/plot';
-
-function Plot({ series }: { series: Series[] }) {
-  const [index, select] = useState(0);
-  const [position, point] = useState<number>();
-  const { label, points } = series[index] ?? series[0];
-  const last = points.length - 1;
-  const at = position === undefined ? undefined : Math.min(position, last);
-  const values = points.map((p) => p.value);
-  const top = Math.max(...values, 0),
-    bottom = Math.min(...values, 0);
-  const x = (i: number) => 4 + (312 * i) / last;
-  const y = (v: number) => 92 - ((v - bottom) * 84) / (top - bottom || 1);
-  const xy = points.map((p, i) => x(i) + ',' + y(p.value)).join(' ');
-  const cursor = at ?? 0;
-  const selected = points[cursor];
-  const caption = selected.event ?? (cursor ? 'Period ' + cursor : 'Opening');
-  return (
-    <div className="plot">
-      <div className="plot-head">
-        {series.length === 1 ? (
-          <span>{label}</span>
-        ) : (
-          <label className="plot-choose">
-            <select
-              aria-label="Balance to chart"
-              value={label}
-              onChange={(e) => {
-                select(e.currentTarget.selectedIndex);
-                point(undefined);
-              }}
-            >
-              {series.map((s) => (
-                <option key={s.label}>{s.label}</option>
-              ))}
-            </select>
-            <ChevronDown size={15} />
-          </label>
-        )}
-        <span>{at === undefined ? 'By period' : caption}</span>
-      </div>
-      <div
-        className="plot-area"
-        onPointerMove={(e) => {
-          if (e.pointerType !== 'mouse') return;
-          const box = e.currentTarget.getBoundingClientRect();
-          point(Math.max(0, Math.min(last, Math.round((last * (e.clientX - box.left)) / box.width))));
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === 'mouse' && !e.currentTarget.matches(':focus-within')) point(undefined);
-        }}
-      >
-        <svg viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="balanceFill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="var(--plot)" stopOpacity=".36" />
-              <stop offset="1" stopColor="var(--plot)" stopOpacity=".015" />
-            </linearGradient>
-            <linearGradient id="balanceStroke" gradientUnits="userSpaceOnUse" x1="4" x2="316" y1="0" y2="0">
-              <stop offset="0" stopColor="var(--plot)" />
-              <stop offset="1" stopColor="var(--plot-end)" />
-            </linearGradient>
-          </defs>
-          {[8, 36, 64, 92].map((v) => (
-            <line
-              key={v}
-              x1="4"
-              x2="316"
-              y1={v}
-              y2={v}
-              stroke="var(--text-secondary)"
-              strokeOpacity=".2"
-              strokeDasharray="3 4"
-            />
-          ))}
-          <polygon points={'4,' + y(0) + ' ' + xy + ' 316,' + y(0)} fill="url(#balanceFill)" />
-          <polyline
-            points={xy}
-            fill="none"
-            stroke="url(#balanceStroke)"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-          {at !== undefined && (
-            <line x1={x(cursor)} x2={x(cursor)} y1="5" y2="94" stroke="var(--accent)" strokeDasharray="3 3" />
-          )}
-        </svg>
-        {/* Keep markers circular as the plot stretches to fit the panel width. */}
-        {points.map((p, i) =>
-          last <= 9 || i === cursor || !i || i === last ? (
-            <span
-              key={i}
-              className={i === at ? 'plot-marker selected' : 'plot-marker'}
-              aria-hidden
-              style={{
-                left: x(i) / 3.2 + '%',
-                top: y(p.value) + '%',
-                borderColor: `color-mix(in srgb, var(--plot-end) ${(100 * i) / last}%, var(--plot))`,
-              }}
-            />
-          ) : null,
-        )}
-        <input
-          type="range"
-          min={0}
-          max={last}
-          value={cursor}
-          aria-label={'Explore ' + label + ' balances'}
-          aria-valuetext={caption + ' · ' + date(selected.date) + ' · ' + formatNumber(selected.value)}
-          onChange={(e) => point(Number(e.target.value))}
-          onFocus={() => point(cursor)}
-          onBlur={() => point(undefined)}
-        />
-      </div>
-      <div className="plot-caption">
-        {at === undefined ? (
-          <>
-            <span>{date(points[0].date)}</span>
-            <span>{date(points[last].date)}</span>
-          </>
-        ) : (
-          <>
-            <span>{date(selected.date)}</span>
-            <strong>{formatNumber(selected.value)}</strong>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
+import { BalanceChart } from './BalanceChart';
+import type { Destination } from '@/lib/inspection';
 
 type Props = {
   s?: Schedule;
@@ -159,6 +29,7 @@ type Props = {
   problemField?: string;
   onFocusField: (id: string) => void;
   onLoad: () => void;
+  onJump: (target: Destination) => void;
 };
 
 function PreviewGuide({
@@ -258,13 +129,21 @@ function PaymentDates() {
   );
 }
 
-export default function KPICards({ s, mode, currency, confirmed, showExample, onLoad, ...guide }: Props) {
+export default function KPICards({
+  s,
+  mode,
+  currency,
+  confirmed,
+  showExample,
+  onLoad,
+  onJump,
+  ...guide
+}: Props) {
   const sample = useMemo(
     () => (showExample ? run(mode, scenarioDraft(starter[mode])) : undefined),
     [showExample, mode],
   );
   const data = s ?? sample;
-  const series = useMemo(() => (data ? balanceSeries(data) : []), [data]);
   const lines = data ? previewMetrics(data) : [];
   const title = confirmed ? 'Schedule summary' : s ? 'Live preview' : 'Worked example';
   const code = currency.slice(0, 3);
@@ -304,9 +183,12 @@ export default function KPICards({ s, mode, currency, confirmed, showExample, on
               </div>
             ))}
           </dl>
-          {!!series.length && (
-            <Plot key={data.classification + data.commencementDate + data.n} series={series} />
-          )}
+          <BalanceChart
+            key={data.classification + data.commencementDate + data.n + (sample ? 'sample' : 'draft')}
+            schedule={data}
+            context={title}
+            onJump={confirmed ? onJump : undefined}
+          />
           {sample && (
             <div className="sample-info">
               <p className="sample-caption">
