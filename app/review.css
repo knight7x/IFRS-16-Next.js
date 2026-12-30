@@ -1,0 +1,1092 @@
+/* Review surfaces share the calculator's typography, controls and glass rim. */
+@media screen {
+  .calculator-page :is(.note-pad, .result-panel) {
+    border-radius: 23px;
+    background: var(--working-panel);
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--glass-edge) 38%, transparent),
+      var(--glass-shadow);
+    padding: clamp(16px, 2vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  .note-paper,
+  .sample-report,
+  .sample-header {
+    scroll-margin-top: 18px;
+  }
+  .note-paper:focus,
+  .sample-report:focus,
+  .sample-header:focus {
+    outline: none;
+  }
+  .calculator-page :is(.note-pad, .result-panel) h2 {
+    font: 720 clamp(1.3rem, 2vw, 1.65rem) / 1.3 var(--display-face);
+    letter-spacing: -0.035em;
+    margin-top: 5px;
+  }
+  .calculator-page :is(.note-pad, .result-panel) .muted {
+    font-size: 0.91rem;
+    line-height: 1.65;
+  }
+  .calculator-page :is(.note-pad, .result-panel) .secondary {
+    border-radius: 11px;
+    font-weight: 590;
+    font-size: 0.84rem;
+  }
+  .calculator-page :is(.note-pad, .result-panel) .review-enter {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .calculator-page :is(.note-pad, .result-panel) .review-enter:hover {
+    border-color: var(--accent);
+  }
+  .calculator-page [data-focus-view='true'] {
+    --side: clamp(16px, 3vw, 52px);
+    z-index: 120;
+    position: fixed;
+    inset: 0;
+    background: var(--bg-primary);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    padding: 0 var(--side) max(env(safe-area-inset-bottom), 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 72px;
+    box-shadow: none;
+    isolation: isolate;
+  }
+  [data-focus-view='true'] .review-enter {
+    display: none;
+  }
+  .focus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 66px;
+    padding: 10px var(--side);
+    margin: 0 calc(-1 * var(--side)) 18px;
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(110deg, var(--tint), var(--bg-primary) 70%);
+  }
+  .focus-bar strong {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    font: 680 1rem var(--display-face);
+  }
+  .focus-bar button {
+    flex: none;
+  }
+  .focus-bar kbd {
+    font: 500 0.73rem var(--font-sans);
+    padding: 2px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-color);
+  }
+  .schedule-heading,
+  .table-tools,
+  .table-identity,
+  .table-finder,
+  .table-finder button,
+  .compact-toggle,
+  .schedule-info summary,
+  .table-choose {
+    display: flex;
+    align-items: center;
+  }
+  .schedule-heading,
+  .table-tools {
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .schedule-title {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .schedule-info {
+    margin-top: 17px;
+    font-size: 0.87rem;
+  }
+  .schedule-info summary {
+    width: fit-content;
+    gap: 7px;
+    color: var(--accent);
+    font-weight: 610;
+    font-size: 0.84rem;
+    list-style: none;
+    min-height: 30px;
+  }
+  .schedule-info summary::-webkit-details-marker {
+    display: none;
+  }
+  .schedule-info[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .schedule-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 196px), 1fr));
+    margin-top: 10px;
+    gap: 10px;
+  }
+  .schedule-metrics > div {
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--tint) 43%, var(--bg-primary));
+  }
+  .schedule-metrics dd {
+    font: 680 1.08rem var(--display-face);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-panel .result-tabs {
+    border: none;
+    background: var(--bg-secondary);
+    padding: 5px;
+    border-radius: 14px;
+    margin: 22px 0 15px;
+    gap: 3px;
+  }
+  .result-panel .result-tabs button {
+    font: 590 0.875rem var(--navigation-face);
+    padding: 10px 13px;
+    border-radius: 10px;
+    margin: 0;
+    border: none;
+  }
+  .result-panel .result-tabs button:hover {
+    background: var(--glass-hover);
+  }
+  .result-panel .result-tabs button[aria-pressed='true'] {
+    background: var(--selection);
+    color: white;
+    box-shadow: var(--action-shadow);
+  }
+  .table-tools {
+    margin: 14px 0;
+  }
+  .table-identity {
+    gap: 14px;
+    color: var(--text-secondary);
+    font-size: 0.815rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .table-choose {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .table-choose select {
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 26px 8px 0;
+    text-overflow: ellipsis;
+    font: 690 1.05rem var(--display-face);
+    color: var(--text-primary);
+    background: transparent;
+  }
+  .table-choose svg {
+    pointer-events: none;
+    position: absolute;
+    right: 2px;
+    color: var(--accent);
+  }
+  .table-choose option,
+  .section-choose option,
+  .section-choose optgroup {
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    font: 500 0.9rem var(--font-sans);
+  }
+  .compact-toggle {
+    min-height: 36px;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    font-weight: 560;
+  }
+  .compact-toggle:hover,
+  .compact-toggle[aria-pressed='true'] {
+    color: var(--accent);
+    background: var(--tint);
+    border-color: var(--accent);
+  }
+  .table-finder {
+    border: 1px solid var(--input-border);
+    background: var(--input-fill, var(--bg-primary));
+    color: var(--text-secondary);
+    gap: 3px;
+    border-radius: 11px;
+    padding: 4px 5px 4px 12px;
+    width: min(100%, 330px);
+    font-size: 0.8rem;
+  }
+  .table-finder:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--tint);
+  }
+  .table-finder input {
+    flex: 1;
+    min-width: 0;
+    width: 0;
+    padding: 6px;
+    outline: none;
+    color: var(--text-primary);
+    font-size: 0.86rem;
+  }
+  .table-finder input::placeholder {
+    color: var(--text-secondary);
+  }
+  .table-finder input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .table-finder button {
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .table-finder button:enabled:hover {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .table-finder span {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.76rem;
+  }
+  .result-panel[data-focus-view='true'] .result-tabs,
+  .result-panel[data-focus-view='true'] .schedule-title {
+    display: none;
+  }
+  .result-panel[data-focus-view='true'] .schedule-heading {
+    justify-content: flex-end;
+  }
+  .result-panel[data-focus-view='true'] .sheet-wrap {
+    max-height: max(260px, calc(100dvh - 185px));
+  }
+  .result-panel .sheet-wrap {
+    border-radius: 14px;
+    isolation: isolate;
+    scroll-padding-top: 52px;
+  }
+  .result-panel .sheet th {
+    z-index: 2;
+    font-size: 0.805rem;
+    padding: 14px 16px;
+    color: var(--brand);
+    background: color-mix(in srgb, var(--tint) 73%, var(--bg-secondary));
+    border-bottom: 1px solid var(--input-border);
+    font-weight: 650;
+  }
+  .result-panel .sheet td {
+    padding: 12px 16px;
+    background: var(--bg-primary);
+  }
+  .sheet-wrap[data-freeze='true'] tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid var(--border-color);
+  }
+  .sheet-wrap[data-freeze='true'] thead tr > :first-child {
+    z-index: 3;
+  }
+  .result-panel .sheet tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--bg-secondary) 56%, var(--bg-primary));
+  }
+  .result-panel .sheet tbody tr:is(:hover, :focus-within, .revised) td {
+    background: var(--tint);
+  }
+  .result-panel .sheet tbody tr.revised td:first-child {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .result-panel .sheet tbody tr:is(.linked-row, [data-found]) td {
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-primary));
+  }
+  .result-panel .sheet tbody tr[data-found] td:first-child {
+    box-shadow: inset 4px 0 var(--accent);
+  }
+  .result-panel .sheet tbody tr[data-found] {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
+  .result-panel .sheet tbody tr[data-found] td[data-match] {
+    background: color-mix(in srgb, var(--accent) 27%, var(--bg-primary));
+    font-weight: 650;
+  }
+  .result-panel[data-compact='true'] .sheet :is(th, td) {
+    padding: 7px 11px;
+    font-size: 0.8rem;
+  }
+  .result-panel[data-compact='true'] .trace-date {
+    min-height: 26px;
+  }
+  .result-panel .sheet .group-start td {
+    border-top-color: var(--input-border);
+  }
+
+  /* Contract selection stays visible when a search hides a chosen lease. */
+  .history-controls,
+  .history-count,
+  .selected-refs,
+  .selected-refs button,
+  .record-title,
+  .record-dates,
+  .sample-controls,
+  .change-toggle,
+  .section-choose,
+  .note-navigator {
+    display: flex;
+    align-items: center;
+  }
+  .history-controls {
+    align-items: end;
+    gap: 14px;
+    margin: 23px 0 16px;
+  }
+  .history-controls .note-tools {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .history-controls .field {
+    min-width: 0;
+  }
+  .history-controls .review-enter {
+    min-height: 44px;
+    flex: none;
+  }
+  .history-browser .note-select {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    margin: 12px 0 15px;
+  }
+  .history-count {
+    min-height: 38px;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .history-count span {
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-count button {
+    font-size: 0.81rem;
+  }
+  .selected-refs {
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+  }
+  .selected-refs button {
+    max-width: 100%;
+    gap: 7px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--accent);
+    border-radius: 7px;
+    font-size: 0.79rem;
+    padding: 6px 9px;
+    font-weight: 570;
+    text-align: left;
+  }
+  .selected-refs button:hover {
+    border-color: var(--accent);
+  }
+  .selected-refs button svg {
+    flex: none;
+  }
+  .history-browser .note-record {
+    border: 1px solid var(--border-color);
+    padding: 16px 18px;
+    border-radius: 14px;
+    margin-top: 10px;
+    background: var(--bg-primary);
+  }
+  .history-browser .note-record:focus-within {
+    border-color: var(--input-border);
+  }
+  .history-browser .note-record[data-selected='true'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--tint) 42%, var(--bg-primary));
+  }
+  .record-title {
+    flex: 1 1 200px;
+    align-items: start;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .record-title input {
+    margin-top: 3px;
+  }
+  .record-title .hint {
+    display: block;
+    margin: 3px 0 6px;
+  }
+  .record-title strong {
+    font-weight: 650;
+  }
+  .record-mode {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 620;
+    color: var(--accent);
+    background: var(--tint);
+    padding: 4px 9px;
+    border-radius: 7px;
+  }
+  .record-dates {
+    flex: 1 1 330px;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+  }
+  .record-dates dt {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+  .record-dates dd {
+    margin-top: 4px;
+    font-size: 0.81rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-browser .note-actions {
+    gap: 7px;
+  }
+  .history-browser .note-actions .note-icon:hover {
+    color: var(--accent);
+  }
+  .history-browser .note-actions .note-icon:has(.lucide-trash-2):hover {
+    color: #bd344b;
+    background: #fff0f2;
+  }
+
+  /* Section navigation and links from combined notes back to the lease register. */
+  .sample-controls {
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  .sample-controls .note-options {
+    margin: 0;
+    background: var(--bg-secondary);
+    padding: 5px;
+    border-radius: 13px;
+  }
+  .sample-controls .note-options button {
+    background: none;
+    border-color: transparent;
+    color: var(--text-secondary);
+    border-radius: 9px;
+  }
+  .sample-controls .note-options button:hover {
+    color: var(--accent);
+  }
+  .sample-controls .note-options button[aria-pressed='true'] {
+    background: var(--selection);
+    color: white;
+  }
+  .change-toggle {
+    gap: 9px;
+    font-size: 0.86rem;
+    font-weight: 560;
+    cursor: pointer;
+  }
+  .note-navigator {
+    gap: 12px 20px;
+    flex-wrap: wrap;
+    border-block: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 20px 0 0;
+    padding: 12px 2px;
+    background: var(--bg-primary);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+  }
+  .note-paper[data-focus-view='true'] .note-navigator {
+    top: 66px;
+  }
+  .note-navigator .change-toggle {
+    margin-left: auto;
+    color: var(--brand);
+  }
+  .section-choose {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .section-choose select {
+    appearance: none;
+    width: 200px;
+    min-width: 0;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    font-weight: 590;
+    background: var(--input-fill, var(--bg-primary));
+    color: var(--brand);
+    padding: 10px 30px 10px 36px;
+    text-overflow: ellipsis;
+  }
+  .section-choose svg {
+    position: absolute;
+    left: 11px;
+    pointer-events: none;
+    color: var(--accent);
+  }
+  .section-choose svg:last-child {
+    left: auto;
+    right: 9px;
+  }
+  .note-target {
+    scroll-margin-top: 83px;
+  }
+  .note-target:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .note-paper .note-box {
+    background: color-mix(in srgb, var(--bg-primary) 48%, var(--bg-secondary));
+    border-radius: 15px;
+  }
+  .note-register > span {
+    color: var(--accent);
+    font-weight: 570;
+  }
+  .note-book {
+    margin-top: 30px;
+  }
+  .note-book h3 {
+    font: 710 1.18rem var(--display-face);
+  }
+  .note-paper .note-grid {
+    gap: 18px;
+  }
+  .note-paper .note-block {
+    border-radius: 15px;
+    padding: 18px 20px;
+    background: var(--bg-primary);
+  }
+  .note-block h4 {
+    font-size: 0.96rem;
+  }
+  .note-paper .note-scroll {
+    scrollbar-width: thin;
+  }
+  .note-table tbody tr:hover {
+    background: var(--tint);
+  }
+  .note-table tbody td {
+    font-weight: 550;
+  }
+  .note-delta {
+    color: var(--accent);
+  }
+  .contributor {
+    display: flex;
+    gap: 6px;
+    text-align: left;
+    align-items: baseline;
+    min-height: 28px;
+    padding: 3px 0;
+  }
+  .contributor svg {
+    flex: none;
+    transform: translateY(2px);
+    color: var(--accent);
+  }
+  .contributor:hover {
+    color: var(--accent);
+  }
+  .open-line th,
+  .open-line td {
+    background: var(--tint);
+  }
+  .note-table .lease-part th,
+  .note-table .lease-part td {
+    font-size: 0.79rem;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    padding-block: 7px;
+  }
+  .note-table .lease-part th {
+    padding-left: 19px;
+  }
+  .note-table .lease-part:last-child :is(th, td) {
+    border-bottom: 1px solid var(--border-color);
+  }
+  .note-table .contributor:focus-visible {
+    outline-offset: -1px;
+  }
+  .note-scroll:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@media screen {
+  .column-scroll,
+  .column-scroll button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .column-scroll {
+    justify-content: flex-end;
+    color: var(--text-secondary);
+    font-size: 0.79rem;
+    margin: 4px 0 8px;
+  }
+  .column-scroll button {
+    justify-content: center;
+    width: 38px;
+    height: 32px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--accent);
+  }
+  .column-scroll button:disabled {
+    opacity: 0.5;
+    color: var(--text-secondary);
+  }
+  .column-scroll button:hover:enabled {
+    background: var(--tint);
+  }
+  .schedule-metrics > div:only-child {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .schedule-metrics > div:only-child dd {
+    margin: 0;
+  }
+  .note-paper .note-block {
+    container-type: inline-size;
+  }
+  @container (max-width:410px) {
+    .note-paper .note-table {
+      display: block;
+    }
+    .note-table thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .note-table tbody {
+      display: block;
+    }
+    .note-table tbody tr {
+      display: grid;
+      grid-template-columns: repeat(var(--values, 1), minmax(0, 1fr));
+      align-items: stretch;
+      border-top: 1px solid var(--border-color);
+    }
+    .note-table[data-columns='2'] {
+      --values: 2;
+    }
+    .note-table[data-columns='3'] {
+      --values: 3;
+    }
+    .note-paper .note-table tbody tr th {
+      grid-column: 1/-1;
+      padding: 9px 5px 3px;
+      min-width: 0;
+      font-weight: 600;
+    }
+    .note-paper .note-table tbody tr th,
+    .note-paper .note-table tbody tr td {
+      border: 0;
+    }
+    .note-paper .note-table tbody tr td {
+      padding: 3px 4px 9px;
+      font-size: 0.76rem;
+    }
+    .note-paper .note-table tbody tr td:nth-child(2) {
+      text-align: left;
+    }
+    .note-table td::before {
+      content: attr(data-period);
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 3px;
+      font-weight: 480;
+    }
+    .note-paper .note-table .contributor {
+      min-height: 0;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+    }
+    .note-paper .note-table .lease-part th {
+      padding-left: 17px;
+      font-weight: 500;
+    }
+    .note-paper .note-table tr[data-wide='true'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .note-paper .note-table tr[data-wide='true'] td {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding-block: 4px;
+    }
+  }
+  @container (max-width:294px) {
+    .note-paper .note-table tbody tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .note-paper .note-table tbody tr td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 4px;
+    }
+    .note-paper .note-table tbody tr td::before {
+      margin: 0;
+    }
+    .note-paper .note-table tbody tr td:last-child {
+      padding-bottom: 9px;
+    }
+  }
+}
+@media screen and (max-width: 1060px) {
+  .history-browser .note-record .note-heading:has(.note-icon) .note-actions {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+  .table-tools {
+    gap: 10px;
+  }
+  .table-finder {
+    width: min(100%, 292px);
+  }
+  .schedule-heading {
+    align-items: start;
+  }
+}
+@media screen and (max-width: 860px) {
+  .result-panel .result-tabs {
+    display: none;
+  }
+  .table-identity {
+    width: 100%;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .table-choose {
+    margin-right: auto;
+    flex: 1 1 130px;
+  }
+  .table-choose select {
+    width: 100%;
+    padding-inline: 10px 30px;
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+  .table-choose svg {
+    right: 8px;
+  }
+  .table-finder {
+    width: 100%;
+  }
+  .table-finder input {
+    font-size: 1rem;
+  }
+  .result-panel .sheet :is(th, td) {
+    padding: 11px 12px;
+  }
+  .history-controls {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .history-controls .note-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .history-controls .note-tools label:first-child {
+    grid-column: 1/-1;
+  }
+  .history-controls .review-enter {
+    justify-self: start;
+  }
+  .note-record .record-title {
+    flex-basis: 100%;
+  }
+  .record-dates {
+    flex: 1 1 240px;
+  }
+  .note-paper .note-block {
+    padding: 14px;
+  }
+  .note-navigator {
+    gap: 10px;
+  }
+  .note-navigator > span {
+    display: none;
+  }
+}
+@media screen and (max-width: 600px) {
+  .calculator-page :is(.note-pad, .result-panel):not([data-focus-view='true']) {
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .calculator-page :is(.note-pad, .result-panel) :is(.primary, .secondary) {
+    padding: 9px 11px;
+    font-size: 0.815rem;
+    min-height: 39px;
+  }
+  .calculator-page [data-focus-view='true'] {
+    --side: 12px;
+  }
+  .focus-bar {
+    min-height: 60px;
+  }
+  .focus-bar kbd,
+  .compact-toggle span {
+    display: none;
+  }
+  .focus-bar strong {
+    font-size: 0.87rem;
+  }
+  .schedule-heading {
+    gap: 13px;
+  }
+  .schedule-info {
+    margin-top: 10px;
+  }
+  .schedule-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .schedule-metrics > div {
+    padding: 10px;
+  }
+  .schedule-metrics .hint {
+    font-size: 0.77rem;
+  }
+  .sheet {
+    font-size: 0.82rem;
+  }
+  .result-panel .sheet :is(th, td) {
+    padding-inline: 10px;
+  }
+  .result-panel .sheet th {
+    font-size: 0.78rem;
+  }
+  .table-finder button {
+    width: 28px;
+  }
+  .compact-toggle {
+    padding: 8px;
+  }
+  .trace-hint {
+    font-size: 0.79rem;
+  }
+  .history-browser .note-record {
+    padding: 14px;
+  }
+  .record-dates dd {
+    font-size: 0.79rem;
+  }
+  .history-browser .note-select {
+    padding: 13px;
+  }
+  .history-browser .note-select .note-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    flex: 1 1 230px;
+    gap: 2px;
+  }
+  .history-count {
+    gap: 6px 12px;
+  }
+  .history-controls .note-tools {
+    gap: 12px 9px;
+  }
+  .history-controls .note-tools select {
+    font-size: 0.82rem;
+    padding-inline: 8px;
+  }
+  .history-browser .note-record .note-heading:has(.note-icon) .note-actions {
+    justify-content: flex-start;
+  }
+  .history-browser .record-title {
+    gap: 10px;
+  }
+  .sample-controls .note-options {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sample-controls .note-options button {
+    padding: 9px 0;
+  }
+  .note-paper[data-focus-view='true'] .note-navigator {
+    top: 60px;
+  }
+  .note-navigator {
+    gap: 8px;
+  }
+  .section-choose {
+    flex: 1 1 130px;
+  }
+  .section-choose select {
+    width: 100%;
+    padding-left: 9px;
+    padding-right: 22px;
+    font-size: 0.8rem;
+  }
+  .section-choose svg:first-child {
+    display: none;
+  }
+  .note-navigator .change-toggle {
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+  .note-paper .note-block {
+    padding: 12px;
+  }
+  .note-paper .note-grid {
+    gap: 12px;
+  }
+  .note-paper .note-table thead th {
+    min-width: 6.7em;
+  }
+  .note-paper .note-table th:first-child {
+    min-width: 9em;
+  }
+  .note-paper .note-table td {
+    padding: 9px 4px;
+  }
+  .note-paper .note-scroll {
+    padding-bottom: 3px;
+  }
+  .note-navigator .change-toggle input {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media screen and (max-width: 365px) {
+  .table-identity {
+    gap: 7px;
+  }
+  .table-identity > span {
+    display: none;
+  }
+  .history-controls .note-tools {
+    grid-template-columns: 100%;
+  }
+  .note-target {
+    scroll-margin-top: 112px;
+  }
+  .history-count {
+    font-size: 0.78rem;
+  }
+}
+@media screen and (max-height: 480px) {
+  .note-paper .note-navigator {
+    position: static;
+  }
+  .note-target {
+    scroll-margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note-target:focus,
+  .lease-part,
+  .note-record,
+  .sheet-wrap {
+    animation: review-in 0.17s ease-out;
+  }
+  @keyframes review-in {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .note-record[data-selected='true'],
+  .sheet tr[data-found],
+  .compact-toggle[aria-pressed='true'],
+  .result-panel .result-tabs button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+@media print {
+  body:has([data-focus-view='true']) {
+    overflow: visible !important;
+  }
+  .sample-review,
+  .contributor svg,
+  .results-anchor:has([data-print-table]) .result-panel:not([data-print-table]),
+  .results-anchor:has([data-focus-view='true']) .result-panel:not([data-focus-view='true']) {
+    display: none !important;
+  }
+  .schedule-info::details-content {
+    content-visibility: visible;
+  }
+  .schedule-info > *:not(summary) {
+    display: block !important;
+  }
+  .sheet-wrap {
+    overflow: visible;
+  }
+  .result-panel .sheet {
+    font-size: 7.4pt;
+    table-layout: auto;
+  }
+  .result-panel .sheet :is(td, th) {
+    overflow-wrap: anywhere;
+  }
+  .result-panel .trace-date {
+    display: inline;
+    min-height: 0;
+    margin: 0;
+  }
+  .result-panel .sheet tr {
+    break-inside: avoid;
+  }
+  .result-panel .sheet thead {
+    display: table-header-group;
+  }
+  .schedule-metrics > div {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .contributor {
+    text-align: left;
+  }
+  .note-paper .note-table {
+    table-layout: fixed;
+  }
+  .note-paper .note-table tr > :first-child {
+    width: 45%;
+  }
+  .note-paper .note-table :is(th, td) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}

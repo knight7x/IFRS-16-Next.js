@@ -3,7 +3,18 @@ import type { Schedule } from '@/lib/types';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { tables, details } from '@/lib/tables';
 import { formatNumber, formatDisplayDate } from '@/lib/formatters';
-import { ArrowUpRight, Download, LockKeyhole, Printer, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Download,
+  LockKeyhole,
+  Printer,
+  X,
+  Table2,
+  AlignJustify,
+  ChevronDown,
+} from 'lucide-react';
+import TableFinder, { ScrollColumns } from './TableFinder';
+import { useReviewFocus } from './ReviewFocus';
 import { balanceSeries } from '@/lib/plot';
 import { destinationRow, journalSelection, type Destination, type Selection } from '@/lib/inspection';
 import { BalanceInspector } from './BalanceInspector';
@@ -27,6 +38,11 @@ export function ScheduleTable({
   const series = useMemo(() => balanceSeries(s), [s]);
   const [selection, inspect] = useState<Selection>();
   const [linked, setLinked] = useState<Destination>();
+  const [compact, setCompact] = useState(false);
+  const body = useRef<HTMLTableSectionElement>(null);
+  const focus = useReviewFocus(
+    s.title + ' schedule · ' + (entity || 'Company Limited') + ' · ' + s.currency.slice(0, 3),
+  );
   const selectedRow = useRef<HTMLTableRowElement>(null);
   const [index, setIndex] = useState(0);
   const jump = useCallback(
@@ -58,20 +74,48 @@ export function ScheduleTable({
   const journal = table.title === 'Journal entries' || table.title === 'Buyer journal';
   const entries = table.title === 'Buyer journal' ? s.sale!.buyerJournal : s.journalEntries;
   const extra = details(s);
+  const hasDates = table.headers.length > 1 && /^\d\d-\w{3}-\d{4}$/.test(String(table.rows[0]?.[0]));
+  const hasInfo = !!(extra.length || s.modData || s.notes.length || s.upfront);
+  function switchTable(i: number) {
+    setLinked(undefined);
+    setIndex(i);
+  }
+  function printTable() {
+    const panel = focus.frame.ref.current!;
+    const details = panel.querySelector('details');
+    const collapsed = details && !details.open;
+    if (collapsed) details.open = true;
+    panel.setAttribute('data-print-table', '');
+    try {
+      window.print();
+    } finally {
+      panel.removeAttribute('data-print-table');
+      if (collapsed) details.open = false;
+    }
+  }
   return (
-    <section className="panel result-panel p-4 sm:p-6 mt-6">
-      <div className="flex flex-wrap gap-3 items-center justify-between">
-        <div>
+    <section {...focus.frame} className="panel result-panel mt-6" data-compact={compact}>
+      {focus.bar}
+      <div className="schedule-heading">
+        <div className="schedule-title">
+          <p className="note-label non-printable">
+            <Table2 size={15} aria-hidden />
+            {s.currency.slice(0, 3)} · {s.n}{' '}
+            {s.sale?.change?.kind === 'full' ? 'original periods' : s.n === 1 ? 'period' : 'periods'}
+          </p>
           <h2 className="text-xl font-bold">{s.title} schedule</h2>
           <p className="hint mt-1">
-            {entity || 'Company Limited'} · {s.currency.slice(0, 3)} · {s.n}{' '}
-            {s.sale?.change?.kind === 'full' ? 'original periods' : s.n === 1 ? 'period' : 'periods'}
+            {entity || 'Company Limited'}{' '}
+            <span className="hidden print:inline">
+              · {s.currency.slice(0, 3)} · {s.n} periods
+            </span>
             {!s.rentalRows && ' · ' + (s.rate * 100).toFixed(4) + '% per period'}
             {date && ' · Reporting ' + formatDisplayDate(date)}
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap non-printable">
-          <button type="button" className="secondary" onClick={() => window.print()}>
+        <div className="note-actions non-printable">
+          {focus.button}
+          <button type="button" className="secondary" onClick={printTable}>
             <Printer size={16} />
             Print table
           </button>
@@ -91,62 +135,94 @@ export function ScheduleTable({
             ))}
         </div>
       </div>
-      {!!extra.length && (
-        <dl className="mt-5 grid gap-4 grid-cols-2 md:grid-cols-4">
-          {extra.map(([label, value]) => (
-            <div className="min-w-0" key={label}>
-              <dt className="hint">{label}</dt>
-              <dd className="font-semibold mt-1 tabular-nums break-words">{formatNumber(value)}</dd>
-            </div>
+      {hasInfo && (
+        <details key={String(focus.active)} className="schedule-info" open={!focus.active}>
+          <summary className="non-printable">
+            Schedule details <ChevronDown size={15} aria-hidden />
+          </summary>
+          {!!extra.length && (
+            <dl className="schedule-metrics">
+              {extra.map(([label, value]) => (
+                <div className="min-w-0" key={label}>
+                  <dt className="hint">{label}</dt>
+                  <dd className="font-semibold mt-1 tabular-nums break-words">{formatNumber(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {s.modData?.scope === 1 ? (
+            <p className="notice mt-4">
+              The lease ended on {formatDisplayDate(s.modData.date)}. The final scheduled row shows the
+              balance immediately before termination. The termination journal clears both balances.
+            </p>
+          ) : (
+            s.modData && (
+              <p className="hint mt-4">
+                Last change on {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
+                period. The revised opening reflects the change and any advance payment. Open Changes to trace
+                each event.
+              </p>
+            )
+          )}
+          {!!s.upfront && (
+            <p className="hint mt-3">
+              The opening balance already excludes the first payment. Later advance payments are applied
+              before interest.
+            </p>
+          )}
+          {s.work && s.work.changes.length > 1 && (
+            <p className="hint mt-2">
+              Summary figures show the latest of {s.work.changes.length} changes. Earlier movements appear in
+              Changes.
+            </p>
+          )}
+          {s.notes.map((note) => (
+            <p className="notice mt-3" key={note}>
+              {note}
+            </p>
           ))}
-        </dl>
+        </details>
       )}
-      {s.modData?.scope === 1 ? (
-        <p className="notice mt-4">
-          The lease ended on {formatDisplayDate(s.modData.date)}. The final scheduled row shows the balance
-          immediately before termination. The termination journal clears both balances.
-        </p>
-      ) : (
-        s.modData && (
-          <p className="hint mt-4">
-            Last change on {formatDisplayDate(s.modData.date)} at {(s.modData.rate * 100).toFixed(4)}% per
-            period. The revised opening reflects the change and any advance payment. Open Changes to trace
-            each event.
-          </p>
-        )
-      )}
-      {!!s.upfront && (
-        <p className="hint mt-3">
-          The opening balance already excludes the first payment. Later advance payments are applied before
-          interest.
-        </p>
-      )}
-      {s.work && s.work.changes.length > 1 && (
-        <p className="hint mt-2">
-          Summary figures show the latest of {s.work.changes.length} changes. Earlier movements appear in
-          Changes.
-        </p>
-      )}
-      {s.notes.map((note) => (
-        <p className="notice mt-3" key={note}>
-          {note}
-        </p>
-      ))}
       <nav className="result-tabs non-printable" aria-label={s.title + ' tables'}>
         {grid.map((t, i) => (
-          <button
-            type="button"
-            key={t.title}
-            onClick={() => {
-              setLinked(undefined);
-              setIndex(i);
-            }}
-            aria-pressed={table === t}
-          >
+          <button type="button" key={t.title} onClick={() => switchTable(i)} aria-pressed={table === t}>
             {t.title}
           </button>
         ))}
       </nav>
+      <div className="table-tools non-printable">
+        <div className="table-identity">
+          <label className="table-choose">
+            <select
+              aria-label="Schedule table"
+              value={grid.indexOf(table)}
+              onChange={(e) => switchTable(Number(e.target.value))}
+            >
+              {grid.map((t, i) => (
+                <option key={t.title} value={i}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={15} aria-hidden />
+          </label>
+          <span>
+            {table.rows.length.toLocaleString('en-US')} {table.rows.length === 1 ? 'row' : 'rows'}
+          </span>
+          <button
+            type="button"
+            className="compact-toggle"
+            aria-label="Compact rows"
+            aria-pressed={compact}
+            onClick={() => setCompact((c) => !c)}
+            title="Compact rows"
+          >
+            <AlignJustify size={16} aria-hidden />
+            <span>Compact rows</span>
+          </button>
+        </div>
+        <TableFinder table={table} body={body} key={table.title + '-' + (linked?.row ?? '')} />
+      </div>
       <h3 className="hidden print:block font-semibold my-3">{table.title}</h3>
       {s.sale && (
         <p className="hint mb-3">
@@ -225,7 +301,15 @@ export function ScheduleTable({
               : null}
         </div>
       )}
-      <div className="sheet-wrap" role="region" tabIndex={0} aria-label={table.title} key={table.title}>
+      <ScrollColumns body={body} key={'columns' + table.title} />
+      <div
+        className="sheet-wrap"
+        role="region"
+        tabIndex={0}
+        aria-label={table.title}
+        key={table.title}
+        data-freeze={hasDates}
+      >
         <table className={table.title === 'Basis' ? 'sheet basis-sheet' : 'sheet'}>
           <thead>
             <tr>
@@ -233,16 +317,14 @@ export function ScheduleTable({
                 <th
                   key={h}
                   scope="col"
-                  className={
-                    i < 1 || h === 'Account' || h === 'Payment date' || h === 'Cash date' ? 'align-start' : ''
-                  }
+                  className={i < 1 || typeof table.rows[0]?.[i] === 'string' ? 'align-start' : ''}
                 >
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={body}>
             {table.rows.map((row, i) => {
               const entry = journal ? entries[i] : null;
               const groupStart = entry && entry.group !== entries[i - 1]?.group;

@@ -1,20 +1,15 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { LockKeyhole, ArrowRight, FileText, History } from 'lucide-react';
+import { useMemo, useState, useRef } from 'react';
+import { ArrowRight, FileText, History, X } from 'lucide-react';
 import { SignInButton } from './Account';
-import { blank, example, modes } from '@/lib/workspace';
-import { prepareDisclosure, comparison } from '@/lib/disclosures';
+import { modes } from '@/lib/workspace';
+import { prepareDisclosure } from '@/lib/disclosures';
+import { sampleLeases } from '@/lib/reviewExamples';
 import type { Mode } from '@/lib/types';
-import { formatNumber } from '@/lib/formatters';
-import { lesseeExample } from '@/lib/lesseeExamples';
-import { lessorExample } from '@/lib/lessorExamples';
-import { saleExample } from '@/lib/saleExamples';
+import type { Saved } from '@/lib/history';
+import HistoryBrowser from './HistoryBrowser';
+import DisclosureNote from './DisclosureNote';
 
-const labels = {
-  lessee: 'Head office',
-  lessor: 'Equipment portfolio',
-  saleandleaseback: 'Warehouse transfer',
-};
 export default function ReportAccess({
   history = false,
   onCalculator,
@@ -22,116 +17,89 @@ export default function ReportAccess({
   history?: boolean;
   onCalculator: (mode: Mode) => void;
 }) {
-  const [mode, select] = useState<Mode>('lessee');
-  const rows = useMemo(() => {
-    const draft = {
-      ...example(mode, blank()),
-      ...(mode === 'lessee'
-        ? lesseeExample('basic')
-        : mode === 'lessor'
-          ? lessorExample('basic')
-          : saleExample('fair')),
-      assetClass: mode === 'lessor' ? 'Equipment' : 'Property',
-      entityName: 'Orchard Limited',
-    };
-    const note = prepareDisclosure([{ mode, draft, id: 'sample' }], { date: '2027-12-31', compare: true });
-    const table = comparison(note).find(
-      (g) => g.title === (mode === 'lessor' ? 'Net investment · IFRS 16.93' : 'Lessee amounts · IFRS 16.53'),
-    )!;
-    return table.rows.filter(
-      ([k]) =>
-        [
-          'Interest expense',
-          'Lease liability',
-          'Net lease cash outflow',
-          'Sale and leaseback gain / (loss)',
-          'Opening net investment',
-          'Finance income',
-          'Rents applied',
-          'Closing net investment',
-        ].includes(k) &&
-        (mode === 'saleandleaseback' || !k.includes('leaseback')),
-    );
-  }, [mode]);
+  const [choice, select] = useState<Mode | 'combined'>('lessee');
+  const [selection, setSelection] = useState<Saved[]>([]);
+  const [yearCompare, compare] = useState(true);
+  const preview = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLElement>(null);
+  const note = useMemo(() => {
+    const rows = history
+      ? selection
+      : choice === 'combined'
+        ? sampleLeases
+        : [sampleLeases.find((s) => s.mode === choice)!];
+    if (rows.length) return prepareDisclosure(rows, { date: '2027-12-31', compare: yearCompare });
+  }, [choice, yearCompare, selection, history]);
+
+  function previewSelection(sources: Saved[]) {
+    setSelection(sources);
+    requestAnimationFrame(() => {
+      const target = sources.length ? preview.current : list.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'start' });
+    });
+  }
   const Icon = history ? History : FileText;
   return (
-    <section className="panel note-access">
-      <div>
-        <p className="note-label">
-          <LockKeyhole size={14} />
-          Private workspace
-        </p>
-        <h2>{history ? 'Calculation history' : 'Lease disclosures'}</h2>
-        <p className="muted">
+    <div className="sample-review">
+      <section ref={list} tabIndex={-1} className="panel note-pad sample-header">
+        <div className="note-heading">
+          <div>
+            <p className="note-label">
+              <Icon size={15} aria-hidden />
+              Example workspace
+            </p>
+            <h2>{history ? 'Calculation history' : 'Lease disclosures'}</h2>
+          </div>
+          <div className="note-actions">
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => onCalculator(choice === 'combined' ? 'lessee' : choice)}
+            >
+              Open calculator
+            </button>
+            <SignInButton>
+              <button className="primary" type="button">
+                Sign in <ArrowRight size={16} aria-hidden />
+              </button>
+            </SignInButton>
+          </div>
+        </div>
+        <p className="muted mt-2">
           {history
-            ? 'Find a saved lease by reference, reopen its schedule or combine contracts for one entity. Signed-in accounts keep the last ten calculations.'
-            : 'Compare reporting periods, review lease balances and maturities, then export the note and supporting calculations to Excel or PDF.'}
+            ? 'Try searching and combining four fictional leases. Sign in to manage your ten most recent calculations.'
+            : 'Explore a fictional portfolio. Sign in to prepare notes from your own leases and export them to Excel or PDF.'}
         </p>
-        <div className="note-actions mt-6">
-          <SignInButton>
-            <button className="primary">
-              Sign in <ArrowRight size={16} />
-            </button>
-          </SignInButton>
-          <button className="secondary" onClick={() => onCalculator(mode)}>
-            Open calculator
-          </button>
-        </div>
-        <p className="hint mt-4">
-          Guest inputs stay in this browser tab. The example uses fictional contracts.
-        </p>
-      </div>
-      <div className="note-example">
-        <p className="note-label">
-          <Icon size={16} />
-          Worked example
-        </p>
-        <div className="note-options" aria-label="Worked example">
-          {(Object.keys(modes) as Mode[]).map((m) => (
-            <button key={m} aria-pressed={mode === m} onClick={() => select(m)}>
-              {modes[m]}
-            </button>
-          ))}
-        </div>
-        <h3 className="font-semibold">{labels[mode]}</h3>
-        <p className="hint">Orchard Limited · USD</p>
         {history ? (
-          <dl className="mt-4">
-            {[
-              ['Reference', mode === 'lessee' ? 'OFF-001' : mode === 'lessor' ? 'EQ-002' : 'WH-003'],
-              ['Calculator', modes[mode]],
-              ['Commencement', '1 Jan 2026'],
-              ['Reporting date', '31 Dec 2027'],
-            ].map(([k, v]) => (
-              <div className="report-line" key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <HistoryBrowser saved={sampleLeases} onPrepare={previewSelection} />
         ) : (
-          <div className="note-scroll">
-            <table className="note-table">
-              <thead>
-                <tr>
-                  <th>Year ended</th>
-                  <th>31 Dec 2027</th>
-                  <th>31 Dec 2026</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([k, v, p]) => (
-                  <tr key={k}>
-                    <th scope="row">{k}</th>
-                    <td>{formatNumber(v)}</td>
-                    <td>{formatNumber(p)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="sample-controls">
+            <div className="note-options" role="group" aria-label="Worked example">
+              {([...Object.keys(modes), 'combined'] as (Mode | 'combined')[]).map((mode) => (
+                <button type="button" key={mode} aria-pressed={mode === choice} onClick={() => select(mode)}>
+                  {mode === 'combined' ? 'Combined' : modes[mode]}
+                </button>
+              ))}
+            </div>
+            <label className="change-toggle">
+              <input type="checkbox" checked={yearCompare} onChange={(e) => compare(e.target.checked)} />
+              Compare with prior year
+            </label>
           </div>
         )}
-      </div>
-    </section>
+      </section>
+      {note && (
+        <div ref={preview} tabIndex={-1} className="sample-report">
+          {history && (
+            <button type="button" className="secondary mt-5" onClick={() => previewSelection([])}>
+              <X size={16} aria-hidden />
+              Close preview
+            </button>
+          )}
+          <DisclosureNote key={history ? selection.map((s) => s.id).join('/') : choice} note={note} />
+        </div>
+      )}
+    </div>
   );
 }

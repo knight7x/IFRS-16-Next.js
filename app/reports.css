@@ -1,28 +1,13 @@
-.note-access,
 .note-pad {
   padding: clamp(18px, 3vw, 34px);
   overflow-wrap: anywhere;
 }
-.note-access {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(26px, 5vw, 70px);
-}
-.note-access h2,
 .note-pad h2 {
   font-size: clamp(1.35rem, 2.1vw, 1.75rem);
   font-weight: 690;
   letter-spacing: -0.035em;
   line-height: 1.2;
   margin-top: 8px;
-}
-.note-access h2 {
-  margin-bottom: 14px;
-}
-.note-access .muted {
-  line-height: 1.7;
-  max-width: 46ch;
 }
 .note-label,
 .note-chip {
@@ -43,7 +28,6 @@
   font-size: 0.85rem;
   border-radius: 7px;
 }
-.note-example,
 .note-box,
 .note-edit {
   min-width: 0;
@@ -240,7 +224,6 @@
   display: none;
 }
 @media (max-width: 860px) {
-  .note-access,
   .note-tools {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -271,7 +254,6 @@
     font-size: 0.71rem;
     white-space: normal;
   }
-  .note-example .note-table th:first-child,
   .note-block .note-table th:first-child {
     min-width: 6em;
   }
@@ -281,9 +263,6 @@
   }
 }
 @media print {
-  .note-access {
-    display: none;
-  }
   .note-pad {
     padding: 0;
   }

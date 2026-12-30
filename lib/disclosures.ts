@@ -82,6 +82,28 @@ export function comparison(note: Disclosure): ComparativeGroup[] {
   }
   return [...results.values()].map(({ book, title, rows }) => ({ book, title, rows: [...rows.values()] }));
 }
+// Reuse the note's grouping and rounding for each contributor. In particular, a
+// buyer and a seller can have the same account name in two different books.
+export function byLease(note: Disclosure, group: ComparativeGroup, label: string) {
+  const parts = new Map<string, { id: string; reference: string; current: number; prior: number }>();
+  for (const period of ['current', 'prior'] as const) {
+    for (const contract of note[period]?.contracts ?? []) {
+      const matching = contract.groups.filter((g) => g.book === group.book && g.title === group.title);
+      const item = addGroups(matching)[0]?.items.find(([name]) => name === label);
+      if (!item) continue;
+      const line = parts.get(contract.id) ?? {
+        id: contract.id,
+        reference: contract.reference,
+        current: 0,
+        prior: 0,
+      };
+      line[period] = item[1];
+      parts.set(contract.id, line);
+    }
+  }
+  return [...parts.values()];
+}
+
 function contract(source: Source, s: Schedule, from: string, date: string, i: number): Contract {
   const { work: w, sale, lessor } = s;
   const failed = s.classification === 'financing';

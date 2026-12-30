@@ -1,8 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { FileSpreadsheet, Printer, Files, History } from 'lucide-react';
-import { comparison, prepareDisclosure, type Disclosure } from '@/lib/disclosures';
-import { formatDisplayDate as display, formatNumber } from '@/lib/formatters';
+import { prepareDisclosure, type Disclosure } from '@/lib/disclosures';
+import DisclosureNote from './DisclosureNote';
 import { reference, currencyCode, type Source } from '@/lib/history';
 import { modes } from '@/lib/workspace';
 import type { Mode } from '@/lib/types';
@@ -59,13 +59,15 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
   const outcome = useMemo(() => {
     if (!ready) return;
     try {
-      const data = prepareDisclosure(sources, { date, from, compare });
-      return { data: { ...data, entity: entity.trim() || data.entity } };
+      return { data: prepareDisclosure(sources, { date, from, compare }) };
     } catch (e) {
       return { error: e instanceof Error ? e.message : 'Review the reporting period.' };
     }
-  }, [sources, date, from, compare, ready, entity]);
-  const data = outcome?.data;
+  }, [sources, date, from, compare, ready]);
+  const data = useMemo(
+    () => outcome?.data && { ...outcome.data, entity: entity.trim() || outcome.data.entity },
+    [entity, outcome],
+  );
   async function excel(note: Disclosure) {
     setDownloading(true);
     setExportError('');
@@ -139,6 +141,11 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             setReady(true);
+            requestAnimationFrame(() => {
+              const note = document.querySelector<HTMLElement>('#printable-disclosures .note-paper');
+              note?.focus({ preventScroll: true });
+              note?.scrollIntoView({ block: 'start' });
+            });
           }}
         >
           <div className="note-tools">
@@ -217,129 +224,7 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
           </p>
         )}
       </section>
-      {data && <Note note={data} narrative={narrative} setNarrative={setNarrative} />}
+      {data && <DisclosureNote note={data} narrative={narrative} setNarrative={setNarrative} />}
     </div>
-  );
-}
-
-function Note({
-  note,
-  narrative,
-  setNarrative,
-}: {
-  note: Disclosure;
-  narrative: string;
-  setNarrative: (s: string) => void;
-}) {
-  const { current, prior } = note;
-  const groups = comparison(note);
-  const books = Array.from(new Set(groups.map((g) => g.book)));
-  const periods = prior ? [current, prior] : [current];
-  const warnings = periods.flatMap((p) =>
-    p.contracts.flatMap((c) => c.warnings.map((t) => display(p.date) + ' · ' + c.reference + ' — ' + t)),
-  );
-  return (
-    <article className="panel note-pad note-paper mt-5">
-      <div className="note-heading">
-        <div>
-          <p className="note-label">Notes to the financial statements</p>
-          <h2>{note.entity}</h2>
-        </div>
-        <span className="note-chip">{note.currency} · Draft for review</span>
-      </div>
-      <p className="font-semibold mt-3">
-        Leases · {display(current.from)} – {display(current.date)}
-      </p>
-      {prior && (
-        <p className="hint mt-1">
-          Comparative period · {display(prior.from)} – {display(prior.date)}
-        </p>
-      )}
-      <p className="hint mt-2">
-        The summary repeats amounts from the detailed tables. Keep buyer and seller amounts separate.
-      </p>
-      {periods.some((p) => p.estimated) && (
-        <p role="alert" className="notice mt-4">
-          Includes estimated variable payments. Review the affected contracts and replace forecasts before
-          reporting.
-        </p>
-      )}
-      <section className="note-box">
-        <h3>Lease register</h3>
-        {current.contracts.map((c) => (
-          <div className="note-register" key={c.id}>
-            <div>
-              <strong>{c.reference}</strong>
-              <p className="hint">
-                {c.title} · {c.asset} · {display(c.start)}
-              </p>
-            </div>
-            <span className="hint">{c.status}</span>
-          </div>
-        ))}
-      </section>
-      {!groups.length && (
-        <p className="notice mt-4">
-          No selected lease has commenced or generated a prepayment at these dates.
-        </p>
-      )}
-      {books.map((book) => (
-        <section key={book} className="note-book">
-          <h3>{book}</h3>
-          <div className="note-grid">
-            {groups
-              .filter((g) => g.book === book)
-              .map((g) => (
-                <section key={g.title} className="note-block print-card">
-                  <h4>{g.title}</h4>
-                  <div className="note-scroll" tabIndex={0} role="region" aria-label={g.title}>
-                    <table className="note-table">
-                      <thead>
-                        <tr>
-                          <th>{note.currency}</th>
-                          <th>{display(current.date)}</th>
-                          {prior && <th>{display(prior.date)}</th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {g.rows.map(([label, value, previous]) => (
-                          <tr key={label}>
-                            <th scope="row">{label}</th>
-                            <td>{formatNumber(value)}</td>
-                            {prior && <td>{formatNumber(previous)}</td>}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              ))}
-          </div>
-        </section>
-      ))}
-      <section className="note-box">
-        <h3>Review before reporting</h3>
-        <ul className="hint list-disc pl-5 space-y-2 mt-3">
-          {[...new Set([...warnings, ...note.review])].map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        <label className="field block mt-5 non-printable">
-          Entity-specific notes
-          <textarea
-            className="mt-2"
-            rows={4}
-            maxLength={6000}
-            placeholder="Describe leasing activities, options, risks and significant judgements."
-            value={narrative}
-            onChange={(e) => setNarrative(e.target.value)}
-          />
-          <small>
-            Included in Excel and print. Export before leaving this report. Notes are not saved to History.
-          </small>
-        </label>
-        {narrative.trim() && <p className="note-print">{narrative}</p>}
-      </section>
-    </article>
   );
 }

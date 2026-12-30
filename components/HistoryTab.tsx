@@ -1,19 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, FileSpreadsheet, Files, Pencil, Trash2, Search, FileText } from 'lucide-react';
+import { ArrowUpRight, FileSpreadsheet, Files, Pencil, Trash2 } from 'lucide-react';
 import { deleteCalculation, getCalculations, renameCalculation } from '@/app/actions';
-import {
-  filterHistory,
-  savedSource,
-  reference,
-  startDate,
-  currencyCode,
-  selectionIssue,
-  type Source,
-  type Saved,
-} from '@/lib/history';
-import { formatDisplayDate as display } from '@/lib/formatters';
-import { modes } from '@/lib/workspace';
+import { savedSource, currencyCode, type Source, type Saved } from '@/lib/history';
+import HistoryBrowser from './HistoryBrowser';
 import type { Mode } from '@/lib/types';
 import { useUser } from './Account';
 import ReportAccess from './ReportAccess';
@@ -31,10 +21,6 @@ function Records({ onLoad, onCalculator }: Props) {
   const [rows, setRows] = useState<Row[]>();
   const [failed, setFailed] = useState(false);
   const [retry, reload] = useState(0);
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('');
-  const [order, setOrder] = useState('latest');
-  const [ids, select] = useState<string[]>([]);
   const [edit, setEdit] = useState<{ id: number; action: 'rename' | 'delete' }>();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,7 +42,6 @@ function Records({ onLoad, onCalculator }: Props) {
   function refresh() {
     setFailed(false);
     setRows(undefined);
-    select([]);
     setEdit(undefined);
     setError('');
     setMessage('');
@@ -82,7 +67,6 @@ function Records({ onLoad, onCalculator }: Props) {
               r.id !== id ? r : { ...r, inputs: { ...(r.inputs as object), leaseReference: next } },
             ),
       );
-      if (action === 'delete') select((prev) => prev.filter((k) => k !== String(id)));
       setMessage(action === 'delete' ? 'Saved calculation deleted.' : 'Lease reference updated.');
       setEdit(undefined);
     } catch {
@@ -143,9 +127,6 @@ function Records({ onLoad, onCalculator }: Props) {
   }
   const parsed = rows?.map((r) => ({ r, s: savedSource(r) })) ?? [];
   const saved = parsed.map((p) => p.s).filter((s): s is Saved => !!s);
-  const chosen = saved.filter((s) => ids.includes(s.id));
-  const issue = chosen.length ? selectionIssue(chosen) : '';
-  const visible = filterHistory(saved, search, filter, order);
   function request(id: number, action: 'delete' | 'rename', value = '') {
     setEdit({ id, action });
     setName(value);
@@ -153,7 +134,7 @@ function Records({ onLoad, onCalculator }: Props) {
     setError('');
   }
   return (
-    <section className="panel note-pad">
+    <section className="panel note-pad history-panel">
       <div className="note-heading">
         <div>
           <p className="note-label">
@@ -165,8 +146,8 @@ function Records({ onLoad, onCalculator }: Props) {
         {!!rows?.length && <span className="note-chip">{rows.length} of 10 saved</span>}
       </div>
       <p className="muted mt-2">
-        Your ten most recent calculations. Opening a lease recalculates its original inputs with the current
-        engine.
+        Open a saved lease to recalculate it, or select leases for a combined note. History keeps your ten
+        most recent calculations.
       </p>
       {failed ? (
         <div role="alert" className="notice">
@@ -189,167 +170,67 @@ function Records({ onLoad, onCalculator }: Props) {
         </div>
       ) : (
         <>
-          <div className="note-tools">
-            <label className="field">
-              <span className="flex gap-2 items-center">
-                <Search size={15} />
-                Search history
-              </span>
-              <input
-                type="search"
-                placeholder="Reference, entity or currency"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            <label className="field">
-              Calculator
-              <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-                <option value="">All calculators</option>
-                {Object.entries(modes).map(([key, text]) => (
-                  <option key={key} value={key}>
-                    {text}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Sort by
-              <select value={order} onChange={(e) => setOrder(e.target.value)}>
-                <option value="latest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="entity">Entity name</option>
-                <option value="date">Reporting date</option>
-              </select>
-            </label>
-          </div>
-          <div className="note-select">
-            <div className="min-w-0">
-              <strong aria-live="polite">
-                {chosen.length ? chosen.length + ' selected' : 'Combined disclosures'}
-              </strong>
-              <p className="hint">
-                {chosen.length
-                  ? chosen.map(reference).join(' · ')
-                  : 'Select one version of each lease for the same entity and currency.'}
-              </p>
-              {issue && (
-                <p role="alert" className="mt-1 text-sm font-semibold">
-                  {issue}
-                </p>
-              )}
-            </div>
-            <div className="note-actions">
-              {chosen.length > 0 && (
-                <button className="plain-button" onClick={() => select([])}>
-                  Clear selection
-                </button>
-              )}
-              <button
-                className="primary"
-                disabled={!chosen.length || !!issue || busy}
-                onClick={() => onLoad(chosen, 'disclosures')}
-              >
-                <FileText size={16} />
-                Prepare disclosures
-              </button>
-            </div>
-          </div>
-          {error && (
-            <div role="alert" className="notice">
-              {error}{' '}
-              <button className="secondary" onClick={refresh}>
-                Refresh
-              </button>
-            </div>
-          )}
-          {!visible.length && saved.length > 0 && (
-            <div className="py-5">
-              No matches.{' '}
-              <button
-                className="guide-link"
-                onClick={() => {
-                  setFilter('');
-                  setSearch('');
-                }}
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
-          {visible.map((s) => {
-            const { id, draft: d, mode } = s;
-            const title = reference(s);
-            return (
-              <article key={id} className="note-record" data-selected={ids.includes(id)}>
-                <div className="note-heading">
-                  <div className="flex gap-3 items-start min-w-0">
-                    <input
-                      type="checkbox"
-                      className="mt-1"
-                      aria-label={'Select ' + title}
-                      checked={ids.includes(id)}
-                      onChange={(e) => select(e.target.checked ? [...ids, id] : ids.filter((n) => n !== id))}
-                    />
-                    <div className="min-w-0">
-                      <h3 className="font-semibold">{title}</h3>
-                      <p className="muted text-sm mt-1">
-                        {d.entityName || 'Company Limited'} · {modes[mode]} ·{' '}
-                        {currencyCode(d) || 'Review currency'}
-                      </p>
-                      <p className="hint mt-1">
-                        {display(startDate(s)) || 'Review date'} ·{' '}
-                        {d.reportingDate ? 'Report ' + display(d.reportingDate) : 'No report date'}
-                      </p>
-                      <p className="hint mt-1">
-                        Saved{' '}
-                        {new Date(s.createdAt).toLocaleString(undefined, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="note-actions">
-                    <button
-                      disabled={busy}
-                      className="secondary note-icon"
-                      aria-label={'Rename ' + title}
-                      title="Rename reference"
-                      onClick={() => request(+id, 'rename', d.leaseReference || '')}
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      disabled={busy}
-                      className="secondary note-icon"
-                      aria-label={'Delete ' + title}
-                      title="Delete saved calculation"
-                      onClick={() => request(+id, 'delete')}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                    <button
-                      disabled={busy || !currencyCode(d)}
-                      className="secondary"
-                      onClick={() => onLoad([s], 'excel')}
-                    >
-                      <FileSpreadsheet size={16} />
-                      Excel
-                    </button>
-                    <button disabled={busy} className="secondary" onClick={() => onLoad([s], 'disclosures')}>
-                      Disclosures
-                    </button>
-                    <button disabled={busy} className="primary" onClick={() => onLoad([s], 'open')}>
-                      Open
-                      <ArrowUpRight size={15} />
-                    </button>
-                  </div>
+          <HistoryBrowser
+            saved={saved}
+            busy={busy}
+            onPrepare={(chosen) => onLoad(chosen, 'disclosures')}
+            actions={(s, title) => {
+              const { id, draft: d } = s;
+              return (
+                <div className="note-actions">
+                  <button
+                    disabled={busy}
+                    className="secondary note-icon"
+                    aria-label={'Rename ' + title}
+                    title="Rename reference"
+                    onClick={() => request(+id, 'rename', d.leaseReference || '')}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                  <button
+                    disabled={busy}
+                    className="secondary note-icon"
+                    aria-label={'Delete ' + title}
+                    title="Delete saved calculation"
+                    onClick={() => request(+id, 'delete')}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                  <button
+                    disabled={busy || !currencyCode(d)}
+                    className="secondary"
+                    onClick={() => onLoad([s], 'excel')}
+                  >
+                    <FileSpreadsheet size={16} />
+                    Excel
+                  </button>
+                  <button disabled={busy} className="secondary" onClick={() => onLoad([s], 'disclosures')}>
+                    Disclosures
+                  </button>
+                  <button disabled={busy} className="primary" onClick={() => onLoad([s], 'open')}>
+                    Open
+                    <ArrowUpRight size={15} />
+                  </button>
                 </div>
-                {editor(+id, title)}
-              </article>
-            );
-          })}
+              );
+            }}
+            editor={editor}
+            status={
+              <>
+                {error && (
+                  <div role="alert" className="notice">
+                    {error}{' '}
+                    <button className="secondary" onClick={refresh}>
+                      Refresh
+                    </button>
+                  </div>
+                )}
+                <p role="status" className="hint">
+                  {message}
+                </p>
+              </>
+            }
+          />
           {parsed
             .filter((p) => !p.s)
             .map(({ r }) => (
@@ -363,9 +244,11 @@ function Records({ onLoad, onCalculator }: Props) {
             ))}
         </>
       )}
-      <p role="status" className="hint">
-        {message}
-      </p>
+      {!rows?.length && (
+        <p role="status" className="hint">
+          {message}
+        </p>
+      )}
     </section>
   );
 }
