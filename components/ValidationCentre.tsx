@@ -159,6 +159,9 @@ function ComparisonRow({ item, interactive }: { item: Comparison; interactive: b
             </tbody>
           </table>
           <div className="bench-actions non-printable">
+            <Link prefetch={false} className="guide-link" href={item.path}>
+              <BookOpen size={16} aria-hidden /> View workings
+            </Link>
             {interactive ? <CopyLink id={item.id} /> : <a href={'#' + item.id}>Case link</a>}
             <Link
               href={exampleURL(item)}
@@ -180,7 +183,11 @@ function ScheduleRow({ item }: { item: ValidationReport['examples'][number] }) {
     <li className="bench-schedule">
       <div className="bench-title">
         <small>{modes[item.mode]}</small>
-        <strong>{item.label}</strong>
+        <strong>
+          <Link className="bench-read" prefetch={false} href={item.path}>
+            {item.label}
+          </Link>
+        </strong>
       </div>
       <span>
         {item.rows} rows <span aria-hidden>·</span> {item.entries} entries

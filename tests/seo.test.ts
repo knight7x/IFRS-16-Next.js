@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { directory, examplePath } from '../lib/examples/directory';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import robots from '../app/robots';
@@ -15,6 +16,7 @@ test('the sitemap advertises a single HTTPS origin and public, static routes onl
     '/capabilities/auditors',
     '/capabilities/banks',
     '/capabilities/students',
+    '/examples',
     '/legal/cookies',
     '/legal/privacy',
     '/legal/terms',
@@ -30,8 +32,10 @@ test('the sitemap advertises a single HTTPS origin and public, static routes onl
     sitemap()
       .map(({ url }) => url)
       .sort(),
-    expected.map((path) => siteOrigin + path),
+    [...expected, ...directory.map(examplePath)].sort().map((path) => siteOrigin + path),
   );
+  assert.equal(new Set(sitemap().map((item) => item.url)).size, 66);
+  assert.ok(existsSync('app/examples/[slug]/page.tsx'));
   for (const path of expected) {
     assert.ok(existsSync('app' + (path === '/' ? '' : path) + '/page.tsx'), path);
   }

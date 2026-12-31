@@ -11,6 +11,7 @@ const resources = [
   {
     label: 'Guides',
     links: [
+      ['Worked examples', '/examples'],
       ['Calculator guide', '/resources/documentation'],
       ['Standards guide', '/resources/standards-guide'],
       ['IFRS 16 overview', '/standards/ifrs-16'],
@@ -138,7 +139,13 @@ export default function Header() {
         type="button"
         className="nav-item"
         data-current={
-          groups.some((group) => group.links.some(([, href]) => href.split('?')[0] === pathname)) || undefined
+          groups.some((group) =>
+            group.links.some(
+              ([, href]) =>
+                href.split('?')[0] === pathname ||
+                (href === '/examples' && pathname.startsWith('/examples/')),
+            ),
+          ) || undefined
         }
         aria-expanded={menu === name}
         aria-controls={name + '-links'}

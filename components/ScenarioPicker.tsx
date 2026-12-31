@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Search, X, ArrowLeft, Files } from 'lucide-react';
 import { hasTerms, matchesScenario, scenarios, type Scenario } from '@/lib/scenarios';
@@ -142,10 +143,14 @@ export default function ScenarioPicker({ mode, drafts, initial, onPick, onClose 
                 </p>
               )}
             </div>
-            <p className="case-foot hint" role="status">
-              {list.length} {list.length === 1 ? 'example' : 'examples'} · Loading a case leaves your saved
-              history unchanged.
-            </p>
+            <div className="case-foot hint">
+              <span role="status">
+                {list.length} {list.length === 1 ? 'example' : 'examples'}
+              </span>
+              <Link className="guide-link" href="/examples" prefetch={false} onClick={onClose}>
+                Read the worked examples <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            </div>
           </>
         )}
       </div>

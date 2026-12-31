@@ -1,4 +1,5 @@
-import { benchmarks } from './benchmarks';
+import { examplePath } from './examples/directory';
+import { benchmarks, compareReadings } from './benchmarks';
 import { scenarios, scenarioDraft, type Scenario } from './scenarios';
 import { run } from './workspace';
 import type { AmortizationRow, JournalEntry, RentalRow, Schedule } from './types';
@@ -91,20 +92,12 @@ export function validationReport() {
     const schedule = run(sample.mode, scenarioDraft(sample));
     const id = presetId(sample);
     schedules.set(id, schedule);
-    return { ...sample, id, ...checkSchedule(schedule) };
+    return { ...sample, id, path: examplePath(sample), ...checkSchedule(schedule) };
   });
-  const comparisons = benchmarks.map(({ read, ...source }) => {
-    const schedule = schedules.get(presetId(source));
-    if (!schedule) throw new Error('No calculator preset for ' + source.id);
-    const readings = read(schedule).map(([label, published, actual]) => {
-      if (actual === undefined || !Number.isFinite(actual) || !Number.isSafeInteger(published)) {
-        throw new Error('Missing or invalid amount for ' + source.id + ' / ' + label);
-      }
-      // Compare full precision with the source's whole units, independently
-      // of the two decimal places that will be printed in the browser.
-      return { label, published, actual, difference: Math.round(actual) - published };
-    });
-    return { ...source, readings, differences: readings.filter((r) => r.difference !== 0).length };
+  const comparisons = benchmarks.map((benchmark) => {
+    const schedule = schedules.get(presetId(benchmark));
+    if (!schedule) throw new Error('No calculator preset for ' + benchmark.id);
+    return { ...compareReadings(benchmark, schedule), path: examplePath(benchmark) };
   });
   return {
     comparisons,

@@ -270,3 +270,15 @@ export const benchmarks: Benchmark[] = [
     };
   }),
 ];
+
+export function compareReadings({ read, ...source }: Benchmark, schedule: Schedule) {
+  const readings = read(schedule).map(([label, published, actual]) => {
+    if (actual === undefined || !Number.isFinite(actual) || !Number.isSafeInteger(published)) {
+      throw new Error('Missing or invalid amount for ' + source.id + ' / ' + label);
+    }
+    // Compare full precision with the source's whole units, independently
+    // of the two decimal places that will be printed in the browser.
+    return { label, published, actual, difference: Math.round(actual) - published };
+  });
+  return { ...source, readings, differences: readings.filter((r) => r.difference !== 0).length };
+}

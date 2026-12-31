@@ -312,6 +312,15 @@
 .bench-schedule {
   grid-template-columns: minmax(0, 1fr) minmax(160px, 23%) 125px 68px;
 }
+.bench-read {
+  text-decoration: underline;
+  text-decoration-color: var(--input-border);
+  text-underline-offset: 3px;
+}
+.bench-read:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
 .bench-schedule p {
   grid-column: 1/-1;
   color: var(--attention);

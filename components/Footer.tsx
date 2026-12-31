@@ -14,6 +14,7 @@ const columns = [
   {
     title: 'Resources',
     links: [
+      ['Worked examples', '/examples'],
       ['Documentation', '/resources/documentation'],
       ['Community', '/community/discussions'],
     ],

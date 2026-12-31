@@ -10,6 +10,11 @@ const pages = {
     description:
       'Free IFRS 16 lease calculator for finance teams and auditors. Check lease liabilities, right-of-use assets, interest and journal entries without signing in.',
   },
+  '/examples': {
+    title: 'IFRS 16 Worked Examples and Journal Entries',
+    description:
+      'Search IFRS 16 worked examples for lessees, lessors and sale and leaseback. Trace cash flows, journal entries and balances, then open the case in the calculator.',
+  },
   '/validation': {
     title: 'IFRS 16 Calculation Validation Centre',
     description:
@@ -97,6 +102,10 @@ export const publicPaths = Object.keys(pages) as PublicPath[];
 
 export function publicMetadata(path: PublicPath): Metadata {
   const { title, description } = pages[path];
+  return pageMetadata(path, title, description);
+}
+
+export function pageMetadata(path: string, title: string, description: string): Metadata {
   const url = new URL(path, siteOrigin).href;
   const image = {
     url: siteOrigin + '/lease-accounting.png',
