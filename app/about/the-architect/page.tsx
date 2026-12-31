@@ -1,10 +1,7 @@
 import { ReadingPage } from '@/components/ReadingPage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'About the Architect | LeaseAccounting.software',
-  description:
-    'A CA Finalist at ICAP built LeaseAccounting.software during CFAP exam preparation to check IFRS 16 schedules and journals.',
-};
+export const metadata = publicMetadata('/about/the-architect');
 
 export default function TheArchitectPage() {
   return (

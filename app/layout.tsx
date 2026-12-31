@@ -16,11 +16,15 @@ import GlassWaves from '@/components/GlassWaves';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { ConnectedAccount } from '@/components/Account';
+import { siteName, siteOrigin } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'IFRS 16 Lease Calculator | LeaseAccounting',
-  description:
-    'Calculate lease liabilities, right-of-use assets, lessor income and sale and leaseback entries. Review dated schedules and reporting extracts.',
+  metadataBase: new URL(siteOrigin),
+  applicationName: siteName,
+  title: siteName,
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

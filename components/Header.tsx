@@ -139,19 +139,18 @@ export default function Header() {
           groups.some((group) => group.links.some(([, href]) => href.split('?')[0] === pathname)) || undefined
         }
         aria-expanded={menu === name}
-        aria-controls={menu === name ? name + '-links' : undefined}
+        aria-controls={name + '-links'}
         onClick={() => setMenu(menu === name ? undefined : name)}
       >
         {name} <ChevronDown size={16} aria-hidden />
       </button>
-      {menu === name && (
-        <div
-          id={name + '-links'}
-          className={'panel nav-popup ' + (name === 'Resources' ? 'resource-links' : 'feedback-links')}
-        >
-          {showLinks(groups)}
-        </div>
-      )}
+      <div
+        id={name + '-links'}
+        hidden={menu !== name}
+        className={'panel nav-popup ' + (name === 'Resources' ? 'resource-links' : 'feedback-links')}
+      >
+        {showLinks(groups)}
+      </div>
     </div>
   );
 

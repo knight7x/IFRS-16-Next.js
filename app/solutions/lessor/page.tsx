@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Lessor accounting under IFRS 16 | LeaseAccounting',
-  description:
-    'Choose the appropriate classification at inception. The finance lease schedule measures the receivable. The operating lease schedule tracks rent and depreciation.',
-};
+export const metadata = publicMetadata('/solutions/lessor');
 
 export default function Page() {
   return (

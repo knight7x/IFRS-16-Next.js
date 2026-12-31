@@ -42,7 +42,11 @@ export default function Footer() {
         <div className="footer-main">
           <div className="footer-brand">
             <Wordmark />
-            <p>IFRS 16 calculation tools for finance teams, auditors and accounting students.</p>
+            <p>
+              Build IFRS 16 schedules and journal entries for <Link href="/solutions/lessee">lessees</Link>,{' '}
+              <Link href="/solutions/lessor">lessors</Link> and{' '}
+              <Link href="/solutions/sale-and-leaseback">sale and leaseback transactions</Link>.
+            </p>
           </div>
           <nav aria-label="Footer" className="footer-links">
             {columns.map(({ title, links }) => (

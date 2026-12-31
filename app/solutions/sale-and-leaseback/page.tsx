@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Sale and leaseback accounting | LeaseAccounting',
-  description:
-    'Start with the IFRS 15 control assessment. Your conclusion determines whether the seller-lessee recognises a disposal or records financing.',
-};
+export const metadata = publicMetadata('/solutions/sale-and-leaseback');
 
 export default function Page() {
   return (

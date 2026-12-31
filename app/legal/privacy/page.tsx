@@ -1,9 +1,7 @@
 import { PolicyPage } from '@/components/ReadingPage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Privacy Policy | LeaseAccounting.software',
-  description: 'Privacy Policy for LeaseAccounting.software.',
-};
+export const metadata = publicMetadata('/legal/privacy');
 
 export default function PrivacyPolicyPage() {
   return (

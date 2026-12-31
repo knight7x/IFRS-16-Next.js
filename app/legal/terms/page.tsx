@@ -1,9 +1,7 @@
 import { PolicyPage } from '@/components/ReadingPage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Terms of Use | LeaseAccounting.software',
-  description: 'Terms of Use for LeaseAccounting.software.',
-};
+export const metadata = publicMetadata('/legal/terms');
 
 export default function TermsOfUsePage() {
   return (

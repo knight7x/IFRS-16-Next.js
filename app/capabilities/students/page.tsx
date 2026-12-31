@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Practise IFRS 16 calculations | LeaseAccounting',
-  description:
-    'Check your exam workings by comparing the payment dates, asset cost and journal entries one step at a time.',
-};
+export const metadata = publicMetadata('/capabilities/students');
 
 export default function Page() {
   return (

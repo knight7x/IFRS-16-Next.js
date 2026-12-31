@@ -1,11 +1,9 @@
 import { Bug, Building2, Lightbulb, Calculator } from 'lucide-react';
 import { ContactEmail, SitePage, TopicList } from '@/components/SitePage';
 import { feedbackTopics } from '@/lib/feedbackTopics';
-export const metadata = {
-  title: 'Contact | LeaseAccounting.software',
-  description:
-    'Contact the LeaseAccounting.software team. Report calculation errors, request features, or communicate findings about IFRS 16 compliance.',
-};
+import { publicMetadata } from '@/lib/seo';
+
+export const metadata = publicMetadata('/about/contact');
 
 export default function ContactPage() {
   const icons = { findings: Calculator, bug: Bug, feature: Lightbulb, business: Building2 };

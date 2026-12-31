@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { PolicyPage } from '@/components/ReadingPage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Cookies Policy | LeaseAccounting.software',
-  description: 'Cookies Policy for LeaseAccounting.software.',
-};
+export const metadata = publicMetadata('/legal/cookies');
 
 export default function CookiesPolicyPage() {
   return (

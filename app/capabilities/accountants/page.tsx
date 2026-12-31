@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Prepare lease entries for the close | LeaseAccounting',
-  description:
-    'Use the payment schedule to reconcile lease interest, cash paid and the right-of-use carrying amount for one contract.',
-};
+export const metadata = publicMetadata('/capabilities/accountants');
 
 export default function Page() {
   return (

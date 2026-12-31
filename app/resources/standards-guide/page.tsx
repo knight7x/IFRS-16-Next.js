@@ -1,10 +1,7 @@
 import { ReadingPage } from '@/components/ReadingPage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'IFRS 16 Leases — Complete Standards Guide | LeaseAccounting.software',
-  description:
-    'A practical guide to IFRS 16 Leases. Scope, recognition criteria, measurement, lessee and lessor accounting, sale and leaseback, disclosures, and key definitions.',
-};
+export const metadata = publicMetadata('/resources/standards-guide');
 
 export default function StandardsGuidePage() {
   return (

@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Branch leases and finance receivables | LeaseAccounting',
-  description:
-    'Review a branch property as lessee or an equipment contract as finance lessor. Each calculation covers one contract.',
-};
+export const metadata = publicMetadata('/capabilities/banks');
 
 export default function Page() {
   return (

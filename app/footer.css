@@ -69,6 +69,7 @@
 .site-footer a:hover {
   color: var(--accent);
 }
+.footer-brand p a,
 .footer-links a:hover,
 .footer-base a:hover,
 .storage-note a {

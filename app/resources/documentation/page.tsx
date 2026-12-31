@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Calculator guide | LeaseAccounting',
-  description:
-    'Start with a worked example or enter your own contract. A live preview appears once the required fields are valid. Choose Calculate schedule for the dated tables.',
-};
+export const metadata = publicMetadata('/resources/documentation');
 
 export default function Page() {
   return (

@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Review a lease schedule | LeaseAccounting',
-  description:
-    'Recalculate a contract independently and identify the assumptions behind the reported balance.',
-};
+export const metadata = publicMetadata('/capabilities/auditors');
 
 export default function Page() {
   return (

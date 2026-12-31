@@ -1,10 +1,7 @@
 import Guide from '@/components/Guide';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Lessee accounting under IFRS 16 | LeaseAccounting',
-  description:
-    'Calculate the liability for unpaid lease payments, then build the right-of-use asset and a dated journal for each period.',
-};
+export const metadata = publicMetadata('/solutions/lessee');
 
 export default function Page() {
   return (

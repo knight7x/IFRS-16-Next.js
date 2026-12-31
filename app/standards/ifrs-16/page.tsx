@@ -1,9 +1,7 @@
 import { SitePage, ActionLink, TopicList } from '@/components/SitePage';
+import { publicMetadata } from '@/lib/seo';
 
-export const metadata = {
-  title: 'IFRS 16 Leases Standard Overview | LeaseAccounting.software',
-  description: 'An overview of lease recognition, measurement, presentation, and disclosure.',
-};
+export const metadata = publicMetadata('/standards/ifrs-16');
 
 export default function IFRS16StandardOverviewPage() {
   const topics = [
