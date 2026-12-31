@@ -10,8 +10,8 @@ export default function ContactPage() {
   return (
     <SitePage
       group="About"
-      title="Get in touch"
-      intro="Choose a topic to open the right form, or email us directly."
+      title="Contact LeaseAccounting"
+      intro="Report a difference in a schedule, ask about using the calculator in your practice or suggest a feature. Use sample figures and leave out client details."
       action={<ContactEmail />}
     >
       <TopicList

@@ -12,6 +12,7 @@ import './inspection.css';
 import './review.css';
 import './site.css';
 import './dashboard.css';
+import './practice.css';
 import GlassWaves from '@/components/GlassWaves';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';

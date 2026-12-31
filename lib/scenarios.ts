@@ -10,6 +10,12 @@ const make = { lessee: lesseeExample, lessor: lessorExample, saleandleaseback: s
 export const scenarios = (Object.keys(catalog) as Mode[]).flatMap((mode) =>
   Object.entries(catalog[mode]).map(([key, label]): Scenario => ({ mode, key, label })),
 );
+// An example link can open a confirmation, never write to a draft on its own.
+export function linkedScenario(params: URLSearchParams) {
+  const key = params.get('example');
+  return scenarios.find((s) => s.mode === params.get('tab') && s.key === key);
+}
+
 export const starter: Record<Mode, Scenario> = {
   lessee: scenarios.find((s) => s.mode === 'lessee' && s.key === 'basic')!,
   lessor: scenarios.find((s) => s.mode === 'lessor' && s.key === 'basic')!,

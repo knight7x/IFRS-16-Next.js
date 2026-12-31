@@ -6,9 +6,9 @@ export const metadata = publicMetadata('/capabilities/auditors');
 export default function Page() {
   return (
     <Guide
-      group="Capabilities"
-      title={'Review a lease schedule'}
-      intro={'Recalculate a contract independently and identify the assumptions behind the reported balance.'}
+      group="Audit firms"
+      title="Review a client’s lease schedule"
+      intro={'Recalculate a lease from the signed contract. Compare the schedule with the client’s records and investigate the first period where the figures differ.'}
       mode="lessee"
       reference={'IFRS 16, paragraphs 18–21, 26–28, 36–46 and 51–60.'}
       sections={[
@@ -22,7 +22,7 @@ export default function Page() {
         ],
         [
           'Reconcile the balance',
-          'Trace the opening amount to unpaid cash flows. Add interest, deduct settled payments and inspect the final settlement. Compare a modification with the carrying amounts immediately before the change.',
+          'Start with unpaid lease payments at commencement. For each period, reconcile the opening liability, interest, payments and any remeasurement to the closing balance. If a lease changes, compare the carrying amounts immediately before and after the effective date.',
         ],
         [
           'Review the extract',

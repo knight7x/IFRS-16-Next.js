@@ -5,13 +5,20 @@ import { hasTerms, matchesScenario, scenarios, type Scenario } from '@/lib/scena
 import { modes, type Draft } from '@/lib/workspace';
 import type { Mode } from '@/lib/types';
 
-type Props = { mode: Mode; drafts: Record<Mode, Draft>; onPick: (s: Scenario) => void; onClose: () => void };
-export default function ScenarioPicker({ mode, drafts, onPick, onClose }: Props) {
+type Props = {
+  mode: Mode;
+  drafts: Record<Mode, Draft>;
+  initial?: Scenario;
+  onPick: (s: Scenario) => void;
+  onClose: () => void;
+};
+export default function ScenarioPicker({ mode, drafts, initial, onPick, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState<Mode | ''>(mode);
-  const [candidate, choose] = useState<Scenario>();
+  const [candidate, choose] = useState<Scenario | undefined>(initial);
+  const replacing = !!candidate && hasTerms(drafts[candidate.mode]);
   const matches = scenarios.filter((s) => matchesScenario(s, query));
   const list = matches.filter((s) => !active || active === s.mode);
   useEffect(() => {
@@ -43,7 +50,13 @@ export default function ScenarioPicker({ mode, drafts, onPick, onClose }: Props)
         <div className="case-head">
           <div className="flex items-center gap-3">
             <Files size={21} />
-            <h2 id="examples-title">{candidate ? 'Replace current inputs?' : 'Worked examples'}</h2>
+            <h2 id="examples-title">
+              {candidate
+                ? replacing
+                  ? 'Replace current inputs?'
+                  : 'Open worked example?'
+                : 'Worked examples'}
+            </h2>
           </div>
           <button className="icon-action" type="button" onClick={onClose} aria-label="Close examples">
             <X size={19} />
@@ -56,13 +69,19 @@ export default function ScenarioPicker({ mode, drafts, onPick, onClose }: Props)
               calculator?
             </p>
             <p className="muted">
-              This replaces the contract terms and reporting dates. Your entity, lease reference, currency and
-              other calculators will stay the same.
+              {replacing
+                ? 'This replaces the contract terms and reporting dates. Your entity, lease reference, currency and other calculators will stay the same.'
+                : 'The example uses sample dates and amounts in your selected currency. Opening it does not add a record to History.'}
             </p>
             <div className="note-actions">
-              <button type="button" className="secondary" autoFocus onClick={() => choose(undefined)}>
+              <button
+                type="button"
+                className="secondary"
+                autoFocus
+                onClick={() => (initial ? onClose() : choose(undefined))}
+              >
                 <ArrowLeft size={16} />
-                Keep my inputs
+                {replacing ? 'Keep my inputs' : 'Cancel'}
               </button>
               <button type="button" className="primary" onClick={() => onPick(candidate)}>
                 Use this example

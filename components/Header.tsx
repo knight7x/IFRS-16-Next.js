@@ -11,26 +11,28 @@ const resources = [
   {
     label: 'Guides',
     links: [
-      ['Documentation', '/resources/documentation'],
+      ['Calculator guide', '/resources/documentation'],
       ['Standards guide', '/resources/standards-guide'],
-      ['IFRS 16 Leases', '/standards/ifrs-16'],
+      ['IFRS 16 overview', '/standards/ifrs-16'],
+      ['Student practice', '/capabilities/students'],
     ],
   },
   {
-    label: 'Solutions',
+    label: 'Lease accounting',
     links: [
-      ['IFRS 16 Lessee', '/solutions/lessee'],
-      ['IFRS 16 Lessor', '/solutions/lessor'],
+      ['Lessee accounting', '/solutions/lessee'],
+      ['Lessor accounting', '/solutions/lessor'],
       ['Sale & leaseback', '/solutions/sale-and-leaseback'],
+      ['Branch leases', '/capabilities/banks'],
     ],
   },
   {
-    label: 'Capabilities',
+    label: 'In practice',
     links: [
-      ['For students', '/capabilities/students'],
-      ['For auditors', '/capabilities/auditors'],
-      ['For accountants', '/capabilities/accountants'],
-      ['For banks', '/capabilities/banks'],
+      ['Finance teams', '/capabilities/accountants'],
+      ['Audit firms', '/capabilities/auditors'],
+      ['Calculation checks', '/about/the-architect#checks'],
+      ['About the calculator', '/about/the-architect'],
     ],
   },
 ];
@@ -38,7 +40,7 @@ const feedback = [
   {
     label: 'Feedback',
     links: [
-      ['Communicate findings', '/feedback?topic=findings'],
+      ['Report a calculation difference', '/feedback?topic=findings'],
       ['Request a feature', '/feedback?topic=feature'],
       ['Report a bug', '/feedback?topic=bug'],
     ],

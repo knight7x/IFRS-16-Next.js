@@ -10,6 +10,7 @@ export const examples = {
   longer: 'IE 16 · Longer term',
   space: 'IE 17 · Partial surrender',
   shorter: 'IE 18 · Shorter term & more space',
+  quarterSpace: 'Office lease · 25% of space returned',
   discount: 'IE 19 · Rent concession',
   step: 'Rent-free & stepped payments',
   company: 'Services, restoration & impairment',
@@ -98,6 +99,18 @@ export function lesseeExample(key: string): Record<string, string> {
       };
     case 'shorter':
       return { ...arrears, modType: 'mixed_modification', scopePct: '0', newTerm: '3', newPayment: '150000' };
+    case 'quarterSpace':
+      return {
+        ...arrears,
+        ibr: '7',
+        modType: 'termination',
+        modDate: '2032-01-01',
+        scopePct: '25',
+        newTerm: '4',
+        newIBR: '8',
+        newPayment: '75000',
+        reportingDate: '2032-12-31',
+      };
     case 'discount':
       return { ...arrears, modType: 'standard', newPayment: '95000' };
     case 'step':

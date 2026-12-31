@@ -21,8 +21,9 @@ const columns = [
   {
     title: 'About',
     links: [
-      ['The Architect', '/about/the-architect'],
-      ['Contact Us', '/about/contact'],
+      ['About the calculator', '/about/the-architect'],
+      ['Calculation checks', '/about/the-architect#checks'],
+      ['Contact us', '/about/contact'],
     ],
   },
   {

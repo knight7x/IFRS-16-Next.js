@@ -8,7 +8,7 @@ const pages = {
   '/': {
     title: 'IFRS 16 Lease Calculator',
     description:
-      'Calculate lease liabilities, right-of-use assets and interest. Build dated schedules and journal entries for lessees, lessors and sale and leaseback transactions.',
+      'Free IFRS 16 lease calculator for finance teams and auditors. Check lease liabilities, right-of-use assets, interest and journal entries without signing in.',
   },
   '/solutions/lessee': {
     title: 'IFRS 16 Lessee Accounting and Lease Liability',
@@ -56,17 +56,17 @@ const pages = {
       'Check your IFRS 16 workings step by step. Compare payment dates, the initial lease liability, the cost of the right-of-use asset and journal entries.',
   },
   '/capabilities/banks': {
-    title: 'IFRS 16 Branch Leases and Finance Receivables',
+    title: 'IFRS 16 Branch Leases and Equipment Finance',
     description:
       'Review branch rent and the surrender of leased space as a lessee, or calculate the net investment in an equipment lease as a finance lessor.',
   },
   '/about/the-architect': {
-    title: 'About the Architect',
+    title: 'About the IFRS 16 Calculator and Calculation Checks',
     description:
-      'A CA Finalist at ICAP built LeaseAccounting.software during CFAP exam preparation to check IFRS 16 schedules and journals.',
+      'Compare two IFRS 16 lease modifications with published examples, check calculation limits and meet Abrar Ahmad, the founder of LeaseAccounting.',
   },
   '/about/contact': {
-    title: 'Contact the LeaseAccounting Team',
+    title: 'Contact and Calculation Feedback',
     description:
       'Report an issue with an IFRS 16 calculation, ask about the software or suggest a feature. Find the right feedback form or contact the team by email.',
   },

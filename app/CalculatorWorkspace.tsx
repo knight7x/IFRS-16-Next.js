@@ -32,7 +32,7 @@ import { useUser, SignInButton } from '@/components/Account';
 import { FormContext } from '@/components/Fields';
 import { blank, restore, run, isMode, modes, type Draft } from '@/lib/workspace';
 import type { Mode, Schedule } from '@/lib/types';
-import { hasTerms, starter, scenarioDraft, type Scenario } from '@/lib/scenarios';
+import { hasTerms, linkedScenario, starter, scenarioDraft, type Scenario } from '@/lib/scenarios';
 import { labels } from '@/lib/tables';
 import type { TableTarget } from '@/components/AmortizationTable';
 import { previewCalendar, previewFields, previewMetrics } from '@/lib/preview';
@@ -105,6 +105,15 @@ function focusInput(id?: string) {
   target.scrollIntoView({ block: target.matches('input,select,textarea') ? 'center' : 'start' });
 }
 
+// Keep the invitation in the URL until the user decides. The account may
+// finish loading and restore its own draft while the dialog is open.
+function clearExampleLink() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('example')) return;
+  url.searchParams.delete('example');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 export default function CalculatorWorkspace() {
   const { user, isSignedIn } = useUser();
   const accountKey = 'ifrs16-workspace-v2-' + (user?.id ?? 'guest');
@@ -115,7 +124,7 @@ export default function CalculatorWorkspace() {
   const [tab, setTab] = useState<Tab>('lessee');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
-  const [picker, setPicker] = useState(false);
+  const [picker, setPicker] = useState<false | 'browse' | Scenario>(false);
   const [invalid, setInvalid] = useState<string>();
   const [clearMenu, setClearMenu] = useState(false);
   const revision = useRef(0);
@@ -183,12 +192,14 @@ export default function CalculatorWorkspace() {
     });
     function route() {
       setEditing(false);
-      setPicker(false);
+      const url = new URL(window.location.href);
+      const sample = linkedScenario(url.searchParams);
+      setPicker(sample ?? false);
       setClearMenu(false);
       setInvalid(undefined);
       revision.current++;
       setSelection(undefined);
-      const t = new URLSearchParams(window.location.search).get('tab');
+      const t = url.searchParams.get('tab');
       setTab(t && Object.hasOwn(tabs, t) ? (t as Tab) : saved.current);
       setError('');
       setStatus('');
@@ -217,6 +228,7 @@ export default function CalculatorWorkspace() {
     setInvalid(undefined);
     revision.current++;
     const url = new URL(location.href);
+    url.searchParams.delete('example');
     url.searchParams.set('tab', next);
     window.history.pushState(null, '', url);
     setTab(next);
@@ -400,6 +412,7 @@ export default function CalculatorWorkspace() {
     } catch {}
   }
   function loadSample(sample: Scenario) {
+    clearExampleLink();
     const next = scenarioDraft(sample, state.drafts[sample.mode]);
     if (tab !== sample.mode) navigate(sample.mode);
     replace(sample.mode, next, true);
@@ -408,12 +421,17 @@ export default function CalculatorWorkspace() {
   }
   return (
     <div className={'workspace calculator-page' + (dashboard ? ' has-dashboard' : '')}>
-      {picker && (
+      {ready === accountKey && picker && (
         <ScenarioPicker
+          key={picker === 'browse' ? picker : picker.mode + '-' + picker.key}
           mode={mode}
           drafts={state.drafts}
+          initial={picker === 'browse' ? undefined : picker}
           onPick={loadSample}
-          onClose={() => setPicker(false)}
+          onClose={() => {
+            clearExampleLink();
+            setPicker(false);
+          }}
         />
       )}
       <div className="non-printable">
@@ -438,14 +456,19 @@ export default function CalculatorWorkspace() {
               )}
             </div>
           ) : (
-            <h1>IFRS 16 lease calculator</h1>
+            <div className="workspace-intro">
+              <h1>IFRS 16 lease calculator</h1>
+              {isMode(tab) && (
+                <p>Lease schedules and journal entries for finance teams and auditors.</p>
+              )}
+            </div>
           )}
           <div className="workspace-tools">
             <button
               type="button"
               className="glass"
               disabled={ready !== accountKey}
-              onClick={() => setPicker(true)}
+              onClick={() => setPicker('browse')}
             >
               <LibraryBig size={20} aria-hidden /> Worked examples
             </button>
@@ -687,6 +710,17 @@ export default function CalculatorWorkspace() {
               </button>
             </aside>
           </form>
+          <nav className="work-guides glass non-printable" aria-label="Workpaper guides">
+            <Link href="/capabilities/accountants">
+              <ListChecks size={19} aria-hidden /> Prepare the close <ArrowRight size={16} aria-hidden />
+            </Link>
+            <Link href="/capabilities/auditors">
+              <BookOpen size={19} aria-hidden /> Review a schedule <ArrowRight size={16} aria-hidden />
+            </Link>
+            <Link href="/about/the-architect#checks">
+              <ShieldCheck size={19} aria-hidden /> Check the figures <ArrowRight size={16} aria-hidden />
+            </Link>
+          </nav>
         </FormContext.Provider>
       )}
     </div>

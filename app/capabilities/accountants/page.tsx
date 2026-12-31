@@ -6,21 +6,21 @@ export const metadata = publicMetadata('/capabilities/accountants');
 export default function Page() {
   return (
     <Guide
-      group="Capabilities"
-      title={'Prepare lease entries for the close'}
+      group="Finance teams"
+      title="Prepare lease entries for the close"
       intro={
-        'Use the payment schedule to reconcile lease interest, cash paid and the right-of-use carrying amount for one contract.'
+        'Reconcile rent to the bank statement, interest to the ledger and depreciation to the asset register. Work through one lease at a time.'
       }
       mode="lessee"
       reference={'IFRS 16, paragraphs 29–38 and 47–60.'}
       sections={[
         [
           'Set the reporting date',
-          'Enter the entity name and reporting date. Payments in advance reduce the balance before interest. Arrears are applied at the end of the period.',
+          'Use the same lease reference as the ledger. Set the reporting date, then compare the opening liability and right-of-use asset with the prior close. Check the first rent date before calculating interest.',
         ],
         [
           'Review the journal',
-          'Compare the opening asset and liability to the agreement. Check the separate cash, direct cost, incentive and restoration lines. Interest and depreciation are accrued at period end.',
+          'Select a period and open its journal entries. Check rent against the payment record and trace interest and depreciation to their schedules. At commencement, check incentives, eligible direct costs and any restoration estimate separately.',
         ],
         [
           'Reconcile the year',
@@ -28,7 +28,7 @@ export default function Page() {
         ],
         [
           'Save a workpaper',
-          'The Excel export contains numeric values, the schedule and dated entries. Recalculate after editing inputs. Record any manual adjustments, taxes or impairment entries separately.',
+          'Sign in to export the schedule and dated entries to Excel. The workbook contains calculated values. If a term changes, update the calculator and export again. Keep the signed lease, rate support and explanations of any adjustments with the workbook.',
         ],
       ]}
     />

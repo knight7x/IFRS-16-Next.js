@@ -1,0 +1,223 @@
+/* Context alongside the calculator, kept outside the printable reports. */
+.workspace-intro {
+  min-width: 0;
+  flex: 1 1 350px;
+}
+.workspace-intro p {
+  font: 520 0.98rem/1.5 var(--navigation-face);
+  color: var(--brand);
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.work-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 19px;
+  padding: 7px;
+  border-radius: 18px;
+}
+.work-guides a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px clamp(12px, 1.65vw, 24px);
+  color: var(--brand);
+  font: 660 0.96rem/1.4 var(--navigation-face);
+  border-radius: 12px;
+  position: relative;
+}
+.work-guides a + a::before {
+  content: '';
+  background: var(--border-color);
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 1px;
+}
+.work-guides svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.work-guides svg:last-child {
+  margin-left: auto;
+}
+.work-guides a:hover,
+.work-guides a:focus-visible {
+  background: var(--glass-active);
+  color: var(--accent);
+}
+.practice-links,
+.founder-credit,
+.check-actions,
+.check-actions a,
+.founder-credit a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.founder-credit {
+  justify-content: space-between;
+  background: var(--tint);
+  border-radius: 14px;
+  padding: 14px 20px;
+}
+.founder-credit span {
+  display: grid;
+  font-size: 0.92rem;
+}
+.founder-credit strong {
+  font-size: 1.06rem;
+}
+.founder-credit a,
+.check-actions a {
+  min-height: 40px;
+  gap: 6px;
+}
+.source-check,
+.source-check summary {
+  scroll-margin-top: 76px;
+}
+.source-check {
+  margin: 16px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-primary);
+}
+.source-check summary {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  line-height: 1.45;
+  border-radius: inherit;
+}
+.source-check summary::-webkit-details-marker {
+  display: none;
+}
+.source-check summary:hover {
+  background: var(--tint);
+}
+.source-check summary small {
+  display: block;
+  font-size: 0.845rem;
+  margin-bottom: 3px;
+}
+.check-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.source-check .check-amount strong {
+  font-size: 1.08rem;
+  color: var(--accent);
+}
+.source-check[open] summary svg {
+  transform: rotate(180deg);
+}
+.prose-page .check-body {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+.source-check table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  margin: 16px 0;
+  color: var(--text-primary);
+}
+.source-check caption {
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: 0.87rem;
+  padding-bottom: 7px;
+}
+.source-check th,
+.source-check td {
+  text-align: right;
+  padding: 8px;
+  border-block: 1px solid var(--border-color);
+}
+.source-check th {
+  font-weight: 600;
+}
+.source-check tr > :first-child {
+  text-align: left;
+}
+.source-check tbody td {
+  white-space: nowrap;
+}
+.source-check tr[data-gain] {
+  color: var(--brand);
+  font-weight: 650;
+  background: var(--tint);
+}
+.check-actions {
+  font-size: 0.895rem;
+}
+.check-actions a {
+  display: inline-flex;
+}
+@media (max-width: 840px) {
+  .workspace-intro {
+    flex: 0 1 auto;
+  }
+  .workspace-intro p {
+    font-size: 0.91rem;
+  }
+  .work-guides {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+  .work-guides a + a::before {
+    inset: 0 12px auto;
+    width: auto;
+    height: 1px;
+  }
+}
+@media (max-width: 580px) {
+  .source-check {
+    margin-inline: -10px;
+  }
+  .source-check summary {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding: 14px;
+  }
+  .source-check summary svg {
+    grid-area: 1 / 2;
+  }
+  .check-amount {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .prose-page .check-body {
+    padding: 14px 10px;
+  }
+  .source-check table {
+    font-size: clamp(0.75rem, 3.25vw, 0.85rem);
+    line-height: 1.4;
+  }
+  .source-check th,
+  .source-check td {
+    padding: 8px 3px;
+  }
+  .source-check thead th:not(:first-child) {
+    white-space: nowrap;
+  }
+  .check-actions {
+    gap: 2px 12px;
+  }
+}
+@media print {
+  .work-guides {
+    display: none;
+  }
+}

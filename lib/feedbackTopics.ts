@@ -2,9 +2,9 @@ export const feedbackTopics = [
   {
     key: 'findings',
     subject: 'Communicate Findings',
-    title: 'Share a calculation finding',
-    desc: 'Tell us where a result differs from your working.',
-    hint: 'Include the payment dates, rate and timing. Compare the result you expected with the amount shown.',
+    title: 'Report a calculation difference',
+    desc: 'Show the first date your figures differ from the schedule.',
+    hint: 'Give the example name or sample terms, payment timing, rate, first affected date, expected amount and amount shown.',
   },
   {
     key: 'bug',
@@ -24,7 +24,7 @@ export const feedbackTopics = [
     key: 'business',
     subject: 'Business Inquiries',
     title: 'Business inquiries',
-    desc: 'Ask about licensing, partnerships or integrations.',
+    desc: 'Ask about using the calculator in your finance team or accounting practice.',
     hint: 'Describe your team, how you plan to use the calculator and any integration requirements.',
   },
 ] as const;

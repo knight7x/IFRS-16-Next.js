@@ -1,4 +1,7 @@
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { ReadingPage } from '@/components/ReadingPage';
+import PublishedChecks from '@/components/PublishedChecks';
 import { publicMetadata } from '@/lib/seo';
 
 export const metadata = publicMetadata('/about/the-architect');
@@ -7,107 +10,141 @@ export default function TheArchitectPage() {
   return (
     <ReadingPage
       group="About"
-      title="The Architect"
-      intro="A CA Finalist built this calculator while studying for the CFAP exams at the Institute of Chartered Accountants of Pakistan."
-      action={['Get in touch', '/about/contact']}
+      title="About LeaseAccounting"
+      intro="LeaseAccounting helps finance teams prepare IFRS 16 schedules and audit teams check them. Follow a payment from the lease agreement through to the journal entry and closing balance."
+      action={['Open calculator', '/']}
       chapters={[
         {
-          id: 'origins',
-          heading: 'How it started',
+          id: 'purpose',
+          heading: 'From contract to journal',
           body: (
             <>
-              <div>
-                <p>
-                  The calculator grew out of a practical problem during revision. Changing the timing of one
-                  payment meant rebuilding the liability schedule, depreciation and journal entries by hand.
-                </p>
+              <p>
+                Two leases with the same rent can have different opening balances. A payment made at
+                commencement contributes to the cost of the right-of-use asset. The opening liability covers
+                the payments still unpaid. Selecting advance or arrears changes both the payment dates and the
+                interest calculation.
+              </p>
+              <p>
+                Choose <strong>Worked examples</strong> and open the three-year advance lease. Select a period
+                in the liability schedule to see how the closing balance was calculated, then open the related
+                journal entries.
+              </p>
+              <div className="practice-links">
+                <Link href="/capabilities/accountants">Prepare the month-end close</Link>
+                <Link href="/capabilities/auditors">Review a client schedule</Link>
               </div>
             </>
           ),
         },
         {
-          id: 'purpose',
-          heading: 'Why This Exists',
-          body: (
-            <>
-              <div>
-                <p>
-                  A lease question can start with a simple payment stream and then introduce a purchase
-                  option, a rent change or an early termination. Students need to see which figures change and
-                  why.
-                </p>
-                <p>
-                  The calculator keeps the schedule and the journal entries together so students, accountants
-                  and auditors can trace the effect of each assumption.
-                </p>
-              </div>
-            </>
-          ),
+          id: 'checks',
+          heading: 'Check the figures',
+          body: <PublishedChecks />,
         },
         {
           id: 'features',
-          heading: 'What Was Built',
+          heading: 'What the calculator covers',
+          label: 'Scope and limits',
           body: (
             <>
-              <div>
-                <p>The original lessee calculator now includes these features.</p>
-                <ul>
-                  <li>
-                    <strong>Lessee accounting</strong> including modifications and reassessments
-                  </li>
-                  <li>
-                    <strong>Lessor accounting</strong> for both financier and manufacturer/dealer lessors
-                  </li>
-                  <li>
-                    <strong>Sale and leaseback</strong> with fair value adjustments and failed-sale financing
-                  </li>
-                  <li>
-                    <strong>Financial statement extracts</strong> from the underlying schedule
-                  </li>
-                  <li>
-                    <strong>Excel workpaper export</strong> with accounting number format
-                  </li>
-                  <li>
-                    <strong>Searchable reporting currencies</strong>
-                  </li>
-                  <li>
-                    <strong>Advanced Day-1 parameters</strong> including IDC, incentives, and dismantling
-                    provisions
-                  </li>
-                </ul>
-              </div>
+              <ul>
+                <li>
+                  <Link href="/solutions/lessee">Lessee accounting</Link> covers the lease liability,
+                  right-of-use asset, interest, depreciation and changes to lease terms.
+                </li>
+                <li>
+                  <Link href="/solutions/lessor">Lessor accounting</Link> covers the net investment in a
+                  finance lease or rent and depreciation under an operating lease.
+                </li>
+                <li>
+                  <Link href="/solutions/sale-and-leaseback">Sale and leaseback</Link> applies your conclusion
+                  about whether the transfer qualifies as a sale.
+                </li>
+              </ul>
+              <p>
+                Use one contract and one currency per schedule. Review the lease term, discount rate, options
+                and classification against the signed agreement. Assess tax, foreign exchange and any
+                disclosures outside the calculator separately. A balanced entry alone cannot establish whether
+                the assumptions are appropriate.
+              </p>
             </>
           ),
         },
         {
           id: 'philosophy',
-          heading: 'The Philosophy',
+          heading: 'Free access and saved data',
+          label: 'Access and privacy',
           body: (
             <>
-              <div>
-                <p>
-                  Worked examples let you compare the results against your own workings. The tests cover
-                  present values, changes in lease terms, accounting entries and reporting dates.
-                </p>
-                <p>
-                  The tool is free for students and practitioners. Review the assumptions and contract before
-                  using the figures in a set of accounts.
-                </p>
+              <p>
+                Calculate and review schedules for free without an account. Guest calculations run in your
+                browser and drafts stay in the current tab.
+              </p>
+              <p>
+                Sign in for Excel exports, disclosure extracts and history. When you calculate while signed
+                in, the site saves your inputs to your account. History shows the latest ten calculations.
+                Clearing a draft leaves saved records in place.
+              </p>
+              <p>
+                Use an anonymous reference when trying a client case. Read the{' '}
+                <Link href="/legal/privacy">privacy policy</Link> and{' '}
+                <Link href="/legal/terms">terms of use</Link> before entering client information.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'origins',
+          heading: 'Why I built it',
+          label: 'About the founder',
+          body: (
+            <>
+              <p>
+                While preparing for my CA Final exams at the Institute of Chartered Accountants of Pakistan, I
+                kept running into the same problem. Moving one rent payment meant working through the whole
+                schedule again to find out which journal entries changed.
+              </p>
+              <p>
+                I built LeaseAccounting so I could change an assumption, pick a period and follow the
+                difference. That is also how I suggest using it when a spreadsheet and the calculator
+                disagree. Start with the first period where the balances differ.
+              </p>
+              <div className="founder-credit">
+                <span>
+                  <strong>Abrar Ahmad</strong>Founder of LeaseAccounting
+                </span>
+                <a
+                  href="https://www.linkedin.com/in/abrar-ahmad2003/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn <ArrowUpRight size={16} aria-hidden />
+                </a>
               </div>
             </>
           ),
         },
         {
           id: 'sources',
-          heading: 'The Standard It Was Built Against',
+          heading: 'References and corrections',
+          label: 'Sources and feedback',
           body: (
             <>
-              <div>
-                <p>
-                  The original study materials included IFRS 16 Leases, Nasir Abbas FCA’s class notes, Zubair
-                  Saleem’s AAFR notes and ICAP CA Final past papers.
-                </p>
-              </div>
+              <p>
+                The <Link href="/resources/standards-guide">standards guide</Link> summarises the
+                requirements. Refer to the{' '}
+                <a href="https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/">
+                  IFRS Foundation’s IFRS 16 page
+                </a>{' '}
+                for the standard and amendments. The examples use illustrative dates and the currency you
+                select. Changing the currency label does not convert the amounts.
+              </p>
+              <p>
+                <Link href="/feedback?topic=findings">Report a calculation difference</Link> with sample
+                figures, the first affected date and the expected and actual amounts. Please leave out names,
+                contract numbers and confidential details.
+              </p>
             </>
           ),
         },

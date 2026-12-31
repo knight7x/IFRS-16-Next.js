@@ -6,10 +6,10 @@ export const metadata = publicMetadata('/capabilities/banks');
 export default function Page() {
   return (
     <Guide
-      group="Capabilities"
-      title={'Branch leases and finance receivables'}
+      group="Lease scenarios"
+      title="Branch leases and equipment finance"
       intro={
-        'Review a branch property as lessee or an equipment contract as finance lessor. Each calculation covers one contract.'
+        'Check rent for a branch office as a lessee, or review the receivable on an equipment lease as a lessor. Start a separate schedule for each contract.'
       }
       mode="lessor"
       reference={'IFRS 16, paragraphs 44–46 and 61–80. Assess impairment separately under IFRS 9.'}
