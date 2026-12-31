@@ -717,7 +717,7 @@ export default function CalculatorWorkspace() {
             <Link href="/capabilities/auditors">
               <BookOpen size={19} aria-hidden /> Review a schedule <ArrowRight size={16} aria-hidden />
             </Link>
-            <Link href="/about/the-architect#checks">
+            <Link href="/validation">
               <ShieldCheck size={19} aria-hidden /> Check the figures <ArrowRight size={16} aria-hidden />
             </Link>
           </nav>

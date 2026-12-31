@@ -31,7 +31,7 @@ const resources = [
     links: [
       ['Finance teams', '/capabilities/accountants'],
       ['Audit firms', '/capabilities/auditors'],
-      ['Calculation checks', '/about/the-architect#checks'],
+      ['Validation centre', '/validation'],
       ['About the calculator', '/about/the-architect'],
     ],
   },

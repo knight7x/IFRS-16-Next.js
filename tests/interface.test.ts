@@ -15,7 +15,7 @@ test('every example runs with the original identity and plots dated schedule amo
     reportingDate: '2025-05-31',
     oldDraft: '1',
   };
-  assert.equal(scenarios.length, 45);
+  assert.equal(scenarios.length, 48);
   for (const sample of scenarios) {
     const draft = scenarioDraft(sample, current);
     assert.equal(draft.entityName, current.entityName);

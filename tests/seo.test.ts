@@ -24,6 +24,7 @@ test('the sitemap advertises a single HTTPS origin and public, static routes onl
     '/solutions/lessor',
     '/solutions/sale-and-leaseback',
     '/standards/ifrs-16',
+    '/validation',
   ];
   assert.deepEqual(
     sitemap()

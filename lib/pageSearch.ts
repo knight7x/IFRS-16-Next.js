@@ -1,3 +1,14 @@
+// Treat a reference as one term. Otherwise "IE 18" can match a different
+// example simply because its lease term happens to be 18 years.
+export function validationSearch(query: string) {
+  const normalized = query
+    .replace(/\b(?:illustrative\s+example|ie)\s*(\d+[ab]?)\b/gi, 'ie$1')
+    .replace(/\b(?:example|illustration)\s*(\d+[ab]?)\b/gi, 'ref$1')
+    .replace(/\b(ey|kpmg)\s*(\d+)\b/gi, '$1 ref$2')
+    .replace(/\bsale\s+(?:and|&)\s+leaseback\b/gi, 'sale & leaseback');
+  return pageSearch(normalized);
+}
+
 // Keep guide and discussion searches in the browser. Treat punctuation between words as a space.
 function normalize(value: string) {
   return value

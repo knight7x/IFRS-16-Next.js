@@ -10,6 +10,11 @@ const pages = {
     description:
       'Free IFRS 16 lease calculator for finance teams and auditors. Check lease liabilities, right-of-use assets, interest and journal entries without signing in.',
   },
+  '/validation': {
+    title: 'IFRS 16 Calculation Validation Centre',
+    description:
+      'Compare lease calculations with IFRS Foundation, EY and KPMG examples. Inspect rounding differences, journal entries and payment schedules by lease type.',
+  },
   '/solutions/lessee': {
     title: 'IFRS 16 Lessee Accounting and Lease Liability',
     description:

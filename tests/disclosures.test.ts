@@ -29,7 +29,7 @@ const line = (note: ReturnType<typeof prepareDisclosure>, title: string, label: 
   assert.ok(row, 'Missing ' + title + ' / ' + label);
   return row.slice(1);
 };
-test('All 45 examples generate two periods, with numeric results in the four-sheet workbooks', () => {
+test('All 48 examples generate two periods, with numeric results in the four-sheet workbooks', () => {
   let count = 0;
   for (const [m, samples] of [
     ['lessee', examples],
@@ -62,7 +62,7 @@ test('All 45 examples generate two periods, with numeric results in the four-she
       count++;
     }
   }
-  assert.equal(count, 45);
+  assert.equal(count, 48);
 });
 test('Lessee expense amounts agree with 429 period postings including partial periods', () => {
   let count = 0;

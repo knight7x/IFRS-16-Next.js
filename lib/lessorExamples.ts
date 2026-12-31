@@ -16,6 +16,9 @@ export const lessorExamples = {
   impairment: 'Operating · impairment and reversal',
   property: 'Operating · investment property',
   weighted: 'Operating · benefit pattern',
+  advanceFinance: 'EY 18 · Advance receipts and residual value',
+  dealerResidual: 'EY 20 · Dealer with a guaranteed residual',
+  officeExtension: 'KPMG 16 · Office extension and accrued rent',
 };
 
 export function lessorExample(key: string): Draft {
@@ -31,6 +34,51 @@ export function lessorExample(key: string): Draft {
     paymentAmount: '10000',
   };
   const samples: Record<string, Draft> = {
+    advanceFinance: {
+      assetClass: 'Equipment',
+      timing: 'advance',
+      rateMode: 'solve',
+      term: '5',
+      fairValue: '10000',
+      paymentAmount: '2100',
+      urv: '1000',
+      economicLife: '6',
+      riskNote:
+        'The equipment is expected to be worth 1,000 after five years. No party guarantees this residual.',
+    },
+    dealerResidual: {
+      assetClass: 'Machinery',
+      term: '10',
+      lessorType: 'dealer',
+      marketRate: '10.07826092',
+      paymentAmount: '15000',
+      fairValue: '111000',
+      dealerCost: '100000',
+      grv: '30000',
+      urv: '20000',
+      returnedValue: '50000',
+      economicLife: '15',
+      riskNote:
+        'The lessee guarantees 30,000 of a 50,000 estimated residual. The market rate is assumed equal to the implicit rate derived from fair value and the contractual cash flows.',
+      substantialPV: 'true',
+    },
+    officeExtension: {
+      classification: 'operating',
+      assetClass: 'Office space',
+      assetCost: '2000000',
+      usefulLife: '40',
+      term: '10',
+      paymentAmount: '100000',
+      useCustomSchedule: 'true',
+      customPayments:
+        '100000.00, 102000.00, 104040.00, 106120.80, 108243.22, 110408.08, 112616.24, 114868.57, 117165.94, 119509.26',
+      urv: '',
+      lessorChange: 'operating',
+      changePeriod: '6',
+      changeCount: '10',
+      changePayment: '110000',
+      reportingDate: '2031-12-31',
+    },
     basic: { assetClass: 'Equipment', economicLife: '6' },
     residual: {
       assetClass: 'Vehicle',

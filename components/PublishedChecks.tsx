@@ -83,6 +83,9 @@ export default function PublishedChecks() {
           </details>
         );
       })}
+      <div className="practice-links">
+        <Link href="/validation">View all published comparisons and schedule checks</Link>
+      </div>
       <p>These comparisons cover only the figures shown and do not imply endorsement by either publisher.</p>
     </>
   );
