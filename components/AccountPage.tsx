@@ -22,7 +22,7 @@ export function AccountPage({ title, children }: { title: string; children: Reac
           <ul className="account-benefits">
             <li>
               <History size={21} aria-hidden />
-              Reopen a saved calculation from History.
+              Keep lease portfolios and compare saved versions in History.
             </li>
             <li>
               <FileSpreadsheet size={21} aria-hidden />

@@ -83,7 +83,7 @@ export default function TheArchitectPage() {
               </p>
               <p>
                 Sign in for Excel exports, disclosure extracts and history. When you calculate while signed
-                in, the site saves your inputs to your account. History shows the latest ten calculations.
+                in, the site saves your inputs to your account. History shows your latest ten calculations. Choose Save to portfolio to keep a lease and its versions separately.
                 Clearing a draft leaves saved records in place.
               </p>
               <p>

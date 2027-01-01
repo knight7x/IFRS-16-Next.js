@@ -10,19 +10,30 @@ type Props = {
   saved: Saved[];
   onPrepare: (selected: Saved[]) => void;
   busy?: boolean;
-  actions?: (record: Saved, title: string) => ReactNode;
+  portfolio?: boolean;
+  actions?: (record: Saved, title: string, leave: () => void) => ReactNode;
   editor?: (id: number, title: string) => ReactNode;
   status?: ReactNode;
 };
 
-export default function HistoryBrowser({ saved, onPrepare, busy, actions, editor, status }: Props) {
+export default function HistoryBrowser({
+  saved,
+  onPrepare,
+  busy,
+  actions,
+  editor,
+  status,
+  portfolio,
+}: Props) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('');
   const [order, setOrder] = useState('latest');
   const [ids, select] = useState<string[]>([]);
   const [onlyChosen, setOnlyChosen] = useState(false);
   const demo = !actions;
-  const focus = useReviewFocus(demo ? 'Example history · Orchard Limited' : 'Calculation history');
+  const focus = useReviewFocus(
+    demo ? 'Example history · Orchard Limited' : portfolio ? 'Portfolio leases' : 'Calculation history',
+  );
   const chosen = saved.filter((s) => ids.includes(s.id));
   const issue = chosen.length ? selectionIssue(chosen) : '';
   const filtered = filterHistory(saved, search, filter, order);
@@ -49,7 +60,7 @@ export default function HistoryBrowser({ saved, onPrepare, busy, actions, editor
           <label className="field">
             <span className="flex gap-2 items-center">
               <Search size={15} />
-              Search history
+              {portfolio ? 'Search leases' : 'Search history'}
             </span>
             <input
               type="search"
@@ -112,6 +123,16 @@ export default function HistoryBrowser({ saved, onPrepare, busy, actions, editor
           )}
         </div>
         <div className="note-actions">
+          {portfolio && !selectedOnly && filtered.some((s) => !ids.includes(s.id)) && (
+            <button
+              className="secondary"
+              type="button"
+              disabled={busy}
+              onClick={() => select([...new Set([...ids, ...filtered.map((s) => s.id)])])}
+            >
+              {filtered.length === saved.length ? 'Select all leases' : 'Select matches'}
+            </button>
+          )}
           {!!chosen.length && (
             <button
               className="plain-button"
@@ -138,7 +159,7 @@ export default function HistoryBrowser({ saved, onPrepare, busy, actions, editor
       {status}
       <div className="history-count">
         <span role="status">
-          {visible.length} of {saved.length} {demo ? 'examples' : 'calculations'}
+          {visible.length} of {saved.length} {demo ? 'examples' : portfolio ? 'leases' : 'calculations'}
         </span>
         {(filter || search) && (
           <button type="button" className="guide-link" onClick={resetFilters}>
@@ -208,7 +229,7 @@ export default function HistoryBrowser({ saved, onPrepare, busy, actions, editor
                 )}
               </dl>
               {actions ? (
-                actions(s, title)
+                actions(s, title, focus.leave)
               ) : (
                 <div className="note-actions">
                   <button type="button" className="secondary" onClick={() => prepare([s])}>

@@ -63,8 +63,13 @@ export default function Page() {
         ],
         [
           'Drafts and history',
-          'Guest drafts stay within the current browser tab. History retains your last ten signed-in calculations and skips an immediate repeat. Give each lease a unique reference. Select one version per lease for the same entity and currency to prepare combined disclosures. Check that all contracts are included. You can rename references and delete entries in History. Open a history entry to calculate it again with the current engine. Clear all clears browser drafts for all three calculators. It leaves account history intact.',
+          'Guest drafts stay within the current browser tab. Recent retains your last ten signed-in calculations and skips an immediate repeat. Give each lease a unique reference. Select one version per lease for the same entity and currency to prepare combined disclosures. Check that all contracts are included. You can rename references and delete entries in History. Open a history entry to calculate it again with the current engine. Clear all clears browser drafts for all three calculators. It leaves account history intact.',
           'faq',
+        ],
+        [
+          'Lease portfolios and version history',
+          'After calculating a schedule, choose Save to portfolio. You can also save a copy from History → Recent. Create a named portfolio for one entity and currency. Give each contract a unique reference. A portfolio keeps its leases separately from the ten recent calculations.\nOpen History → Portfolios and choose a lease. Edit the inputs, calculate the schedule and choose Save version. Add a note to explain the change. Use Versions to compare older inputs and amounts with the current version. Both use the current calculator. Export a workpaper if you need the original figures. Restoring an earlier version adds a new version and keeps the others.\nSelect active leases to prepare a combined note using the latest saved version of each lease. Archive a lease to exclude it from this list. To delete a lease and its versions permanently, open Archived and confirm deletion. This leaves Recent, drafts and downloaded copies unchanged.',
+          'portfolios',
         ],
       ]}
     />

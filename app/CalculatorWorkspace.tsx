@@ -24,6 +24,8 @@ import LesseeCalculator from '@/components/LesseeCalculator';
 import LessorCalculator from '@/components/LessorCalculator';
 import SaleAndLeaseback from '@/components/SaleAndLeaseback';
 import HistoryTab, { type Action } from '@/components/HistoryTab';
+import PortfolioSave from '@/components/PortfolioSave';
+import { matchesLease, validId, type LeaseLink } from '@/lib/portfolio';
 import Disclosures from '@/components/Disclosures';
 import CurrencySelector from '@/components/CurrencySelector';
 import KPICards from '@/components/KPICards';
@@ -53,7 +55,12 @@ const icons = {
   history: History,
 };
 type Tab = keyof typeof tabs;
-type State = { current: Mode; drafts: Record<Mode, Draft>; confirmed: Partial<Record<Mode, boolean>> };
+type State = {
+  current: Mode;
+  drafts: Record<Mode, Draft>;
+  confirmed: Partial<Record<Mode, boolean>>;
+  links?: Partial<Record<Mode, LeaseLink>>;
+};
 const fresh = (): State => ({
   current: 'lessee',
   drafts: { lessee: blank(), lessor: blank(), saleandleaseback: blank() },
@@ -66,9 +73,19 @@ function read(id: string) {
     if (!raw) return initial;
     const saved = JSON.parse(raw);
     if (isMode(saved.current)) initial.current = saved.current;
+    initial.links = {};
     for (const mode of Object.keys(modes) as Mode[]) {
       initial.drafts[mode] = restore(saved.drafts?.[mode]);
       initial.confirmed[mode] = saved.confirmed?.[mode] === true;
+      const link = saved.links?.[mode];
+      if (
+        link &&
+        validId(link.portfolioId) &&
+        validId(link.leaseId) &&
+        validId(link.version) &&
+        [link.name, link.reference, link.entityName, link.currency].every((v) => typeof v === 'string')
+      )
+        initial.links[mode] = link;
     }
   } catch {}
   return initial;
@@ -134,10 +151,12 @@ export default function CalculatorWorkspace() {
   const [saving, setSaving] = useState(false);
   const [selection, setSelection] = useState<Source[]>();
   const [editing, setEditing] = useState(false);
+  const [portfolio, setPortfolio] = useState<number>();
   const results = useRef<HTMLDivElement>(null);
   const navigateTable = useRef<((target: TableTarget) => void) | null>(null);
   const mode = isMode(tab) ? tab : state.current;
   const d = state.drafts[mode];
+  const linked = state.links?.[mode];
   const preview = useMemo(() => attempt(mode, d), [mode, d]);
   const core = previewFields(mode, d);
   const periods = useMemo(() => previewCalendar(mode, d), [mode, d]);
@@ -168,6 +187,7 @@ export default function CalculatorWorkspace() {
       previousAccount.current = accountKey;
       if (ready && ready !== accountKey) {
         setExportSource(undefined);
+        setPortfolio(undefined);
         if (editedInTab.current && isSignedIn && ready.endsWith('-guest')) {
           const guest = read(ready);
           const currentDraft = guest.drafts[guest.current];
@@ -297,7 +317,7 @@ export default function CalculatorWorkspace() {
     setError('');
     setStatus('');
   }
-  function replace(which: Mode, draft: Draft, confirmed: boolean) {
+  function replace(which: Mode, draft: Draft, confirmed: boolean, link?: LeaseLink) {
     setEditing(false);
     setPicker(false);
     setClearMenu(false);
@@ -309,6 +329,7 @@ export default function CalculatorWorkspace() {
       current: which,
       drafts: { ...prev.drafts, [which]: draft },
       confirmed: { ...prev.confirmed, [which]: confirmed },
+      links: { ...prev.links, [which]: link },
     }));
     setRefresh((r) => r + 1);
     setError('');
@@ -323,7 +344,7 @@ export default function CalculatorWorkspace() {
       requestAnimationFrame(() => focusInput(check.field));
       return;
     }
-    replace(mode, d, true);
+    replace(mode, d, true, linked);
     scrollResults();
     if (!isSignedIn) return;
     setSaving(true);
@@ -336,7 +357,12 @@ export default function CalculatorWorkspace() {
         inputs: d,
       });
       if (!saved) throw Error();
-      if (token === revision.current) setStatus('Calculation saved to your history.');
+      if (token === revision.current)
+        setStatus(
+          linked && matchesLease(d, linked)
+            ? 'Saved to Recent. Choose Save version to update the portfolio.'
+            : 'Calculation saved to your history.',
+        );
     } catch {
       if (token === revision.current) setStatus('The schedule is ready. History could not be saved.');
     } finally {
@@ -348,7 +374,20 @@ export default function CalculatorWorkspace() {
     setError('');
     setExportSource({ schedule, draft });
   }
-  function fromHistory(sources: Source[], action: Action) {
+  function savedLease(link: LeaseLink) {
+    revision.current++;
+    setState((prev) => ({
+      ...prev,
+      links: { ...prev.links, [mode]: link },
+      drafts: {
+        ...prev.drafts,
+        [mode]: { ...prev.drafts[mode], leaseReference: link.reference, entityName: link.entityName },
+      },
+    }));
+    setPortfolio(link.portfolioId);
+    setStatus('Version ' + link.version + ' saved to ' + link.name + ' · History → Portfolios');
+  }
+  function fromHistory(sources: Source[], action: Action, link?: LeaseLink) {
     setError('');
     if (action === 'disclosures') {
       navigate('disclosures', sources);
@@ -371,7 +410,8 @@ export default function CalculatorWorkspace() {
     )
       return;
     navigate(which);
-    replace(which, draft, !!check.result);
+    replace(which, draft, !!check.result, link);
+    if (link) setPortfolio(link.portfolioId);
     if (check.error) setError('Review the saved inputs. ' + check.error);
     else scrollResults();
   }
@@ -450,6 +490,11 @@ export default function CalculatorWorkspace() {
                   <Pencil size={18} aria-hidden />
                 </button>
               </div>
+              {linked && matchesLease(d, linked) && !saving && !status && (
+                <p className="dashboard-status">
+                  {linked.name} · Based on version {linked.version}
+                </p>
+              )}
               {(saving || status) && (
                 <p className="dashboard-status" role="status">
                   {saving ? 'Saving calculation…' : status}
@@ -471,6 +516,16 @@ export default function CalculatorWorkspace() {
             >
               <LibraryBig size={20} aria-hidden /> Worked examples
             </button>
+            {dashboard && isSignedIn && user && (
+              <PortfolioSave
+                key={accountKey + mode + refresh}
+                owner={user.id}
+                source={{ id: 'current', mode, draft: d }}
+                link={linked}
+                onSaved={savedLease}
+                disabled={saving}
+              />
+            )}
             {dashboard ? (
               isSignedIn ? (
                 <button type="button" className="primary export-action" onClick={() => excel(dashboard, d)}>
@@ -524,7 +579,13 @@ export default function CalculatorWorkspace() {
           {saving ? (
             <p role="status">Saving calculation…</p>
           ) : (
-            <HistoryTab key={accountKey} onLoad={fromHistory} onCalculator={navigate} />
+            <HistoryTab
+              key={accountKey}
+              onLoad={fromHistory}
+              onCalculator={navigate}
+              portfolio={portfolio}
+              onView={setPortfolio}
+            />
           )}
         </>
       ) : tab === 'disclosures' ? (

@@ -6,7 +6,7 @@ export const metadata = publicMetadata('/legal/privacy');
 export default function PrivacyPolicyPage() {
   return (
     <PolicyPage page="privacy">
-      <p>Last updated: 2026</p>
+      <p>Updated 1 January 2027</p>
 
       <section>
         <h2>What data we collect</h2>
@@ -25,6 +25,21 @@ export default function PrivacyPolicyPage() {
           identical inputs does not create a second record. Notes entered on the Disclosures tab only appear
           in the current report and its exports. Clearing the form removes browser drafts and leaves saved
           history in place. Earlier versions also stored results and could store guest calculations.
+        </p>
+      </section>
+
+      <section>
+        <h2>Lease portfolios and saved versions</h2>
+        <p>
+          When you choose Save to portfolio or Save version, we store the portfolio name, entity,
+          currency, lease reference, calculator inputs, version note and save time with your account in Neon.
+          These copies stay separate from the ten recent calculations. Restoring an earlier version creates
+          a new copy. The site recalculates amounts when you open a version.
+        </p>
+        <p>
+          Archiving keeps the lease and its versions. To delete them, go to History, open Portfolios,
+          archive the lease, then choose Delete in Archived and confirm. You can delete an empty portfolio.
+          Manage any copies in Recent, your open drafts and your downloaded files separately.
         </p>
       </section>
 

@@ -68,7 +68,7 @@ export default function ReportAccess({
         </div>
         <p className="muted mt-2">
           {history
-            ? 'Try searching and combining four fictional leases. Sign in to manage your ten most recent calculations.'
+            ? 'Try searching and combining four fictional leases. Sign in to keep lease portfolios, compare versions and manage your ten most recent calculations.'
             : 'Explore a fictional portfolio. Sign in to prepare notes from your own leases and export them to Excel or PDF.'}
         </p>
         {history ? (

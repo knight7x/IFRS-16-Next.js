@@ -1,23 +1,65 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, FileSpreadsheet, Files, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpRight, FileSpreadsheet, Files, Pencil, Trash2, FolderOpen, Clock3 } from 'lucide-react';
 import { deleteCalculation, getCalculations, renameCalculation } from '@/app/actions';
 import { savedSource, currencyCode, type Source, type Saved } from '@/lib/history';
 import HistoryBrowser from './HistoryBrowser';
+import PortfolioSave from './PortfolioSave';
+import PortfolioPanel from './PortfolioPanel';
+import type { LeaseLink } from '@/lib/portfolio';
 import type { Mode } from '@/lib/types';
 import { useUser } from './Account';
 import ReportAccess from './ReportAccess';
 
 type Row = Awaited<ReturnType<typeof getCalculations>>[number];
 export type Action = 'open' | 'excel' | 'disclosures';
-type Props = { onLoad: (sources: Source[], action: Action) => void; onCalculator: (mode: Mode) => void };
+export type LoadSaved = (sources: Source[], action: Action, link?: LeaseLink) => void;
+type Props = {
+  onLoad: LoadSaved;
+  onCalculator: (mode: Mode) => void;
+  portfolio?: number;
+  onView: (id?: number) => void;
+};
 export default function HistoryTab(props: Props) {
   const { isLoaded, isSignedIn, user } = useUser();
   if (!isLoaded) return <p role="status">Loading history…</p>;
   if (!isSignedIn) return <ReportAccess history onCalculator={props.onCalculator} />;
-  return <Records key={user?.id} {...props} />;
+  if (!user) return null;
+  const inPortfolio = props.portfolio !== undefined;
+  return (
+    <div key={user.id}>
+      <div className="portfolio-nav" role="group" aria-label="Saved work">
+        <button type="button" aria-pressed={!inPortfolio} onClick={() => props.onView()}>
+          <Clock3 size={17} aria-hidden />
+          Recent
+        </button>
+        <button
+          type="button"
+          aria-pressed={inPortfolio}
+          onClick={() => {
+            if (!inPortfolio) props.onView(0);
+          }}
+        >
+          <FolderOpen size={17} aria-hidden />
+          Portfolios
+        </button>
+      </div>
+      {inPortfolio ? (
+        <PortfolioPanel
+          owner={user.id}
+          onLoad={props.onLoad}
+          folder={props.portfolio ?? 0}
+          setFolder={props.onView}
+          onRecent={() => props.onView()}
+          onCalculator={props.onCalculator}
+        />
+      ) : (
+        <Records owner={user.id} {...props} />
+      )}
+    </div>
+  );
 }
-function Records({ onLoad, onCalculator }: Props) {
+function Records({ onLoad, onCalculator, owner, onView }: Props & { owner: string }) {
   const [rows, setRows] = useState<Row[]>();
   const [failed, setFailed] = useState(false);
   const [retry, reload] = useState(0);
@@ -146,8 +188,7 @@ function Records({ onLoad, onCalculator }: Props) {
         {!!rows?.length && <span className="note-chip">{rows.length} of 10 saved</span>}
       </div>
       <p className="muted mt-2">
-        Open a saved lease to recalculate it, or select leases for a combined note. History keeps your ten
-        most recent calculations.
+        Recent keeps your last ten calculations. Save a lease to a portfolio to keep it and track changes.
       </p>
       {failed ? (
         <div role="alert" className="notice">
@@ -174,7 +215,7 @@ function Records({ onLoad, onCalculator }: Props) {
             saved={saved}
             busy={busy}
             onPrepare={(chosen) => onLoad(chosen, 'disclosures')}
-            actions={(s, title) => {
+            actions={(s, title, leave) => {
               const { id, draft: d } = s;
               return (
                 <div className="note-actions">
@@ -196,10 +237,23 @@ function Records({ onLoad, onCalculator }: Props) {
                   >
                     <Trash2 size={16} />
                   </button>
+                  <PortfolioSave
+                    owner={owner}
+                    source={s}
+                    recent
+                    disabled={busy || !currencyCode(d)}
+                    onSaved={(link) => {
+                      leave();
+                      onView(link.portfolioId);
+                    }}
+                  />
                   <button
                     disabled={busy || !currencyCode(d)}
                     className="secondary"
-                    onClick={() => onLoad([s], 'excel')}
+                    onClick={() => {
+                      leave();
+                      onLoad([s], 'excel');
+                    }}
                   >
                     <FileSpreadsheet size={16} />
                     Excel

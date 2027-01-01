@@ -64,6 +64,12 @@ Run `npm test` to check the examples, original and revised cash flows, both sets
 
 Use a stable lease reference and one entity name per reporting company. History keeps up to ten recent calculations per account, skipping immediate identical saves. Saving a changed calculation can displace the oldest one. Export older work before relying on it. Renaming changes the saved reference only. Deletion is permanent. Neither operation updates the active draft.
 
+### Lease portfolios
+
+Signed-in users can explicitly copy a schedule or a Recent entry into a named portfolio for one reporting entity and currency. Open a saved lease, recalculate and select Save version to append a snapshot of the inputs and an optional note. The latest lease version feeds disclosures. Comparisons use the current engine. Keep dated exports for original amounts. Archives retain version history. Only a confirmed deletion from Archived deletes the lease and its versions. Recent calculations and browser drafts remain independent.
+
+The additive migration in `drizzle/0002_lease_portfolios.sql` creates three separate tables in the public schema. Apply it with the normal migration process before deployment if the application role cannot create tables. For existing installations, the first explicit portfolio creation runs the same idempotent SQL under a transaction lock if the tables are missing. Reading History never triggers migration. This release does not import or purge existing calculations. Writes use the authenticated account and a per-owner lock. Version inserts check the expected latest version, and restoring makes a new version. No background jobs or billing settings are required.
+
 Choose one version of each contract for the same entity and currency. Calculations use a common reporting period and optional prior-year comparison. The register includes linked schedules. Lease summaries overlap with the detailed tables. Seller and buyer books remain separate. Forecast variable payments, missing loss allowances, commitments and entity-specific judgements require review. The calculator does not translate currencies or establish whether the selection is complete.
 
 The four-sheet disclosure workbook and printable note include any narrative entered for the current report. Export before leaving the tab. Disclosure notes and report-only changes are transient.

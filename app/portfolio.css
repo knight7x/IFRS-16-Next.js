@@ -1,0 +1,220 @@
+@media screen {
+  .portfolio-nav {
+    display: inline-flex;
+    max-width: 100%;
+    padding: 4px;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0 0 14px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+  }
+  .portfolio-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 6px 18px;
+    font: 650 0.905rem var(--navigation-face);
+    border-radius: 14px;
+    color: var(--brand);
+  }
+  .portfolio-nav button:hover {
+    background: var(--tint);
+  }
+  .portfolio-nav [aria-pressed='true'],
+  .portfolio-nav [aria-pressed='true']:hover {
+    background: var(--brand);
+    color: var(--bg-primary);
+  }
+  .portfolio-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    padding: 16px 18px;
+    margin-top: 20px;
+    background: var(--tint);
+    border-radius: 16px;
+  }
+  .portfolio-bar > .field {
+    flex: 1 1 18rem;
+    max-width: 100%;
+  }
+  .portfolio-bar select,
+  .portfolio-dialog .field select {
+    margin-top: 7px;
+  }
+  .portfolio-info {
+    flex: 1 1 13rem;
+    min-width: 0;
+    font-size: 0.96rem;
+  }
+  .portfolio-bar .note-actions {
+    margin-left: auto;
+  }
+  .portfolio-info span,
+  .portfolio-context span {
+    display: block;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-size: 0.86rem;
+  }
+  .portfolio-panel,
+  .portfolio-dialog {
+    overflow-wrap: anywhere;
+  }
+  .portfolio-dialog {
+    width: min(575px, calc(100vw - 24px));
+    overscroll-behavior: contain;
+  }
+  .portfolio-dialog .case-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 20px;
+  }
+  .portfolio-body {
+    padding: 18px 20px 21px;
+  }
+  .portfolio-form {
+    display: grid;
+    gap: 15px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portfolio-dialog .note-actions {
+    justify-content: flex-end;
+  }
+  .portfolio-context,
+  .portfolio-confirm,
+  .portfolio-success {
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 0.91rem;
+    color: var(--brand);
+    background: var(--tint);
+  }
+  .portfolio-confirm .note-actions,
+  .portfolio-success {
+    margin-top: 15px;
+  }
+  .portfolio-dialog .portfolio-danger {
+    color: #ae331c;
+    border-color: currentColor;
+  }
+  .dark .portfolio-dialog .portfolio-danger {
+    color: #ffad9d;
+  }
+  .portfolio-compare {
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    table-layout: fixed;
+    width: 100%;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .portfolio-compare caption {
+    text-align: left;
+    font-weight: 650;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+  .portfolio-compare :is(th, td) {
+    padding: 9px 7px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .portfolio-compare th {
+    font-weight: 600;
+  }
+  .portfolio-compare thead th {
+    color: var(--brand);
+    background: var(--tint);
+  }
+  .portfolio-compare.numbers :is(td, th:not(:first-child)) {
+    text-align: right;
+  }
+  .portfolio-compare th:first-child {
+    width: 38%;
+  }
+  .portfolio-panel .guide-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .portfolio-panel .note-actions {
+    flex-wrap: wrap;
+  }
+  .portfolio-panel .note-actions .secondary {
+    min-height: 40px;
+  }
+  .workspace-tools:has(.portfolio-save) {
+    flex-wrap: wrap;
+  }
+  .has-dashboard:has(.portfolio-save) .report-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  .has-dashboard:has(.portfolio-save) .dashboard-status {
+    padding: 0;
+    border: none;
+  }
+}
+@media screen and (max-width: 780px) {
+  .workspace-tools:has(.portfolio-save) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workspace-tools:has(.portfolio-save) > button {
+    padding-inline: 6px;
+  }
+  .portfolio-bar .note-actions {
+    margin-left: 0;
+  }
+}
+@media screen and (max-width: 500px) {
+  .workspace-tools:has(.portfolio-save) > button {
+    gap: 4px;
+    font-size: 0.8rem;
+    min-height: 52px;
+  }
+  .workspace-tools:has(.portfolio-save) > button svg {
+    display: none;
+  }
+  .portfolio-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .portfolio-nav button {
+    padding-inline: 6px;
+  }
+  .portfolio-bar {
+    padding: 12px;
+  }
+  .portfolio-body {
+    padding: 13px;
+  }
+  .portfolio-dialog .case-head {
+    padding: 9px 13px;
+  }
+  .portfolio-dialog .note-actions > button {
+    flex: 1 1 auto;
+  }
+  .portfolio-compare {
+    font-size: 0.79rem;
+  }
+  .portfolio-compare :is(th, td) {
+    padding: 8px 4px;
+  }
+  .portfolio-compare th:first-child {
+    width: 32%;
+  }
+  .portfolio-form .field :is(input, select) {
+    font-size: 1rem;
+  }
+}
