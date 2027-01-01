@@ -38,6 +38,7 @@ import type { TableTarget } from '@/components/AmortizationTable';
 import { previewCalendar, previewFields, previewMetrics } from '@/lib/preview';
 import { formatNumber } from '@/lib/formatters';
 import { inputForError } from '@/lib/validation';
+import ExcelDialog, { type ExportSource } from '@/components/ExcelDialog';
 import ScenarioPicker from '@/components/ScenarioPicker';
 import { eventPatch } from '@/lib/lesseeInputs';
 import { wouldReplace, type Source } from '@/lib/history';
@@ -129,6 +130,7 @@ export default function CalculatorWorkspace() {
   const [clearMenu, setClearMenu] = useState(false);
   const revision = useRef(0);
   const [refresh, setRefresh] = useState(0);
+  const [exportSource, setExportSource] = useState<ExportSource>();
   const [saving, setSaving] = useState(false);
   const [selection, setSelection] = useState<Source[]>();
   const [editing, setEditing] = useState(false);
@@ -165,6 +167,7 @@ export default function CalculatorWorkspace() {
       const ready = previousAccount.current;
       previousAccount.current = accountKey;
       if (ready && ready !== accountKey) {
+        setExportSource(undefined);
         if (editedInTab.current && isSignedIn && ready.endsWith('-guest')) {
           const guest = read(ready);
           const currentDraft = guest.drafts[guest.current];
@@ -340,15 +343,10 @@ export default function CalculatorWorkspace() {
       setSaving(false);
     }
   }
-  async function excel(schedule: Schedule, draft: Draft) {
+  function excel(schedule: Schedule, draft: Draft) {
     if (!isSignedIn) return;
     setError('');
-    try {
-      const { download } = await import('@/lib/export');
-      download(schedule, draft.entityName, draft.reportingDate);
-    } catch {
-      setError('Excel could not be generated. Check the reporting date and try again.');
-    }
+    setExportSource({ schedule, draft });
   }
   function fromHistory(sources: Source[], action: Action) {
     setError('');
@@ -359,7 +357,7 @@ export default function CalculatorWorkspace() {
     const { mode: which, draft } = sources[0];
     const check = attempt(which, draft);
     if (action === 'excel') {
-      if (check.result) void excel(check.result, draft);
+      if (check.result) excel(check.result, draft);
       else setError('Review this saved calculation before exporting. ' + check.error);
       return;
     }
@@ -421,6 +419,9 @@ export default function CalculatorWorkspace() {
   }
   return (
     <div className={'workspace calculator-page' + (dashboard ? ' has-dashboard' : '')}>
+      {isSignedIn && ready === accountKey && exportSource && (
+        <ExcelDialog source={exportSource} onClose={() => setExportSource(undefined)} />
+      )}
       {ready === accountKey && picker && (
         <ScenarioPicker
           key={picker === 'browse' ? picker : picker.mode + '-' + picker.key}
@@ -458,9 +459,7 @@ export default function CalculatorWorkspace() {
           ) : (
             <div className="workspace-intro">
               <h1>IFRS 16 lease calculator</h1>
-              {isMode(tab) && (
-                <p>Lease schedules and journal entries for finance teams and auditors.</p>
-              )}
+              {isMode(tab) && <p>Lease schedules and journal entries for finance teams and auditors.</p>}
             </div>
           )}
           <div className="workspace-tools">
@@ -474,11 +473,7 @@ export default function CalculatorWorkspace() {
             </button>
             {dashboard ? (
               isSignedIn ? (
-                <button
-                  type="button"
-                  className="primary export-action"
-                  onClick={() => void excel(dashboard, d)}
-                >
+                <button type="button" className="primary export-action" onClick={() => excel(dashboard, d)}>
                   <Download size={18} aria-hidden /> Export to Excel
                 </button>
               ) : (

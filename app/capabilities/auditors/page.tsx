@@ -26,7 +26,7 @@ export default function Page() {
         ],
         [
           'Review the extract',
-          'Use the signed-in workbook and disclosures to check the next twelve months, maturity bands and depreciation. Retain contract evidence and document judgements separately.',
+          'Sign in and export a formula workpaper. Check a payment against the contract, trace its present value and review the journal checks. Use the disclosure workbook to trace totals to individual leases. Retain contract evidence and document judgements separately.',
         ],
       ]}
     />

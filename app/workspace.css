@@ -1077,3 +1077,59 @@
     font-size: 0.74rem;
   }
 }
+
+.excel-dialog .case-head {
+  padding-bottom: 4px;
+}
+.excel-context {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  padding: 0 22px 20px;
+  font-size: 0.86rem;
+}
+.excel-context[role='alert'] {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.excel-options {
+  display: grid;
+  gap: 12px;
+  padding: 0 18px 18px;
+}
+.excel-options button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  color: var(--accent);
+  padding: 18px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--input-border);
+}
+.excel-options button:first-child {
+  background: var(--tint);
+}
+.excel-options button:hover {
+  border-color: var(--accent);
+}
+.excel-options strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+.excel-options span {
+  color: var(--brand);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+@media (max-width: 405px) {
+  .excel-options button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px;
+  }
+  .excel-options button > svg:first-child {
+    display: none;
+  }
+}

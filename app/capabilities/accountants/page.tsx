@@ -28,7 +28,7 @@ export default function Page() {
         ],
         [
           'Save a workpaper',
-          'Sign in to export the schedule and dated entries to Excel. The workbook contains calculated values. If a term changes, update the calculator and export again. Keep the signed lease, rate support and explanations of any adjustments with the workbook.',
+          'Sign in and choose Formula workpaper to trace the payment schedule and check each journal entry. Choose Values only to keep a fixed copy. If the contract changes, update the calculator and export again. Keep the signed lease, rate support and explanations of any adjustments with the workbook.',
         ],
       ]}
     />

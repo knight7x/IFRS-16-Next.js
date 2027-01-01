@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { FileSpreadsheet, Printer, Files, History } from 'lucide-react';
 import { prepareDisclosure, type Disclosure } from '@/lib/disclosures';
+import ExcelDialog from './ExcelDialog';
 import DisclosureNote from './DisclosureNote';
 import { reference, currencyCode, type Source } from '@/lib/history';
 import { modes } from '@/lib/workspace';
@@ -54,8 +55,7 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
   const [compare, setCompare] = useState(true);
   const [ready, setReady] = useState(!!date);
   const [narrative, setNarrative] = useState('');
-  const [exportError, setExportError] = useState('');
-  const [downloading, setDownloading] = useState(false);
+  const [exportNote, setExportNote] = useState<Disclosure>();
   const outcome = useMemo(() => {
     if (!ready) return;
     try {
@@ -68,24 +68,16 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
     () => outcome?.data && { ...outcome.data, entity: entity.trim() || outcome.data.entity },
     [entity, outcome],
   );
-  async function excel(note: Disclosure) {
-    setDownloading(true);
-    setExportError('');
-    try {
-      const { downloadDisclosure } = await import('@/lib/disclosureExport');
-      downloadDisclosure(note, narrative);
-    } catch {
-      setExportError('Excel could not be generated. Please retry.');
-    } finally {
-      setDownloading(false);
-    }
-  }
+
   const edited = () => {
     setReady(false);
-    setExportError('');
+    setExportNote(undefined);
   };
   return (
     <div id="printable-disclosures">
+      {exportNote && (
+        <ExcelDialog source={{ note: exportNote, narrative }} onClose={() => setExportNote(undefined)} />
+      )}
       <section className="panel note-pad non-printable">
         <div className="note-heading">
           <div>
@@ -200,14 +192,9 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
               <button className="primary">Generate note</button>
               {data && (
                 <>
-                  <button
-                    type="button"
-                    className="secondary"
-                    disabled={downloading}
-                    onClick={() => void excel(data)}
-                  >
+                  <button type="button" className="secondary" onClick={() => setExportNote(data)}>
                     <FileSpreadsheet size={16} />
-                    {downloading ? 'Preparing…' : 'Excel'}
+                    Excel
                   </button>
                   <button type="button" className="secondary" onClick={() => window.print()}>
                     <Printer size={16} />
@@ -218,9 +205,9 @@ function Prepare({ sources, choices, onHistory, onSwitch }: Props) {
             </div>
           </div>
         </form>
-        {(outcome?.error || exportError) && (
+        {outcome?.error && (
           <p className="notice mt-4" role="alert">
-            {outcome?.error || exportError}
+            {outcome?.error}
           </p>
         )}
       </section>
