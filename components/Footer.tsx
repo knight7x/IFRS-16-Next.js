@@ -23,6 +23,7 @@ const columns = [
     title: 'About',
     links: [
       ['About the calculator', '/about/the-architect'],
+      ['Pricing', '/pricing'],
       ['Validation centre', '/validation'],
       ['Contact us', '/about/contact'],
     ],

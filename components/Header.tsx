@@ -168,6 +168,16 @@ export default function Header() {
       <Calculator size={18} aria-hidden /> Calculator
     </Link>
   );
+  const pricing = (
+    <Link
+      href="/pricing"
+      className="nav-item"
+      aria-current={pathname === '/pricing' ? 'page' : undefined}
+      onClick={close}
+    >
+      Pricing
+    </Link>
+  );
   const community = (
     <Link
       href="/community/discussions"
@@ -193,6 +203,7 @@ export default function Header() {
       <nav aria-label="Main" className="nav-desktop">
         {calculator}
         {dropdown('Resources', resources)}
+        {pricing}
         {community}
         {dropdown('Feedback', feedback)}
       </nav>
@@ -218,6 +229,7 @@ export default function Header() {
             <AccountMenu />
           </div>
           {calculator}
+          {pricing}
           {community}
           {showLinks([...resources, ...feedback])}
         </nav>

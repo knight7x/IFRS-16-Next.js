@@ -5,6 +5,7 @@ import { Download, FileSpreadsheet, Sheet, X } from 'lucide-react';
 import type { Schedule } from '@/lib/types';
 import type { Disclosure } from '@/lib/disclosures';
 import type { Draft } from '@/lib/workspace';
+import PlanPreview from './PlanPreview';
 import { formatDisplayDate } from '@/lib/formatters';
 
 export type ExportSource = { schedule: Schedule; draft: Draft } | { note: Disclosure; narrative: string };
@@ -107,9 +108,16 @@ export default function ExcelDialog({ source, onClose }: { source: ExportSource;
             <Download size={18} aria-hidden />
           </button>
         </div>
-        <p className="excel-context" role="status">
-          {pending ? 'Preparing your workbook…' : 'Both files are generated in this browser.'}
-        </p>
+        <div className="excel-context excel-price-preview">
+          <span role="status">
+            {pending ? 'Preparing your workbook…' : 'Both files are generated in this browser.'}
+          </span>
+          {!pending && (
+            <PlanPreview className="guide-link" plan={disclosure ? 'professional' : 'single'} fromExport>
+              Preview plans
+            </PlanPreview>
+          )}
+        </div>
         {error && (
           <p className="excel-context" role="alert">
             {error}
